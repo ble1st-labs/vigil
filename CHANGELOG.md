@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.1 – CI/CD-Auto-Build (versionCode 50) – 16.12.2026
+
+**Version 1.2.1 (versionCode 50).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.0 – CI/CD-Auto-Build (versionCode 49) – 29.11.2026
 
 **Version 1.2.0 (versionCode 49).** Automatisch von der CI/CD-Pipeline erzeugt.
