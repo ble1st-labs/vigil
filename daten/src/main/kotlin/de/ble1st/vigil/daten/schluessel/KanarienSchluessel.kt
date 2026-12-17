@@ -22,6 +22,10 @@ import javax.crypto.SecretKey
  * Nutzerinteraktion `KeyPermanentlyInvalidatedException` (AOSP keystore2, `canUserAuthorizationSucceed`).
  * Ohne eingerichtete Biometrie lässt er sich nicht anlegen. Nie auf dem Hauptfaden (Debug: [Fadenpruefung]).
  *
+ * **GCM statt CBC** (`AES/GCM/NoPadding`, ohne Padding – Sonar `kotlin:S5542`): ein Schlüssel aus einer früheren
+ * Version (CBC/PKCS7) meldet `NICHT_PRUEFBAR`, bis ihn eine neue Grundlinie ersetzt; da der Schlüssel nie etwas
+ * verschlüsselt, geht dabei keine Vertraulichkeit verloren.
+ *
  * **V-02:** wird mit frischer Attestierungs-Challenge angelegt (`setAttestationChallenge`); die Kette wird gegen
  * den Google Hardware Attestation Root verifiziert und – soweit eine [Attestierungsablage] übergeben ist – im
  * V2-Format gespeichert, sonst bleibt das Ergebnis im Prozess ([attestierungszustand]). Scheitert die Erzeugung
@@ -73,8 +77,8 @@ class KanarienSchluessel(private val attestierungsablage: Attestierungsablage? =
 
     private fun anlegenMit(challenge: ByteArray?) {
         val builder = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-            .setBlockModes(KeyProperties.BLOCK_MODE_CBC)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setUserAuthenticationRequired(true)
             .setInvalidatedByBiometricEnrollment(true)
         if (challenge != null) builder.setAttestationChallenge(challenge)
@@ -121,6 +125,6 @@ class KanarienSchluessel(private val attestierungsablage: Attestierungsablage? =
         const val ALIAS: String = "vigil_kanarie"
         const val CHALLENGE_BYTES: Int = 32
         private const val KEYSTORE = "AndroidKeyStore"
-        private const val TRANSFORMATION = "AES/CBC/PKCS7Padding"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
     }
 }
