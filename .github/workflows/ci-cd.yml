@@ -113,7 +113,7 @@ jobs:
           git push --force origin "HEAD:refs/heads/ci/version-bump"
           TITEL="${{ steps.version.outputs.version }} (versionCode ${{ steps.version.outputs.code }}) – CI/CD-Auto-Versioning"
           gh pr create --base main --head ci/version-bump --title "$TITEL" \
-            --body "Automatischer Versions-Bump. Squash-Merge ist ein Fast-Forward auf main; nach dem Merge baut der Freigabe-Job den signierten Release. Kein [ci skip] – Codacy und SonarCloud muessen auf diesem PR laufen." || true
+            --body "Automatischer Versions-Bump. Squash-Merge ist ein Fast-Forward auf main; nach dem Merge baut der Freigabe-Job den signierten Release. Ohne Skip-Marker: Codacy und SonarCloud muessen auf diesem PR laufen." || true
           gh pr merge --squash --auto --delete-branch ci/version-bump
 
   freigabe:
