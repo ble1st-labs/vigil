@@ -132,9 +132,12 @@ jobs:
           exit 1
 
       - name: Gemergten main-Stand laden
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch origin main
-          git checkout -q origin/main
+          SHA=$(gh pr view ci/version-bump --json mergeCommit --jq '.mergeCommit.oid')
+          git fetch --depth=1 origin "$SHA"
+          git checkout -q "$SHA"
 
       - name: Keystore aus Secrets bereitstellen
         env:
