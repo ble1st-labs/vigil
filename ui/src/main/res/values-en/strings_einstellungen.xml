@@ -27,6 +27,8 @@
     <string name="einst_version">Version</string>
     <string name="einst_commit">Revision (commit)</string>
     <string name="einst_lizenz">License</string>
+    <string name="lizenz_eigene">License</string>
+    <string name="lizenz_drittanbieter">Third-party notices</string>
     <string name="einst_lizenz_text">Vigil is a private project, not for redistribution. Icons in the style of Material Symbols (Apache License 2.0).</string>
     <string name="einst_laedt">Reading settings.</string>
     <string name="export_ok">Export written.</string>

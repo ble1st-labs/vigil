@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches-ignore: [ci/version-bump]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -64,12 +65,15 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-  freigabe:
-    name: Auto-Version und signierter Release
+  version:
+    name: Auto-Version per Fast-Forward-PR
     runs-on: ubuntu-latest
     needs: pruefung
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'CI/CD-Auto-Versioning')
     environment: gg
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
@@ -100,13 +104,41 @@ jobs:
             { print }
           ' CHANGELOG.md > CHANGELOG.md.neu && mv CHANGELOG.md.neu CHANGELOG.md
 
-      - name: Version committen
+      - name: Version als Fast-Forward-PR auf main mergen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/build.gradle.kts CHANGELOG.md
-          git commit -m "${{ steps.version.outputs.version }} (versionCode ${{ steps.version.outputs.code }}) – CI/CD-Auto-Versioning [ci skip]"
-          git push origin main
+          git commit -m "${{ steps.version.outputs.version }} (versionCode ${{ steps.version.outputs.code }}) – CI/CD-Auto-Versioning"
+          git push --force origin "HEAD:refs/heads/ci/version-bump"
+          TITEL="${{ steps.version.outputs.version }} (versionCode ${{ steps.version.outputs.code }}) – CI/CD-Auto-Versioning"
+          gh pr create --base main --head ci/version-bump --title "$TITEL" \
+            --body "Automatischer Versions-Bump. Squash-Merge ist ein Fast-Forward auf main; nach dem Merge baut dieser Lauf selbst den signierten Release. Ohne Skip-Marker: Codacy und SonarCloud muessen auf diesem PR laufen." || true
+          gh pr merge --squash --auto --delete-branch ci/version-bump
+
+      - name: Auf den Merge warten (Max. 20 Minuten)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 120); do
+            if gh pr view ci/version-bump --json state --jq '.state' | grep -q MERGED; then
+              echo "Versions-PR ist gemergt."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Versions-PR wurde nicht rechtzeitig gemergt." >&2
+          exit 1
+
+      - name: Gemergten main-Stand laden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(gh pr view ci/version-bump --json mergeCommit --jq '.mergeCommit.oid')
+          git fetch --depth=1 origin "$SHA"
+          git checkout -q -B main "$SHA"
 
       - name: Keystore aus Secrets bereitstellen
         env:

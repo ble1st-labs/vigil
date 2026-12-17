@@ -1,5 +1,33 @@
 # Änderungen
 
+## 1.2.10 – CI/CD-Auto-Build (versionCode 59) – 17.12.2026
+
+**Version 1.2.10 (versionCode 59).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.9 – CI/CD-Auto-Build (versionCode 58) – 17.12.2026
+
+**Version 1.2.9 (versionCode 58).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.8 – CI/CD-Auto-Build (versionCode 57) – 17.12.2026
+
+**Version 1.2.8 (versionCode 57).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.7 – CI/CD-Auto-Build (versionCode 56) – 17.12.2026
+
+**Version 1.2.7 (versionCode 56).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.6 – CI/CD-Auto-Build (versionCode 55) – 17.12.2026
+
+**Version 1.2.6 (versionCode 55).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.5 – CI/CD-Auto-Build (versionCode 54) – 17.12.2026
+
+**Version 1.2.5 (versionCode 54).** Automatisch von der CI/CD-Pipeline erzeugt.
+
+## 1.2.4 – CI/CD-Auto-Build (versionCode 53) – 17.12.2026
+
+**Version 1.2.4 (versionCode 53).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.3 – CI/CD-Auto-Build (versionCode 52) – 17.12.2026
 
 **Version 1.2.3 (versionCode 52).** Automatisch von der CI/CD-Pipeline erzeugt.

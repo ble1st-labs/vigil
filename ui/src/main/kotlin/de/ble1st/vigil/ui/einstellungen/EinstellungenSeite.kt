@@ -166,6 +166,8 @@ fun EinstellungenInhalt(
             NavigationsZeile(stringResource(R.string.seite_update), onClick = wege.update)
             Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_info), onClick = wege.info)
+            Trennlinie()
+            NavigationsZeile(stringResource(R.string.seite_lizenzen), onClick = wege.lizenzen)
             wege.zusatz.forEach { (titel, oeffnen) ->
                 Trennlinie()
                 NavigationsZeile(titel, onClick = oeffnen)
