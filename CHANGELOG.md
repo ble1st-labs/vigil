@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.10 – CI/CD-Auto-Build (versionCode 59) – 17.12.2026
+
+**Version 1.2.10 (versionCode 59).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.9 – CI/CD-Auto-Build (versionCode 58) – 17.12.2026
 
 **Version 1.2.9 (versionCode 58).** Automatisch von der CI/CD-Pipeline erzeugt.
