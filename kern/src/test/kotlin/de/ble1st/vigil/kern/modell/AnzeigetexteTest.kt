@@ -57,7 +57,7 @@ class AnzeigetexteTest {
     @Test
     fun `Format- Trenn- und Privatzeichen sind nicht druckbar, der Joiner der Emoji-Sequenzen schon`() {
         // Richtungsumkehr (RLO), Null-Breite-Leerzeichen, Zeilen-/Absatztrenner, Privatnutzung, nicht zugewiesen, BOM
-        listOf("‮", "​", " ", " ", "", "﻿", "⁦", "͸").forEach {
+        listOf("\u202E", "\u200B", "\u2028", "\u2029", "\uE000", "\uFEFF", "\u2066", "\u0378").forEach {
             val u = "U+" + it.codePointAt(0).toString(16)
             assertEquals(Anzeigemangel.ZEICHEN, Anzeigetexte.mangelName("a${it}b"), u)
             assertEquals(Anzeigemangel.ZEICHEN, Anzeigetexte.mangelText("a${it}b"))

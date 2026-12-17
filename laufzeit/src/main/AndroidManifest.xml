@@ -19,7 +19,9 @@
          kein Bild, keine App. Der einzige öffentliche Weg, eine MediaProjection-Aufnahme überhaupt zu bemerken. -->
     <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
 
-    <application>
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false">
         <!-- Boot-Abgleich (M4): reiht nur die beschleunigte Boot-Arbeit ein. Nicht exportiert: BOOT_COMPLETED und
              MY_PACKAGE_REPLACED sendet das System, das auch nicht exportierte Empfänger erreicht. -->
         <receiver

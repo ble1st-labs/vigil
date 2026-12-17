@@ -187,13 +187,13 @@ from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from cryptography.x509.oid import NameOID  # noqa: E402
 
 ATTEST_OID = x509.ObjectIdentifier("1.3.6.1.4.1.11129.2.1.17")
-ECDSA = ec.ECDSA(hashes.SHA256(), deterministic_signing=True)
+ECDSA = ec.ECDSA(hashes.SHA256(), deterministic_signing=True)  # nosemgrep: codacy.python.security.quantum-vulnerable-crypto
 UTC = datetime.timezone.utc
 ERSTELLT = datetime.datetime(2026, 10, 13, tzinfo=UTC)  # creationDateTime des Protokollschlüssels
 
 
 def schluessel(zahl: int) -> ec.EllipticCurvePrivateKey:
-    return ec.derive_private_key(zahl, ec.SECP256R1())
+    return ec.derive_private_key(zahl, ec.SECP256R1())  # nosemgrep: codacy.python.security.quantum-vulnerable-crypto
 
 
 def der(tag: bytes, inhalt: bytes) -> bytes:
