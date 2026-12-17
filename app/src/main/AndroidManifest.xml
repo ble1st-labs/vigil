@@ -18,7 +18,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Vigil">
+        android:theme="@style/Theme.Vigil"
+        android:usesCleartextTraffic="false">
 
         <!-- P-B1 (Feature-Test 6, 1.1.6): genau eine Haupt-Activity. singleTask – Launcher, Mitteilung, Kachel,
              „Zuletzt verwendet“ und fremde Starts landen per onNewIntent in der einen Instanz an der Wurzel ihres

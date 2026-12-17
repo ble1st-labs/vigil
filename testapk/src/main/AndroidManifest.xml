@@ -17,7 +17,8 @@
 
     <application
         android:allowBackup="false"
-        android:label="Vigil-Testapp">
+        android:label="Vigil-Testapp"
+        android:usesCleartextTraffic="false">
         <activity
             android:name="android.app.Activity"
             android:exported="true">
