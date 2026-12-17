@@ -1,3 +1,5 @@
+@file:Suppress("kotlin:S1313") // Adressen der Resolver sind Daten, keine Ziele
+
 package de.ble1st.vigil.kern.auswertung
 
 // ---------------------------------------------------------------------------------------------------------------
