@@ -7,7 +7,7 @@ closes the ones whose finding SonarCloud no longer reports.
 
 Environment variables:
   SONAR_TOKEN       SonarCloud user token (required)
-  SONAR_PROJECT_KEY SonarCloud project key (default: ble1st-labs_space-adventure)
+  SONAR_PROJECT_KEY SonarCloud project key (default: ble1st-labsvigil)
   SONAR_ORG         SonarCloud organization (default: ble1st-labs)
   GH_TOKEN          GitHub token with issues:write (required)
   DRY_RUN           "true"/"1" to only print what would be created
@@ -19,6 +19,7 @@ Environment variables:
 import json
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -28,7 +29,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "")
 MARKER_START = "<!-- sonarcloud-issue:"
 MARKER_END = ":sonarcloud-issue -->"
 
-PROJECT_KEY = os.environ.get("SONAR_PROJECT_KEY") or "ble1st-labs_space-adventure"
+PROJECT_KEY = os.environ.get("SONAR_PROJECT_KEY") or "ble1st-labsvigil"
 SONAR_ORG = os.environ.get("SONAR_ORG") or "ble1st-labs"
 SONAR_TOKEN = os.environ.get("SONAR_TOKEN", "")
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
@@ -233,21 +234,22 @@ def main():
         print(f"Created #{number}: {title}")
         created += 1
 
-    # Erledigte Findings aufräumen: nur wenn SonarCloud überhaupt etwas geliefert hat (bei leerer Antwort
-    # wird nichts geschlossen), und nur Issues zu Keys, die nicht mehr offen gemeldet werden.
+    # Erledigte Findings aufräumen: nur Issues zu Keys, die SonarCloud nicht mehr offen meldet.
+    # Ein HTTP-Fehler lässt die Abfrage bereits abstürzen (die()), eine leere Liste ist also echt
+    # – dann wird jetzt auch geschlossen. Zwischen den Schließungen 1 s Pause (sekundäres Limit).
     aktuell = {si["key"] for si in sonar_issues}
     closed = 0
-    if sonar_issues:
-        for key, issue in existing.items():
-            if issue.get("state") != "open" or key in aktuell:
-                continue
-            if DRY_RUN:
-                print(f"[DRY RUN] would close #{issue['number']} (in SonarCloud nicht mehr offen)")
-                closed += 1
-                continue
-            close_github_issue(issue["number"])
-            print(f"Closed #{issue['number']} (in SonarCloud nicht mehr offen)")
+    for key, issue in existing.items():
+        if issue.get("state") != "open" or key in aktuell:
+            continue
+        if DRY_RUN:
+            print(f"[DRY RUN] would close #{issue['number']} (in SonarCloud nicht mehr offen)")
             closed += 1
+            continue
+        close_github_issue(issue["number"])
+        print(f"Closed #{issue['number']} (in SonarCloud nicht mehr offen)")
+        closed += 1
+        time.sleep(1)
 
     print(f"Done. created={created}, closed={closed} (dry_run={DRY_RUN}), already-tracked={skipped}")
 
