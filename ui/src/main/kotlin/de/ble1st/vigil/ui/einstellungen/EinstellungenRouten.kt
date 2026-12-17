@@ -15,6 +15,10 @@ data object Update
 @Serializable
 data object Info
 
+/** Lizenzen: eigene Lizenz (LICENSE) und Drittanbieter-Hinweise (THIRD-PARTY-NOTICES.md). */
+@Serializable
+data object Lizenzen
+
 /** PIN ändern (alte PIN, neue zweimal). */
 @Serializable
 data object PinAendern
@@ -49,6 +53,8 @@ class Einstellungswege(
     val codes: () -> Unit = {},
     val werte: () -> Unit = {},
     val info: () -> Unit = {},
+    /** Lizenzen: eigene Lizenz und Drittanbieter-Hinweise aus dem Repo-Wurzelverzeichnis. */
+    val lizenzen: () -> Unit = {},
     /** M7 Dl. 2: FRP-Konten (E-54). */
     val frpKonten: () -> Unit = {},
     /** 0.9.7: Anzeige auf dem Sperrbildschirm (Organisationsname, eigener Text). */

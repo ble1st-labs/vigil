@@ -7,6 +7,7 @@ import de.ble1st.vigil.ui.einstellungen.Codes
 import de.ble1st.vigil.ui.einstellungen.Einstellungen
 import de.ble1st.vigil.ui.einstellungen.FrpKonten
 import de.ble1st.vigil.ui.einstellungen.Info
+import de.ble1st.vigil.ui.einstellungen.Lizenzen
 import de.ble1st.vigil.ui.einstellungen.Massnahmenwerte
 import de.ble1st.vigil.ui.einstellungen.PinAendern
 import de.ble1st.vigil.ui.einstellungen.PinVergessen
@@ -80,6 +81,7 @@ enum class Seite(
     ANZEIGE(Anzeige, R.string.seite_anzeige, R.string.zweck_anzeige, 8),
     UPDATE(Update, R.string.seite_update, R.string.zweck_update, 7),
     INFO(Info, R.string.seite_info, R.string.zweck_info, 3),
+    LIZENZEN(Lizenzen, R.string.seite_lizenzen, R.string.zweck_lizenzen, 8),
     NACHWEIS(Nachweis, R.string.seite_nachweis, R.string.zweck_nachweis, 3),
     ;
 
@@ -95,7 +97,7 @@ enum class Seite(
             -> listOf(NACHWEIS)
             WAECHTER -> listOf(WAECHTER_DETAIL, MELDUNGEN, REAKTIONEN, AUTOMATIK, KIOSK)
             PROTOKOLL -> listOf(SICHERHEITSPROTOKOLL, WOCHENBERICHT, EXPORT, EXPORT_PRUEFEN)
-            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, INFO)
+            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, INFO, LIZENZEN)
             PIN_AENDERN, NACHWEIS -> listOf(PIN_VERGESSEN)
             else -> emptyList()
         }

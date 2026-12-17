@@ -55,6 +55,8 @@
     <string name="zweck_update">Update Vigil from a file.</string>
     <string name="seite_info">Info</string>
     <string name="zweck_info">Version, integrity and device owner status.</string>
+    <string name="seite_lizenzen">Licenses</string>
+    <string name="zweck_lizenzen">Own license and third-party notices.</string>
 
     <string name="seite_nachweis">Verification</string>
     <string name="zweck_nachweis">Confirmation with PIN, biometrics or a confirmation word.</string>

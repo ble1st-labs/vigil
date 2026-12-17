@@ -36,6 +36,8 @@ import de.ble1st.vigil.ui.einstellungen.InfoViewModel
 import de.ble1st.vigil.ui.einstellungen.Leihnutzer
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerSeite
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerViewModel
+import de.ble1st.vigil.ui.einstellungen.LizenzSeite
+import de.ble1st.vigil.ui.einstellungen.Lizenzen
 import de.ble1st.vigil.ui.einstellungen.Massnahmenwerte
 import de.ble1st.vigil.ui.einstellungen.PinAendern
 import de.ble1st.vigil.ui.einstellungen.PinAendernSeite
@@ -336,6 +338,7 @@ private fun Ziele(
                 export = { nav.navigate(Export) },
                 zusatz = zusatz.mapIndexed { i, z -> z.titel to { nav.navigate(Zusatzseite.route(i)) } },
                 leihnutzer = { nav.navigate(Leihnutzer) },
+                lizenzen = { nav.navigate(Lizenzen) },
             )
             EinstellungenSeite(viewModel { EinstellungenViewModel(abh, checkliste = abh) }, zurueck, wege)
         }
@@ -348,6 +351,7 @@ private fun Ziele(
         composable<GeraetPruefen> { GeraetPruefenSeite(viewModel { ChecklisteViewModel(abh) }, zurueck) }
         composable<Update> { UpdateSeite(viewModel { UpdateViewModel(abh) }, zurueck) }
         composable<Info> { InfoSeite(viewModel { InfoViewModel(abh) }, zurueck) }
+        composable<Lizenzen> { LizenzSeite(zurueck) }
         composable<Nachweis> { NachweisSeite(viewModel { NachweisViewModel(abh) }, zurueck) }
         composable<Leihnutzer> { LeihnutzerSeite(viewModel { LeihnutzerViewModel(abh) }, zurueck) }
         zusatz.forEachIndexed { i, z -> composable(Zusatzseite.route(i)) { z.inhalt(zurueck) } }

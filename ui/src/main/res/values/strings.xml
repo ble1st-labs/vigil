@@ -55,6 +55,8 @@
     <string name="zweck_update">Vigil aus einer Datei aktualisieren.</string>
     <string name="seite_info">Info</string>
     <string name="zweck_info">Version, Integrität und Geräteeigentümer-Status.</string>
+    <string name="seite_lizenzen">Lizenzen</string>
+    <string name="zweck_lizenzen">Eigene Lizenz und Drittanbieter-Hinweise.</string>
 
     <string name="seite_nachweis">Nachweis</string>
     <string name="zweck_nachweis">Bestätigung mit PIN, Biometrie oder Bestätigungswort.</string>

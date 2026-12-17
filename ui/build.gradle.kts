@@ -7,8 +7,23 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Lizenzen: LICENSE und THIRD-PARTY-NOTICES.md aus dem Repo-Wurzelverzeichnis als App-Assets
+// bereitstellen (eine einzige Textquelle im Repo); die Seite Lizenzen in den Einstellungen zeigt
+// beide unverändert an. `assets.srcDir` erst nach dem Provider aufloesen (.get()).
+val lizenzVerzeichnis = layout.buildDirectory.dir("generated/lizenzen")
+val kopiereLizenzen = tasks.register<Copy>("kopiereLizenzen") {
+    from(rootProject.rootDir) {
+        include("LICENSE", "THIRD-PARTY-NOTICES.md")
+    }
+    into(lizenzVerzeichnis)
+}
+
 android {
     namespace = "de.ble1st.vigil.ui"
+
+    sourceSets.getByName("main") {
+        assets.srcDir(lizenzVerzeichnis.get())
+    }
 }
 
 // Referenzbilder der Seiten (hell/dunkel) im Repo; tools/pruefen.sh vergleicht sie (verifyRoborazziDebug).
@@ -32,4 +47,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+}
+
+tasks.named("preBuild") {
+    dependsOn(kopiereLizenzen)
 }
