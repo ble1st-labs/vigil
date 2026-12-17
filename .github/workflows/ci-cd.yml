@@ -32,7 +32,7 @@ jobs:
           IST=$(sha256sum -- "$JAR" | cut -d' ' -f1)
           [ "$IST" = "$ERWARTET" ] || { echo "Wrapper weicht ab ($IST != $ERWARTET)" >&2; exit 1; }
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
 
       - name: Roboto-Schrift installieren
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-roboto
@@ -78,7 +78,7 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
 
       - name: Naechste Version berechnen und eintragen
         id: version
