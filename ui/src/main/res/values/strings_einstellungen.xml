@@ -27,6 +27,8 @@
     <string name="einst_version">Version</string>
     <string name="einst_commit">Stand (Commit)</string>
     <string name="einst_lizenz">Lizenz</string>
+    <string name="lizenz_eigene">Lizenz</string>
+    <string name="lizenz_drittanbieter">Drittanbieter-Hinweise</string>
     <string name="einst_lizenz_text">Vigil ist ein privates Projekt ohne Weitergabe. Symbole im Stil Material Symbols (Apache-Lizenz 2.0).</string>
     <string name="einst_laedt">Einstellungen werden gelesen.</string>
     <string name="export_ok">Export geschrieben.</string>
