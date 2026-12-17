@@ -2,7 +2,8 @@
 """Sync SonarCloud issues (bugs/vulnerabilities/code smells) to GitHub issues.
 
 Reads open SonarCloud findings via the web API, deduplicates against existing
-GitHub issues (via a marker in the issue body), and creates new GitHub issues.
+GitHub issues (via a marker in the issue body), creates new GitHub issues and
+closes the ones whose finding SonarCloud no longer reports.
 
 Environment variables:
   SONAR_TOKEN       SonarCloud user token (required)
@@ -96,8 +97,10 @@ def fetch_rule_metadata(rule_keys):
     return rules
 
 
-def existing_github_issue_keys():
-    url = f"{GITHUB_API}/repos/{REPO}/issues?state=open&labels=sonarcloud&per_page=100"
+def existing_github_issues():
+    # state=all: ein von Hand geschlossenes Issue darf nicht als „neu“ zurückkommen. Das Issue selbst wird
+    # gemerkt (nicht nur die Nummer), weil der Schluss-Lauf den Zustand braucht.
+    url = f"{GITHUB_API}/repos/{REPO}/issues?state=all&labels=sonarcloud&per_page=100"
     found = {}
     page = 1
     while True:
@@ -116,7 +119,7 @@ def existing_github_issue_keys():
             body = issue.get("body") or ""
             if MARKER_START in body:
                 key = body.split(MARKER_START, 1)[1].split(MARKER_END, 1)[0]
-                found[key] = issue["number"]
+                found[key] = issue
         page += 1
         if len(data) < 100:
             break
@@ -128,17 +131,19 @@ def format_issue(sonar_issue, rules, components):
     rule = rules.get(sonar_issue.get("rule", ""), {})
     severity = sonar_issue.get("severity", "INFO")
     line = sonar_issue.get("line") or sonar_issue.get("textRange", {}).get("startLine", "?")
-    flow = sonar_issue.get("flows", [])
     html_desc = rule.get("desc", "")
     import re
 
     text_desc = re.sub(r"<[^>]+>", "", html_desc)[:1500] if html_desc else ""
-    file_url = ""
-    if comp and line != "?":
-        path = comp
-        if PROJECT_KEY and path.startswith(PROJECT_KEY + ":"):
-            path = path[len(PROJECT_KEY) + 1 :]
-        file_url = f"https://sonarcloud.io/project/overview?id={PROJECT_KEY}"
+    path = comp
+    if PROJECT_KEY and path.startswith(PROJECT_KEY + ":"):
+        path = path[len(PROJECT_KEY) + 1 :]
+    elif ":" in path:
+        path = path.split(":", 1)[1]
+    ziel = f"id={urllib.parse.quote(PROJECT_KEY)}&open={urllib.parse.quote(sonar_issue['key'])}"
+    if path and path != "?":
+        ziel += f"&files={urllib.parse.quote(path, safe='/')}"
+    file_url = f"{SONAR_HOST}/project/issues?{ziel}"
     title = f"[SonarCloud][{severity}] {rule.get('name') or sonar_issue.get('message', 'Finding')} in {comp}"
     body = (
         f"{MARKER_START}{sonar_issue['key']}{MARKER_END}\n\n"
@@ -147,6 +152,7 @@ def format_issue(sonar_issue, rules, components):
         f"**File:** `{comp}` (Zeile {line})\n\n"
         f"> {sonar_issue.get('message', '')}\n\n"
         f"**Regel:** `{sonar_issue.get('rule', '')}`\n\n"
+        f"[In SonarCloud öffnen]({file_url})\n\n"
         f"{text_desc}\n\n"
         f"---\nAutomatisch aus SonarCloud synchronisiert."
     )
@@ -156,24 +162,35 @@ def format_issue(sonar_issue, rules, components):
     return title, body, labels
 
 
+def github_headers():
+    return {
+        "Authorization": f"Bearer {GH_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+    }
+
+
 def create_github_issue(title, body, labels):
     url = f"{GITHUB_API}/repos/{REPO}/issues"
     payload = json.dumps({"title": title, "body": body, "labels": labels}).encode()
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        method="POST",
-        headers={
-            "Authorization": f"Bearer {GH_TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-        },
-    )
+    req = urllib.request.Request(url, data=payload, method="POST", headers=github_headers())
     try:
         with urllib.request.urlopen(req) as resp:
             return json.loads(resp.read().decode("utf-8"))["number"]
     except urllib.error.HTTPError as e:
         die(f"{e.code} creating issue: {e.read().decode('utf-8', 'replace')[:500]}")
+
+
+def close_github_issue(number):
+    url = f"{GITHUB_API}/repos/{REPO}/issues/{number}"
+    payload = json.dumps({"state": "closed"}).encode()
+    req = urllib.request.Request(url, data=payload, method="PATCH", headers=github_headers())
+    try:
+        with urllib.request.urlopen(req) as resp:
+            resp.read()
+        return number
+    except urllib.error.HTTPError as e:
+        die(f"{e.code} closing issue #{number}: {e.read().decode('utf-8', 'replace')[:500]}")
 
 
 def main():
@@ -185,7 +202,7 @@ def main():
         die("GH_TOKEN is not set")
 
     print(f"Project: {PROJECT_KEY} / org {SONAR_ORG}")
-    print(f"Fetching SonarCloud issues...")
+    print("Fetching SonarCloud issues...")
     sonar_issues = fetch_sonar_issues()
     print(f"Found {len(sonar_issues)} open SonarCloud findings")
 
@@ -193,8 +210,9 @@ def main():
     rules = fetch_rule_metadata(rule_keys) if rule_keys else {}
 
     print("Checking existing GitHub issues...")
-    existing = existing_github_issue_keys()
-    print(f"{len(existing)} SonarCloud findings already tracked as GitHub issues")
+    existing = existing_github_issues()
+    offen = sum(1 for i in existing.values() if i.get("state") == "open")
+    print(f"{len(existing)} SonarCloud findings already tracked as GitHub issues ({offen} open)")
 
     created = 0
     skipped = 0
@@ -215,7 +233,23 @@ def main():
         print(f"Created #{number}: {title}")
         created += 1
 
-    print(f"Done. created={created} (dry_run={DRY_RUN}), already-tracked={skipped}")
+    # Erledigte Findings aufräumen: nur wenn SonarCloud überhaupt etwas geliefert hat (bei leerer Antwort
+    # wird nichts geschlossen), und nur Issues zu Keys, die nicht mehr offen gemeldet werden.
+    aktuell = {si["key"] for si in sonar_issues}
+    closed = 0
+    if sonar_issues:
+        for key, issue in existing.items():
+            if issue.get("state") != "open" or key in aktuell:
+                continue
+            if DRY_RUN:
+                print(f"[DRY RUN] would close #{issue['number']} (in SonarCloud nicht mehr offen)")
+                closed += 1
+                continue
+            close_github_issue(issue["number"])
+            print(f"Closed #{issue['number']} (in SonarCloud nicht mehr offen)")
+            closed += 1
+
+    print(f"Done. created={created}, closed={closed} (dry_run={DRY_RUN}), already-tracked={skipped}")
 
 
 if __name__ == "__main__":
