@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.3 – CI/CD-Auto-Build (versionCode 52) – 17.12.2026
+
+**Version 1.2.3 (versionCode 52).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.2 – CI/CD-Auto-Build (versionCode 51) – 17.12.2026
 
 **Version 1.2.2 (versionCode 51).** Automatisch von der CI/CD-Pipeline erzeugt.
