@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.7 – CI/CD-Auto-Build (versionCode 56) – 17.12.2026
+
+**Version 1.2.7 (versionCode 56).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.6 – CI/CD-Auto-Build (versionCode 55) – 17.12.2026
 
 **Version 1.2.6 (versionCode 55).** Automatisch von der CI/CD-Pipeline erzeugt.
