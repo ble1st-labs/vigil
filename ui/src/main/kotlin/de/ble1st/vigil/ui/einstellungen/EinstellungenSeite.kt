@@ -234,7 +234,7 @@ fun CodesSeite(vm: EinstellungenViewModel, zurueck: () -> Unit) {
         onPauseOrDispose { }
     }
     val z by vm.stand.collectAsStateWithLifecycle()
-    CodesInhalt(z, vm.bildschirmschutz, zurueck, vm::codesNeu, vm::codesNotiert)
+    CodesInhalt(z, vm.bildschirmschutz, zurueck, vm::codesNeu, vm::codesNotiert, vm.codeDrill)
     NachweisDialoge(vm.fluss, vm.bildschirmschutz)
 }
 
@@ -245,6 +245,7 @@ fun CodesInhalt(
     zurueck: (() -> Unit)?,
     codesNeu: () -> Unit,
     codesNotiert: () -> Unit,
+    codeDrill: (String) -> Unit = {},
 ) {
     VigilSeite(
         titel = stringResource(R.string.seite_codes),
@@ -263,16 +264,60 @@ fun CodesInhalt(
                 enabled = !z.laeuft,
                 modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("codes_neu"),
             ) { Text(stringResource(R.string.codes_neu)) }
-            return@VigilSeite
+        } else {
+            VigilKarte { codes.forEach { Text(it, style = VigilTypo.zahl) } }
+            var notiert by remember(codes) { mutableStateOf(false) }
+            SchalterZeile(titel = stringResource(R.string.codes_notiert), an = notiert, onAenderung = { notiert = it })
+            Button(
+                onClick = codesNotiert,
+                enabled = notiert && !z.laeuft,
+                modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin),
+            ) { Text(stringResource(R.string.codes_fertig_knopf)) }
         }
-        VigilKarte { codes.forEach { Text(it, style = VigilTypo.zahl) } }
-        var notiert by remember(codes) { mutableStateOf(false) }
-        SchalterZeile(titel = stringResource(R.string.codes_notiert), an = notiert, onAenderung = { notiert = it })
+        CodesDrill(z.drill, !z.laeuft, codeDrill)
+    }
+}
+
+@Composable
+private fun CodesDrill(z: CodesDrillZustand, aktiv: Boolean, pruefen: (String) -> Unit) {
+    Column(Modifier.testTag("codes_drill")) {
+        Trennlinie()
+        Text(stringResource(R.string.codes_drill_titel), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.codes_drill_text), style = MaterialTheme.typography.bodyMedium)
+        var eingabe by remember { mutableStateOf("") }
+        OutlinedTextField(
+            value = eingabe,
+            onValueChange = { eingabe = it.take(CODE_MAX) },
+            singleLine = true,
+            enabled = aktiv,
+            label = { Text(stringResource(R.string.code_feld)) },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Password,
+            ),
+            modifier = Modifier.fillMaxWidth().testTag("codes_drill_feld"),
+        )
         Button(
-            onClick = codesNotiert,
-            enabled = notiert,
-            modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin),
-        ) { Text(stringResource(R.string.codes_fertig_knopf)) }
+            onClick = {
+                pruefen(eingabe)
+                eingabe = ""
+            },
+            enabled = aktiv && eingabe.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("codes_drill_knopf"),
+        ) { Text(stringResource(R.string.codes_drill_knopf)) }
+        if (z.laeuft) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().testTag("codes_drill_laeuft"))
+            Text(stringResource(R.string.pin_code_prueft_text), style = MaterialTheme.typography.bodyMedium)
+        }
+        z.meldung?.let {
+            Text(
+                stringResource(it, z.meldungZahl),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (z.erfolg == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("codes_drill_meldung"),
+            )
+        }
     }
 }
 

@@ -56,6 +56,10 @@
     <string name="codes_fertig_knopf">Done</string>
     <string name="codes_fertig">New codes are valid. The old ones are invalid.</string>
     <string name="codes_fehler">The codes could not be saved. The old ones remain valid.</string>
+    <string name="codes_drill_titel">Recovery drill</string>
+    <string name="codes_drill_text">Check an existing code without consuming it. Failed attempts count just like during a real sign-in.</string>
+    <string name="codes_drill_knopf">Check code (without consuming it)</string>
+    <string name="codes_drill_ok">Code valid – it was not consumed.</string>
 
     <!-- Policy values -->
     <string name="werte_text">Each value applies as soon as the corresponding policy is on; Vigil reads exactly this value back from the device. Changing requires your PIN; if the policy is on, Vigil immediately sets the new value as a protection change.</string>
