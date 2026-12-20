@@ -46,6 +46,7 @@ import de.ble1st.vigil.daten.speicher.Pruefsalzspeicher
 import de.ble1st.vigil.daten.speicher.SicherheitsprotokollSpeicher
 import de.ble1st.vigil.daten.speicher.SperrverlaufSpeicher
 import de.ble1st.vigil.daten.speicher.Terminspeicher
+import de.ble1st.vigil.daten.speicher.Verschaerfungsspeicher
 import de.ble1st.vigil.daten.speicher.VorNeustartProtokoll
 import de.ble1st.vigil.daten.speicher.WerteSpeicher
 import de.ble1st.vigil.daten.speicher.Zubehoerliste
@@ -143,6 +144,7 @@ class Daten(orte: DatenOrte, private val quelle: Schluesselquelle, uhr: Uhr, boo
 
     /** F1: Merker der befristeten Lockerungen (nur IDs und Zeiten). */
     val fristen: Fristspeicher = Fristspeicher(File(orte.zustand, "fristen.json"))
+    val verschaerfung: Verschaerfungsspeicher = Verschaerfungsspeicher(File(orte.zustand, "verschaerfung.json"))
     val zubehoer: Zubehoerliste = Zubehoerliste(File(orte.zustand, "zubehoer.json"))
 
     /** N20: Checkliste „Gerät prüfen“ (nur Ja/Nein + Zeitstempel). */

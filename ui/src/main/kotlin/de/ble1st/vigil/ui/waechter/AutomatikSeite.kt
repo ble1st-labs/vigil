@@ -102,6 +102,7 @@ fun AutomatikInhalt(z: AutomatikZustand, zurueck: (() -> Unit)?, stufenSeite: ()
                 ZubehoerAbschnitt(s, aktiv, b)
                 DiebstahlAbschnitt(s, aktiv, b)
                 NeustartAbschnitte(s, aktiv, b)
+                VerschaerfungAbschnitt(s, aktiv, b)
                 FehlversucheAbschnitt(s, aktiv, b)
                 NotfallAbschnitt(s, aktiv, b)
                 NetzAbschnitte(s, aktiv, b)
@@ -268,6 +269,37 @@ private fun NeustartAbschnitte(s: Automatikstand, aktiv: Boolean, b: Automatikbe
                 aktiv = aktiv,
                 tag = "au_uhrzeit",
             ) { b.werte(w.copy(neustartMinute = it)) }
+        }
+    }
+}
+
+@Composable
+private fun VerschaerfungAbschnitt(s: Automatikstand, aktiv: Boolean, b: Automatikbedienung) {
+    val w = s.werte ?: return
+    ListenAbschnitt(
+        modifier = Modifier.testTag("au_verschaerfung_abschnitt"),
+        titel = stringResource(R.string.au_verschaerfung),
+    ) {
+        SchalterZeile(
+            titel = stringResource(R.string.au_verschaerfung_schalter),
+            beschreibung = stringResource(R.string.au_verschaerfung_text),
+            an = w.verschaerfungMinute != null,
+            onAenderung = { an ->
+                b.werte(w.copy(verschaerfungMinute = if (an) Einstellwerte.NEUSTART_STANDARD else null))
+            },
+            aktiv = aktiv,
+            modifier = Modifier.testTag("au_verschaerfung"),
+        )
+        val minute = w.verschaerfungMinute
+        if (minute != null) {
+            Auswahl(
+                titel = stringResource(R.string.au_uhrzeit),
+                optionen = Einstellwerte.NEUSTART_MINUTEN,
+                wert = minute,
+                text = { uhrzeit(it) },
+                aktiv = aktiv,
+                tag = "au_verschaerfung_zeit",
+            ) { b.werte(w.copy(verschaerfungMinute = it)) }
         }
     }
 }

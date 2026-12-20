@@ -58,6 +58,7 @@ import de.ble1st.vigil.kern.modell.Freigabe
 import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.modell.KatalogId
 import de.ble1st.vigil.kern.modell.Komplexitaet
+import de.ble1st.vigil.kern.ports.FaktenQuelle
 import de.ble1st.vigil.kern.ports.Uhr
 import de.ble1st.vigil.kern.protokoll.Eintraege
 import de.ble1st.vigil.kern.protokoll.Eintragstyp
@@ -71,6 +72,8 @@ import de.ble1st.vigil.kern.selbsttest.Selbsttestergebnis
 import de.ble1st.vigil.kern.sicherheit.FrischePin
 import de.ble1st.vigil.kern.sicherheit.Nachweisstelle
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
+import de.ble1st.vigil.kern.verschaerfung.Verschaerfungslauf
+import de.ble1st.vigil.kern.verschaerfung.Verschaerfungsumgebung
 import de.ble1st.vigil.kern.waechter.AdbWaechter
 import de.ble1st.vigil.kern.waechter.AppAbgleich
 import de.ble1st.vigil.kern.waechter.AppPruefungWaechter
@@ -311,7 +314,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
     )
 
     /** F1: Rücknahme fälliger befristeter Lockerungen (Strang); Anstöße: Worker, 6-h-Lauf, Boot, Entsperren. */
-    val fristlauf: Fristlauf = Fristlauf(aenderungen, fakten)
+    val fristlauf: Fristlauf = bauFristlauf(aenderungen, daten, uhr, fakten)
 
     /** M6: das Gerät der Reaktionen (Sperren, Neustart, Funk, Kiosk-Bildschirm zeigen). */
     val reaktionsgeraet: DpmReaktionsgeraet = DpmReaktionsgeraet(
@@ -1206,6 +1209,14 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         val EINGABE_ID = KatalogId("accessibility_ime_allowlist")
         val SAFE_BOOT_ID = KatalogId("safe_boot")
     }
+}
+
+private fun bauFristlauf(aenderungen: Aenderungen, daten: Daten, uhr: Uhr, fakten: FaktenQuelle): Fristlauf {
+    val verschaerfung = Verschaerfungslauf(
+        Verschaerfungsumgebung(daten.soll, daten.werte::lesen, daten.verschaerfung, uhr, fakten),
+        aenderungen::ausfuehren,
+    )
+    return Fristlauf(aenderungen, fakten, verschaerfung::laufen, verschaerfung::naechsterTerminMs)
 }
 
 /**

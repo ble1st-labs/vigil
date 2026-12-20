@@ -10,8 +10,7 @@ import de.ble1st.vigil.kern.modell.Einstellwerte
 object Automatikwerte {
     /** Namen der geänderten Automatik-Werte, sortiert (für die Protokollzeile `SICHERHEIT`). */
     fun unterschied(alt: Einstellwerte, neu: Einstellwerte): List<String> = buildList {
-        if (alt.inaktivitaetMinuten != neu.inaktivitaetMinuten) add("Inaktivitätsfrist ${neu.inaktivitaetMinuten} min")
-        if (alt.neustartMinute != neu.neustartMinute) add("Neustart-Uhrzeit ${neu.neustartMinute / STUNDE} Uhr")
+        addAll(zeitunterschiede(alt, neu))
         if (alt.usbHardware != neu.usbHardware) add("USB-Datenleitung kappen ${anAus(neu.usbHardware)}")
         if (alt.fehlversuchSchwelle != neu.fehlversuchSchwelle) add("Fehlversuch-Schwelle ${neu.fehlversuchSchwelle}")
         if (alt.simNotschalter != neu.simNotschalter) add("SIM-Notschalter ${anAus(neu.simNotschalter)}")
@@ -40,6 +39,14 @@ object Automatikwerte {
             add(Alarmart.FUNK_AUS)
         }
         if (alt.offlineSchwellen != neu.offlineSchwellen) add(Alarmart.OFFLINE_PRUEFUNG)
+    }
+
+    private fun zeitunterschiede(alt: Einstellwerte, neu: Einstellwerte): List<String> = buildList {
+        if (alt.inaktivitaetMinuten != neu.inaktivitaetMinuten) add("Inaktivitätsfrist ${neu.inaktivitaetMinuten} min")
+        if (alt.neustartMinute != neu.neustartMinute) add("Neustart-Uhrzeit ${neu.neustartMinute / STUNDE} Uhr")
+        if (alt.verschaerfungMinute != neu.verschaerfungMinute) {
+            add("Zeitverschärfung ${neu.verschaerfungMinute?.let { "$it min" } ?: "aus"}")
+        }
     }
 
     private fun anAus(b: Boolean): String = if (b) "an" else "aus"

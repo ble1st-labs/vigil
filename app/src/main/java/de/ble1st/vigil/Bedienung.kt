@@ -294,8 +294,12 @@ class Bedienung(
 
     /** Nach einer neuen oder verlängerten Frist die verzögerte Einmal-Arbeit auf den nächsten Termin setzen. */
     private suspend fun fristTerminPlanen() {
-        val ms = strang<Long?>(null) { d.fristlauf.naechsterTerminMs() } ?: return
-        Fristtakte.planen(app, ms)
+        val ms = strang<Long?>(null) { d.fristlauf.naechsterTerminMs() }
+        if (ms == null) {
+            Fristtakte.abbrechen(app)
+        } else {
+            Fristtakte.planen(app, ms)
+        }
     }
 
     // --- Einführung ---
@@ -648,7 +652,7 @@ class Bedienung(
                     Log.i(TAKT, "Automatik-Einstellungen: $plan")
                 }
             }
-        }
+        }.also { if (it == Pinantwort.Bestanden) fristTerminPlanen() }
 
     /** D1-3: nur AOA-Zubehör wird vertraut; frische PIN im selben Vorgang. */
     override suspend fun zubehoerVertrauen(pin: CharArray, schluessel: String): Pinantwort =

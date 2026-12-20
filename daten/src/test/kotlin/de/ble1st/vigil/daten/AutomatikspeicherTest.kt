@@ -2,6 +2,7 @@ package de.ble1st.vigil.daten
 
 import de.ble1st.vigil.daten.speicher.DateiNeustartMerker
 import de.ble1st.vigil.daten.speicher.Terminspeicher
+import de.ble1st.vigil.daten.speicher.Verschaerfungsspeicher
 import de.ble1st.vigil.daten.speicher.WerteSpeicher
 import de.ble1st.vigil.daten.speicher.Zubehoerliste
 import de.ble1st.vigil.kern.automatik.Alarmart
@@ -9,6 +10,7 @@ import de.ble1st.vigil.kern.automatik.Termin
 import de.ble1st.vigil.kern.automatik.Zubehoer
 import de.ble1st.vigil.kern.modell.Einstellwerte
 import de.ble1st.vigil.kern.reaktion.Neustartmarke
+import de.ble1st.vigil.kern.verschaerfung.Verschaerfungsstand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -78,8 +80,8 @@ class AutomatikspeicherTest {
     fun `Automatik-Werte im Rundweg, ungueltige Frist abgelehnt`() {
         val w = WerteSpeicher(datei("werte.json"))
         val neu = Einstellwerte(
-            inaktivitaetMinuten = 10, neustartMinute = 180, usbHardware = true, hotspotBeiSperre = true,
-            mikrofonBeiSperre = true, kameraBeiSperre = true,
+            inaktivitaetMinuten = 10, neustartMinute = 180, verschaerfungMinute = 720,
+            usbHardware = true, hotspotBeiSperre = true, mikrofonBeiSperre = true, kameraBeiSperre = true,
         )
         w.schreiben(neu).getOrThrow()
         assertEquals(neu, WerteSpeicher(datei("werte.json")).lesen())
@@ -90,5 +92,17 @@ class AutomatikspeicherTest {
         assertEquals(neu.copy(kameraBeiSperre = false), WerteSpeicher(datei("werte.json")).lesen())
         assertTrue(w.schreiben(Einstellwerte(inaktivitaetMinuten = 7)).isFailure)
         assertTrue(w.schreiben(Einstellwerte(neustartMinute = 61)).isFailure)
+        assertTrue(w.schreiben(Einstellwerte(verschaerfungMinute = 61)).isFailure)
+    }
+
+    @Test
+    fun `Zeitverschaerfung - Tagesmarke ueberlebt neue Instanz, fehlende Datei ist leer`() {
+        val datei = datei("verschaerfung.json")
+        assertEquals(Verschaerfungsstand(), Verschaerfungsspeicher(datei).lesen().getOrThrow())
+        val stand = Verschaerfungsstand(letzterTag = 20_500L)
+        Verschaerfungsspeicher(datei).schreiben(stand).getOrThrow()
+        assertEquals(stand, Verschaerfungsspeicher(datei).lesen().getOrThrow())
+        datei.writeText("kaputt")
+        assertTrue(Verschaerfungsspeicher(datei).lesen().isFailure)
     }
 }

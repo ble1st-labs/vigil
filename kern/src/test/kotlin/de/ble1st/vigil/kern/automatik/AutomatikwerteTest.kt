@@ -27,5 +27,8 @@ class AutomatikwerteTest {
         val hotspot = alt.copy(hotspotBeiSperre = true)
         assertTrue(Automatikwerte.neuZuPlanen(alt, hotspot).isEmpty())
         assertEquals(listOf("Hotspot bei Sperre behalten an"), Automatikwerte.unterschied(alt, hotspot))
+        val verschaerfung = alt.copy(verschaerfungMinute = 720)
+        assertTrue(Automatikwerte.neuZuPlanen(alt, verschaerfung).isEmpty())
+        assertEquals(listOf("Zeitverschärfung 720 min"), Automatikwerte.unterschied(alt, verschaerfung))
     }
 }

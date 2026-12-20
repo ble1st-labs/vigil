@@ -122,4 +122,8 @@
     <string name="w_abschnitt_automaten">Automations</string>
     <string name="w_zustand_aus_einstellung">off (automation setting)</string>
     <string name="w_zustand_ausgesetzt">Wi-Fi lock suspended – no mobile data path</string>
+
+    <string name="au_verschaerfung">Scheduled tightening</string>
+    <string name="au_verschaerfung_schalter">Switch to Fortress daily</string>
+    <string name="au_verschaerfung_text">Selects the Fortress level every day at the configured time. The change goes through the normal policy check; an execution already completed that day is not repeated.</string>
 </resources>

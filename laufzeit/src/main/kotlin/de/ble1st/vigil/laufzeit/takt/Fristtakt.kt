@@ -23,14 +23,27 @@ import java.util.concurrent.TimeUnit
  * Entsperren – **jeder** dieser Aufrufer ist nur ein Anstoß, die Fälligkeit entscheidet allein die Zeitregel des
  * Kerns (`Fristzeit`). Läuft auf dem Strang; wirft nie.
  */
-class Fristlauf(private val aenderungen: Aenderungen, private val fakten: FaktenQuelle) {
+class Fristlauf(
+    private val aenderungen: Aenderungen,
+    private val fakten: FaktenQuelle,
+    private val zusatzLauf: (() -> String)? = null,
+    private val zusatzTermin: (() -> Long?)? = null,
+) {
     /** Fällige Merker zurücknehmen; liefert die Logzeile. */
-    fun laufen(): String = runCatching { aenderungen.fristen.zuruecknehmenFaellige(fakten) }
-        .map(::zeile)
-        .getOrElse { "Fristen: Ausfall (${it.javaClass.simpleName})" }
+    fun laufen(): String {
+        val fristen = runCatching { aenderungen.fristen.zuruecknehmenFaellige(fakten) }
+            .map(::zeile)
+            .getOrElse { "Fristen: Ausfall (${it.javaClass.simpleName})" }
+        val zusatz = zusatzLauf?.let { runCatching(it).getOrNull() }
+        return listOfNotNull(fristen, zusatz).joinToString("; ")
+    }
 
     /** Wann der nächste Lauf nötig ist (ms ab jetzt); `null` = kein Merker offen oder nicht lesbar. */
-    fun naechsterTerminMs(): Long? = runCatching { aenderungen.fristen.naechsterTerminMs() }.getOrNull()
+    fun naechsterTerminMs(): Long? {
+        val fristen = runCatching { aenderungen.fristen.naechsterTerminMs() }.getOrNull()
+        val zusatz = zusatzTermin?.let { runCatching(it).getOrNull() }
+        return listOfNotNull(fristen, zusatz).minOrNull()
+    }
 
     private fun zeile(b: Fristbericht): String = when {
         b.ausfall != null -> "Fristen: Ausfall (${b.ausfall})"
@@ -87,6 +100,10 @@ object Fristtakte {
      */
     internal fun nachplanen(context: Context, inMs: Long): Boolean =
         einreihen(context, inMs, ExistingWorkPolicy.APPEND_OR_REPLACE)
+
+    fun abbrechen(context: Context): Boolean = runCatching {
+        WorkManager.getInstance(context).cancelUniqueWork(NAME)
+    }.isSuccess
 
     private fun einreihen(context: Context, inMs: Long, policy: ExistingWorkPolicy): Boolean = runCatching {
         val arbeit = OneTimeWorkRequestBuilder<FristArbeit>()
