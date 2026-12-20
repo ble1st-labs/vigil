@@ -29,10 +29,12 @@ import de.ble1st.vigil.design.komponenten.StatusBadge
 import de.ble1st.vigil.design.komponenten.Trennlinie
 import de.ble1st.vigil.design.komponenten.VigilSeite
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
+import de.ble1st.vigil.kern.update.Paketdiff
 import de.ble1st.vigil.kern.update.Regelstand
 import de.ble1st.vigil.kern.update.Updatepruefung
 import de.ble1st.vigil.ui.R
 import de.ble1st.vigil.ui.gemeinsam.Kerntexte
+import de.ble1st.vigil.ui.gemeinsam.Rechtetexte
 import de.ble1st.vigil.ui.gemeinsam.kernText
 import de.ble1st.vigil.ui.nachweis.NachweisAbhaengigkeiten
 import de.ble1st.vigil.ui.nachweis.NachweisDialoge
@@ -202,6 +204,7 @@ private fun Pruefabschnitt(p: Updatepruefung, laeuft: Boolean, installieren: () 
                 Text("$zeichen $regel: $text", style = MaterialTheme.typography.bodyMedium)
             }
         }
+        p.diff?.let { DiffAbschnitt(it) }
         if (p.erlaubt) {
             Text(stringResource(R.string.up_pin_hinweis), style = MaterialTheme.typography.bodyMedium)
             Button(onClick = installieren, enabled = !laeuft, modifier = Modifier.knopf("up_installieren")) {
@@ -211,6 +214,50 @@ private fun Pruefabschnitt(p: Updatepruefung, laeuft: Boolean, installieren: () 
         OutlinedButton(onClick = verwerfen, enabled = !laeuft, modifier = Modifier.knopf("up_verwerfen")) {
             Text(stringResource(R.string.up_verwerfen))
         }
+    }
+}
+
+@Composable
+private fun DiffAbschnitt(diff: Paketdiff) {
+    Column(Modifier.testTag("up_diff")) {
+        Trennlinie()
+        Text(stringResource(R.string.up_diff), style = MaterialTheme.typography.titleMedium)
+        if (diff.leer) {
+            Text(
+                stringResource(R.string.up_diff_leer),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("up_diff_leer"),
+            )
+        } else {
+            DiffGruppe(R.string.up_diff_rechte_neu, diff.rechteNeu, rechte = true, tag = "up_diff_rechte_neu")
+            DiffGruppe(
+                R.string.up_diff_rechte_entfernt,
+                diff.rechteEntfernt,
+                rechte = true,
+                tag = "up_diff_rechte_entfernt",
+            )
+            DiffGruppe(
+                R.string.up_diff_komponenten_neu,
+                diff.komponentenNeu,
+                rechte = false,
+                tag = "up_diff_komponenten_neu",
+            )
+            DiffGruppe(
+                R.string.up_diff_komponenten_entfernt,
+                diff.komponentenEntfernt,
+                rechte = false,
+                tag = "up_diff_komponenten_entfernt",
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiffGruppe(titel: Int, werte: Set<String>, rechte: Boolean, tag: String) {
+    if (werte.isEmpty()) return
+    Text(stringResource(titel), style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag(tag))
+    werte.forEach { wert ->
+        Text("• ${if (rechte) Rechtetexte.name(wert) else wert}", style = MaterialTheme.typography.bodyMedium)
     }
 }
 

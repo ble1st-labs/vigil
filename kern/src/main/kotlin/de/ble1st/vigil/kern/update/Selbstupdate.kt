@@ -31,8 +31,8 @@ interface Updateumgebung {
     fun installiert(): Paketstand?
 
     /**
-     * Manifest, Signer und Signatur-History (v3-Lineage, E-103) der **eigenen Kopie** (`getPackageArchiveInfo` +
-     * `GET_SIGNING_CERTIFICATES`).
+     * Manifest, Signer, Signatur-History (v3-Lineage, E-103), Rechte und Komponenten der **eigenen Kopie**
+     * (`getPackageArchiveInfo` mit den entsprechenden Flags).
      */
     fun kandidat(): Paketstand?
 
