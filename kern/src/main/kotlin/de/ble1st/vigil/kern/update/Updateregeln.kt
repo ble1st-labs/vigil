@@ -12,6 +12,8 @@ import de.ble1st.vigil.kern.betrieb.Integritaet
  *   aktuelle Signer (SA-10), leer = keine History (mehrere Signer, unlesbar ⇒ keine Rotation erkennbar, E-103).
  * @property testOnly Manifest `android:testOnly`; Android installiert so eine Datei ohne Sonderrecht nicht.
  * @property debuggable Manifest `android:debuggable`.
+ * @property rechte alle im Manifest angefragten Android-Rechte (vollständige Namen).
+ * @property komponenten deklarierte Activities, Receiver, Services und Provider als `Paket/Klasse`.
  */
 data class Paketstand(
     val paket: String,
@@ -21,6 +23,8 @@ data class Paketstand(
     val testOnly: Boolean = false,
     val debuggable: Boolean = false,
     val zertifikatshistorie: Set<String> = emptySet(),
+    val rechte: Set<String> = emptySet(),
+    val komponenten: Set<String> = emptySet(),
 )
 
 /** Die Regeln des Selbstupdates in Prüfreihenfolge; [titel] steht auf der Seite `Update` (Klartext je Regel). */

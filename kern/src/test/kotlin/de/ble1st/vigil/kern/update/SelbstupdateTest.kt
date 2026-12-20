@@ -190,6 +190,21 @@ class SelbstupdateTest {
     }
 
     @Test
+    fun `Rechte und Komponenten gehoren zum Manifestvergleich vor der Session`() {
+        val rechte = Welt()
+        assertTrue(rechte.pruefen().erlaubt)
+        rechte.kandidat = gut.copy(rechte = setOf("android.permission.CAMERA"))
+        assertTrue(rechte.update.installieren() is Installstart.Verweigert)
+        assertTrue(rechte.schritte.isEmpty())
+
+        val komponenten = Welt()
+        assertTrue(komponenten.pruefen().erlaubt)
+        komponenten.kandidat = gut.copy(komponenten = setOf("de.ble1st.vigil/.FremdActivity"))
+        assertTrue(komponenten.update.installieren() is Installstart.Verweigert)
+        assertTrue(komponenten.schritte.isEmpty())
+    }
+
+    @Test
     fun `Installieren ohne Pruefung oder nach Ablehnung ist verweigert`() {
         val w = Welt()
         assertTrue(w.update.installieren() is Installstart.Verweigert)
