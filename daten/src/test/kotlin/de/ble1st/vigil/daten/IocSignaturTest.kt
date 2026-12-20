@@ -51,7 +51,11 @@ class IocSignaturTest {
     @Test
     fun `nur oeffentliche P256 Schluessel werden als Vertrauenswurzel akzeptiert`() {
         val rsa = KeyPairGenerator.getInstance("RSA").apply { initialize(2_048) }.generateKeyPair()
+        val p384 = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp384r1"))
+        }.generateKeyPair()
         assertNull(IocSchluessel.oeffentlichDer(Base64.getEncoder().encodeToString(rsa.public.encoded)))
+        assertNull(IocSchluessel.oeffentlichDer(Base64.getEncoder().encodeToString(p384.public.encoded)))
         assertNull(IocSchluessel.oeffentlichDer("nicht base64"))
         assertNotNull(IocSchluessel.oeffentlichDer(Base64.getEncoder().encodeToString(p256().public.encoded)))
     }

@@ -1,9 +1,12 @@
 package de.ble1st.vigil.daten.ioc
 
 import de.ble1st.vigil.kern.ioc.IocSignaturpruefer
+import java.security.AlgorithmParameters
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.ECParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
@@ -27,10 +30,11 @@ class JcaIocSignaturpruefer : IocSignaturpruefer {
 
 object IocSchluessel {
     private const val EC = "EC"
-    private const val P256_ORDNUNG = "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"
     private const val MAX_TEXT = 16_384
-    private const val P256_COFACTOR = 1
-    private const val HEX_RADIX = 16
+    private val p256Parameter = AlgorithmParameters.getInstance(EC).run {
+        init(ECGenParameterSpec("secp256r1"))
+        getParameterSpec(ECParameterSpec::class.java)
+    }
 
     fun oeffentlichDer(text: String): ByteArray? {
         val kompakt = text.filterNot { it.isWhitespace() }
@@ -44,6 +48,6 @@ object IocSchluessel {
     }
 
     fun p256(schluessel: ECPublicKey): Boolean =
-        schluessel.params.order.toString(HEX_RADIX).lowercase() == P256_ORDNUNG &&
-            schluessel.params.cofactor == P256_COFACTOR
+        schluessel.params.order == p256Parameter.order &&
+            schluessel.params.cofactor == p256Parameter.cofactor
 }
