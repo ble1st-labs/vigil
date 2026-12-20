@@ -34,6 +34,7 @@ import de.ble1st.vigil.daten.speicher.Fristspeicher
 import de.ble1st.vigil.daten.speicher.GesundheitSpeicher
 import de.ble1st.vigil.daten.speicher.GrundlinienSpeicher
 import de.ble1st.vigil.daten.speicher.Hochwassermarke
+import de.ble1st.vigil.daten.speicher.IocSpeicher
 import de.ble1st.vigil.daten.speicher.KioskSpeicher
 import de.ble1st.vigil.daten.speicher.Merkerliste
 import de.ble1st.vigil.daten.speicher.NetzSpeicher
@@ -145,6 +146,7 @@ class Daten(orte: DatenOrte, private val quelle: Schluesselquelle, uhr: Uhr, boo
     /** F1: Merker der befristeten Lockerungen (nur IDs und Zeiten). */
     val fristen: Fristspeicher = Fristspeicher(File(orte.zustand, "fristen.json"))
     val verschaerfung: Verschaerfungsspeicher = Verschaerfungsspeicher(File(orte.zustand, "verschaerfung.json"))
+    val ioc: IocSpeicher = IocSpeicher(File(orte.zustand, "ioc.json"))
     val zubehoer: Zubehoerliste = Zubehoerliste(File(orte.zustand, "zubehoer.json"))
 
     /** N20: Checkliste „Gerät prüfen“ (nur Ja/Nein + Zeitstempel). */

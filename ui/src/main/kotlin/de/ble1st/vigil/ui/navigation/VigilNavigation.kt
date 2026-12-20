@@ -38,6 +38,9 @@ import de.ble1st.vigil.ui.einstellungen.GeraetPruefenSeite
 import de.ble1st.vigil.ui.einstellungen.Info
 import de.ble1st.vigil.ui.einstellungen.InfoSeite
 import de.ble1st.vigil.ui.einstellungen.InfoViewModel
+import de.ble1st.vigil.ui.einstellungen.Ioc
+import de.ble1st.vigil.ui.einstellungen.IocSeite
+import de.ble1st.vigil.ui.einstellungen.IocViewModel
 import de.ble1st.vigil.ui.einstellungen.Leihnutzer
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerSeite
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerViewModel
@@ -400,6 +403,7 @@ private fun Ziele(
                 geraetPruefen = { nav.navigate(GeraetPruefen) },
                 info = { nav.navigate(Info) },
                 update = { nav.navigate(Update) },
+                ioc = { nav.navigate(Ioc) },
                 pinPruefen = { nav.navigate(Nachweis) },
                 export = { nav.navigate(Export) },
                 zusatz = zusatz.mapIndexed { i, z -> z.titel to { nav.navigate(Zusatzseite.route(i)) } },
@@ -416,6 +420,7 @@ private fun Ziele(
         composable<Anzeige> { AnzeigeSeite(viewModel { EinstellungenViewModel(abh) }, zurueck) }
         composable<GeraetPruefen> { GeraetPruefenSeite(viewModel { ChecklisteViewModel(abh) }, zurueck) }
         composable<Update> { UpdateSeite(viewModel { UpdateViewModel(abh) }, zurueck) }
+        composable<Ioc> { IocSeite(viewModel { IocViewModel(abh) }, zurueck) }
         composable<Info> { InfoSeite(viewModel { InfoViewModel(abh) }, zurueck) }
         composable<Lizenzen> { LizenzSeite(zurueck) }
         composable<Nachweis> { NachweisSeite(viewModel { NachweisViewModel(abh) }, zurueck) }

@@ -57,6 +57,8 @@
     <string name="kt_ab_standort_bluetooth">fordert Standort und Bluetooth gemeinsam an</string>
     <string name="kt_ab_sms_kontakte">fordert SMS und Kontakte gemeinsam an</string>
     <string name="kt_ab_overlay_bedienungshilfe">kombiniert Overlay mit einer Bedienungshilfe</string>
+    <string name="kt_ab_ioc_paket">steht als Paket in einer importierten IOC-Liste</string>
+    <string name="kt_ab_ioc_signatur">hat ein in einer importierten IOC-Liste geführtes Signaturzertifikat</string>
     <!-- E-1 (Nachtest 3): Stichpunkte der Befunde in den Einzelheiten (Appbefund.kurz, wörtlich). -->
     <string name="kt_abk_sideload">ohne App-Store</string>
     <string name="kt_abk_kein_startsymbol">ohne Startsymbol</string>
@@ -69,6 +71,8 @@
     <string name="kt_abk_standort_bluetooth">Standort + Bluetooth</string>
     <string name="kt_abk_sms_kontakte">SMS + Kontakte</string>
     <string name="kt_abk_overlay_bedienungshilfe">Overlay + Bedienungshilfe</string>
+    <string name="kt_abk_ioc_paket">IOC: Paket</string>
+    <string name="kt_abk_ioc_signatur">IOC: Signatur</string>
     <string name="kt_ur_device_owner">Vigil ist Device Owner</string>
     <string name="kt_ur_installsperre">Keine Installationssperre aktiv</string>
     <string name="kt_ur_datei">Datei lesbar, nicht leer, höchstens 100 MiB</string>

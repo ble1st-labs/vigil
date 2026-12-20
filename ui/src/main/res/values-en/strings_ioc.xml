@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ioc_text">Imports signed offline IOCs for package names and SHA-256 signing certificates. The file does not change Vigil configuration, policies or the fixed tracker list. Only the separate public key pinned here with your PIN is trusted – not the device export or APK key.</string>
+    <string name="ioc_unlesbar">IOC state is unreadable. Nothing will be imported.</string>
+    <string name="ioc_bestand">Active IOC list</string>
+    <string name="ioc_schluessel">Key fingerprint (SHA-256)</string>
+    <string name="ioc_kein_schluessel">no signing key pinned yet</string>
+    <string name="ioc_serie">Series number</string>
+    <string name="ioc_anzahl">Indicators</string>
+    <string name="ioc_gueltig_bis">Valid until</string>
+    <string name="ioc_vertrauen">Pin a public signing key</string>
+    <string name="ioc_schluessel_text">Paste the public ECDSA P-256 key as Base64 of its X.509 SubjectPublicKeyInfo. Never share the private key. Changing the key replaces the current IOC list and resets its series number.</string>
+    <string name="ioc_public_key">Public key (Base64, DER)</string>
+    <string name="ioc_schluessel_pruefen">Check key</string>
+    <string name="ioc_schluessel_ungueltig">This is not a valid public ECDSA P-256 key.</string>
+    <string name="ioc_schluessel_fingerabdruck">Fingerprint: %1$s</string>
+    <string name="ioc_schluessel_vertrauen">Trust key with PIN</string>
+    <string name="ioc_datei">Signed IOC file</string>
+    <string name="ioc_datei_text">Choose a JSON file in vigil-ioc/1 format. Vigil checks its signature, expiry, indicators and a strictly newer series number. Only then, and with a fresh PIN, is the list applied.</string>
+    <string name="ioc_waehlen">Choose IOC file</string>
+    <string name="ioc_signatur_ok">Signature and all import rules are valid.</string>
+    <string name="ioc_datei_details">Series %1$d · %2$d indicators</string>
+    <string name="ioc_gueltig_bis_wert">Valid until: %1$s</string>
+    <string name="ioc_importieren">Import list with PIN</string>
+    <string name="ioc_verwerfen">Discard selection</string>
+    <string name="ioc_fehler_format">Import rejected: %1$s</string>
+    <string name="ioc_fehler_lesen">File is unreadable.</string>
+    <string name="ioc_fehler_gross">File is larger than 1 MiB.</string>
+    <string name="ioc_fehler_aufbau">File does not follow the vigil-ioc/1 format.</string>
+    <string name="ioc_fehler_kein_schluessel">Pin a public signing key with your PIN first.</string>
+    <string name="ioc_fehler_signatur">Signature is invalid or the file was changed.</string>
+    <string name="ioc_fehler_abgelaufen">The file has expired.</string>
+    <string name="ioc_fehler_serie">The series number is not strictly newer than the imported list.</string>
+    <string name="ioc_fehler_indikator">At least one indicator is invalid or duplicated.</string>
+    <string name="ioc_fehler_schreiben">The IOC list could not be saved.</string>
+    <string name="ioc_aktion">Last action</string>
+    <string name="ioc_aktion_schluessel_ok">Signing key changed; the previous IOC list was cleared.</string>
+    <string name="ioc_aktion_schluessel_fehler">Key was not applied.</string>
+    <string name="ioc_aktion_import_ok">Signed IOC list imported; the app check was triggered.</string>
+    <string name="ioc_aktion_import_fehler">IOC list was not imported.</string>
+</resources>

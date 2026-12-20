@@ -173,6 +173,8 @@ fun EinstellungenInhalt(
             Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_update), onClick = wege.update)
             Trennlinie()
+            NavigationsZeile(stringResource(R.string.seite_ioc), onClick = wege.ioc)
+            Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_info), onClick = wege.info)
             Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_lizenzen), onClick = wege.lizenzen)

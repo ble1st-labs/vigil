@@ -22,6 +22,8 @@ import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.frist.Fristantwort
 import de.ble1st.vigil.kern.frist.Fristanzeige
 import de.ble1st.vigil.kern.frist.Fristbericht
+import de.ble1st.vigil.kern.ioc.IocFormat
+import de.ble1st.vigil.kern.ioc.IocPruefung
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.modell.Anfrage
 import de.ble1st.vigil.kern.modell.Auftrag
@@ -65,6 +67,7 @@ import de.ble1st.vigil.ui.einstellungen.Checklistenlage
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
 import de.ble1st.vigil.ui.einstellungen.Einstellungslage
+import de.ble1st.vigil.ui.einstellungen.IocBild
 import de.ble1st.vigil.ui.einstellungen.Leihnutzerantwort
 import de.ble1st.vigil.ui.einstellungen.Updatebild
 import de.ble1st.vigil.ui.nachweis.Biometriezugang
@@ -107,6 +110,8 @@ class Bedienung(
     private val gesamtlauf: Gesamtlauf = Gesamtlauf(d::gesamtlaufEinreihen),
 ) : Oberflaeche {
     override val bildschirmschutz: Boolean get() = Fensterregeln.bildschirmschutz(app)
+
+    private val iocDienst = IocDienst(d)
 
     /** M6-D2 Befund 2: jede Protokollzeile zählt hoch – die Startseite liest im Vordergrund neu. */
     private val lageZaehler = kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -821,6 +826,25 @@ class Bedienung(
         strang<Pinantwort>(Pinantwort.NichtPruefbar) { d.update.installierenMitPin(pin) }
 
     override suspend fun updateVerwerfen() = strang(Unit) { d.update.verwerfen() }
+
+    override suspend fun iocBild(): IocBild? = strang(null) { iocDienst.bild() }
+
+    override suspend fun iocPruefen(quelle: Uri): IocPruefung? =
+        Dateieingang.kopie(eingang, "ioc-", IocFormat.MAX_BYTES, {
+            app.contentResolver.openInputStream(quelle)
+        }).let { kopie -> strang(null) { iocDienst.pruefenDatei(kopie) } }
+
+    override suspend fun iocImportierenMitPin(pin: CharArray): Pinantwort =
+        strang(Pinantwort.NichtPruefbar) { iocDienst.importierenMitPin(pin) }
+
+    override suspend fun iocSchluesselPruefen(text: String): String? = strang(null) {
+        iocDienst.schluesselFingerabdruck(text)
+    }
+
+    override suspend fun iocSchluesselMitPin(pin: CharArray, text: String): Pinantwort =
+        strang(Pinantwort.NichtPruefbar) { iocDienst.schluesselMitPin(pin, text) }
+
+    override suspend fun iocVerwerfen() = strang(Unit) { iocDienst.verwerfen() }
 
     // --- Info (M7, #59/#60, Backup, #62) ---
 

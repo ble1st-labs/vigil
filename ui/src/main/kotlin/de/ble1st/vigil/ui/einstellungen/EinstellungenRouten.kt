@@ -13,6 +13,9 @@ data object Codes
 data object Update
 
 @Serializable
+data object Ioc
+
+@Serializable
 data object Info
 
 /** Lizenzen: eigene Lizenz (LICENSE) und Drittanbieter-Hinweise (THIRD-PARTY-NOTICES.md). */
@@ -63,6 +66,7 @@ class Einstellungswege(
     val geraetPruefen: () -> Unit = {},
     /** M7: Selbstupdate aus Datei (#63). */
     val update: () -> Unit = {},
+    val ioc: () -> Unit = {},
     /** M3-Befund 2: „PIN prüfen“ öffnet die Nachweis-Seite (PIN testen, ohne etwas zu ändern). */
     val pinPruefen: () -> Unit = {},
     /** M6 Dl. 2: Seite Export (signierter Export, Prüfung, E-38). */

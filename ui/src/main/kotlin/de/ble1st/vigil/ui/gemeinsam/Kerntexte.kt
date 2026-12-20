@@ -110,6 +110,8 @@ object Kerntexte {
         Appbefund.STANDORT_BLUETOOTH -> R.string.kt_ab_standort_bluetooth
         Appbefund.SMS_KONTAKTE -> R.string.kt_ab_sms_kontakte
         Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_ab_overlay_bedienungshilfe
+        Appbefund.IOC_PAKET -> R.string.kt_ab_ioc_paket
+        Appbefund.IOC_SIGNATUR -> R.string.kt_ab_ioc_signatur
     }
 
     @StringRes
@@ -334,6 +336,8 @@ object Appdetailtexte {
         Appbefund.STANDORT_BLUETOOTH -> R.string.kt_abk_standort_bluetooth
         Appbefund.SMS_KONTAKTE -> R.string.kt_abk_sms_kontakte
         Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_abk_overlay_bedienungshilfe
+        Appbefund.IOC_PAKET -> R.string.kt_abk_ioc_paket
+        Appbefund.IOC_SIGNATUR -> R.string.kt_abk_ioc_signatur
     }
 
     /** E-1: Quelle einer App ([Appquelle.text]) – dieselben Texte wie die Seite Apps. */

@@ -8,6 +8,7 @@ import de.ble1st.vigil.ui.einstellungen.Codes
 import de.ble1st.vigil.ui.einstellungen.Einstellungen
 import de.ble1st.vigil.ui.einstellungen.FrpKonten
 import de.ble1st.vigil.ui.einstellungen.Info
+import de.ble1st.vigil.ui.einstellungen.Ioc
 import de.ble1st.vigil.ui.einstellungen.Lizenzen
 import de.ble1st.vigil.ui.einstellungen.Massnahmenwerte
 import de.ble1st.vigil.ui.einstellungen.PinAendern
@@ -84,6 +85,7 @@ enum class Seite(
     FRP_KONTEN(FrpKonten, R.string.seite_frp_konten, R.string.zweck_frp_konten, 7),
     ANZEIGE(Anzeige, R.string.seite_anzeige, R.string.zweck_anzeige, 8),
     UPDATE(Update, R.string.seite_update, R.string.zweck_update, 7),
+    IOC(Ioc, R.string.seite_ioc, R.string.zweck_ioc, 9),
     INFO(Info, R.string.seite_info, R.string.zweck_info, 3),
     LIZENZEN(Lizenzen, R.string.seite_lizenzen, R.string.zweck_lizenzen, 8),
     NACHWEIS(Nachweis, R.string.seite_nachweis, R.string.zweck_nachweis, 3),
@@ -96,12 +98,12 @@ enum class Seite(
             SCHUTZ -> listOf(VORSCHAU, KATALOG, APPS, EINGABE)
             VORSCHAU -> listOf(NACHWEIS)
             KATALOG -> listOf(RICHTLINIE)
-            RICHTLINIE, APPS, EINGABE, REAKTIONEN, AUTOMATIK, CODES, UPDATE, WERTE, FRP_KONTEN,
+            RICHTLINIE, APPS, EINGABE, REAKTIONEN, AUTOMATIK, CODES, UPDATE, IOC, WERTE, FRP_KONTEN,
             ANZEIGE,
             -> listOf(NACHWEIS)
             WAECHTER -> listOf(WAECHTER_DETAIL, MELDUNGEN, REAKTIONEN, AUTOMATIK, KIOSK)
             PROTOKOLL -> listOf(SICHERHEITSPROTOKOLL, WOCHENBERICHT, EXPORT, EXPORT_PRUEFEN)
-            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, INFO, LIZENZEN)
+            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, IOC, INFO, LIZENZEN)
             PIN_AENDERN, NACHWEIS -> listOf(PIN_VERGESSEN)
             else -> emptyList()
         }

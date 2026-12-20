@@ -8,6 +8,9 @@ import de.ble1st.vigil.kern.ereignis.Ereignisart
 import de.ble1st.vigil.kern.ereignis.Meldetexte
 import de.ble1st.vigil.kern.ereignis.Meldeziel
 import de.ble1st.vigil.kern.ereignis.Mitteilung
+import de.ble1st.vigil.kern.ioc.IocArt
+import de.ble1st.vigil.kern.ioc.IocBestand
+import de.ble1st.vigil.kern.ioc.IocEintrag
 import de.ble1st.vigil.kern.modell.Auftrag
 import de.ble1st.vigil.kern.modell.Freigabe
 import de.ble1st.vigil.kern.modell.Herkunft
@@ -40,7 +43,15 @@ class AppWaechterTest {
         val mitteilungen = mutableListOf<Mitteilung>()
         var zeroTrustAn = true
         var guardAn = true
-        val quellen = Appquellen({ apps }, { pfad.apps.lesen() }, Beispiele.VIGIL, { mitteilungen += it })
+        var iocStand = IocBestand()
+        var iocLesbar = true
+        val quellen = Appquellen(
+            { apps },
+            { pfad.apps.lesen() },
+            Beispiele.VIGIL,
+            { mitteilungen += it },
+            ioc = { if (iocLesbar) iocStand else error("IOC unlesbar") },
+        )
         val zeroTrust = ZeroTrustWaechter(quellen, w.umgebung, { zeroTrustAn }, { setOf(SMS) }) { p ->
             pfad.ausfuehren(Auftrag.Pakete(setOf(p), pausieren = true, herkunft = Herkunft.REAKTION))
         }
@@ -508,6 +519,39 @@ class AppWaechterTest {
             AppBewerter.rechteKombinationen(app("system", system = true, angefordert = setOf(KAMERA, MIKRO)))
                 .isEmpty(),
         )
+    }
+
+    @Test
+    fun `IOC Treffer werden nach der Grundlinie genau einmal gemeldet`() {
+        val signatur = "AA".repeat(32)
+        val welt = Welt(listOf(app("org.ioc").copy(signatur = signatur)))
+        welt.pruefung.laufen()
+        assertTrue(welt.w.ereignisse.isEmpty())
+        welt.iocStand = IocBestand(
+            serie = 1L,
+            gueltigBisWandMs = Long.MAX_VALUE,
+            indikatoren = listOf(
+                IocEintrag(IocArt.PAKET, "org.ioc"),
+                IocEintrag(IocArt.SIGNATUR_SHA256, signatur.lowercase()),
+            ),
+        )
+        welt.pruefung.laufen()
+        val ereignis = welt.w.ereignisse.single()
+        assertTrue(ereignis.nutzlast.getValue(BEFUND).contains(Appbefund.IOC_PAKET.text))
+        assertTrue(ereignis.nutzlast.getValue(BEFUND).contains(Appbefund.IOC_SIGNATUR.text))
+        welt.pruefung.laufen()
+        assertEquals(1, welt.w.ereignisse.size)
+    }
+
+    @Test
+    fun `IOC System-Apps bleiben ausgenommen und abgelaufene oder unlesbare Listen sind ein Ausfall`() {
+        val indikatoren = listOf(IocEintrag(IocArt.PAKET, "org.ioc"))
+        assertTrue(IocAppAbgleich.befunde(app("org.ioc", system = true), indikatoren).isEmpty())
+        val welt = Welt(listOf(app("org.ioc")))
+        welt.iocStand = IocBestand(serie = 1L, gueltigBisWandMs = 0L, indikatoren = indikatoren)
+        assertTrue(welt.pruefung.laufen().ausfall.orEmpty().contains("abgelaufen"))
+        welt.iocLesbar = false
+        assertTrue(welt.pruefung.laufen().ausfall.orEmpty().contains("nicht lesbar"))
     }
 
     private companion object {

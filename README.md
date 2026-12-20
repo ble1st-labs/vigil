@@ -187,6 +187,10 @@ Pflicht-Build, Update-Probe, `r8test` + `pruefeR8test` (apkanalyzer) in einem La
 **Formatierung (V-12):** Spotless mit ktlint für `.kt`/`.kts` (Stilregeln im `.editorconfig`) –
 `./gradlew spotlessApply` formatiert, `spotlessCheck` läuft im Pflichtlauf `tools/pruefen.sh` mit.
 
+## Signierte IOCs offline importieren
+
+**Einstellungen → IOC-Import** übernimmt ausschließlich signierte Paket- und Signaturzertifikats-IOCs in die App-Prüfung; Konfiguration, Richtlinien und die feste Tracker-Liste bleiben unverändert. Ein separater öffentlicher ECDSA-P-256-Schlüssel wird mit PIN hinterlegt. Format, Grenzen und das JDK-only-Werkzeug `tools/IocSignieren.java` stehen in [docs/IOC-IMPORT.md](docs/IOC-IMPORT.md).
+
 ## Protokoll offline prüfen (V-03)
 
 Der Export (`vigil-export-JJJJMMTT-HHMM.zip` mit `protokoll.jsonl` + `kopf.json`) lässt sich am PC **ohne

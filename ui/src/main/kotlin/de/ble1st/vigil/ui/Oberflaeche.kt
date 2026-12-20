@@ -5,6 +5,7 @@ import de.ble1st.vigil.ui.einstellungen.ChecklisteAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.EingabeAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.EinstellungenAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.InfoAbhaengigkeiten
+import de.ble1st.vigil.ui.einstellungen.IocAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.UpdateAbhaengigkeiten
 import de.ble1st.vigil.ui.frist.FristAbhaengigkeiten
@@ -46,6 +47,7 @@ interface Oberflaeche :
     ExportAbhaengigkeiten,
     WochenberichtAbhaengigkeiten,
     UpdateAbhaengigkeiten,
+    IocAbhaengigkeiten,
     InfoAbhaengigkeiten,
     FristAbhaengigkeiten,
     ChecklisteAbhaengigkeiten,

@@ -53,6 +53,8 @@
     <string name="zweck_codes">Codes for getting back in without the PIN.</string>
     <string name="seite_update">Update</string>
     <string name="zweck_update">Update Vigil from a file.</string>
+    <string name="seite_ioc">IOC import</string>
+    <string name="zweck_ioc">Import signed offline indicators for app checks.</string>
     <string name="seite_info">Info</string>
     <string name="zweck_info">Version, integrity and device owner status.</string>
     <string name="seite_lizenzen">Licenses</string>

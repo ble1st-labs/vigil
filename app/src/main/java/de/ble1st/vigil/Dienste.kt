@@ -623,7 +623,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
 
     /** Leser und Listen der App-Wächter #12–#15 (ein Leser für alle drei). */
     private val appquellen: Appquellen by lazy {
-        Appquellen(AppLeser(app), { daten.apps.lesen() }, app.packageName, melder::mitteilen) { aendern ->
+        Appquellen(AppLeser(app), daten.apps::lesen, app.packageName, melder::mitteilen, daten.ioc::lesen) { aendern ->
             // W-10: Vertrauen/Freigabe pflegen (Deinstalliertes vergessen, Signaturdigest nachtragen) – auf dem Strang.
             daten.apps.schreiben(aendern(daten.apps.lesen()))
         }
