@@ -282,7 +282,7 @@ class Bedienung(
     override suspend fun fristNachweisbedarf(nr: Long): Pair<Set<KatalogId>, Auftrag>? = strang(null) {
         val umfang = d.aenderungen.fristen.umfang(nr)
         val bindung = d.aenderungen.fristen.bindung(nr)
-        if (umfang.isEmpty() || bindung == null) null else umfang to bindung
+        if (bindung == null) null else umfang to bindung
     }
 
     override suspend fun fristAbbrechen(nr: Long, freigabe: Freigabe): Fristantwort =

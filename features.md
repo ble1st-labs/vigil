@@ -194,7 +194,7 @@ Gate (spotless, detekt, Unit-Tests, lint, Roborazzi-Verifikation) und `tools/pru
 | Kiosk | K-01 (nur PIN/Code zählen als Kiosk-Ausstieg), K-02 (fail-closed bei Lesefehler), K-03 (Alias-Aufräumen), K-04 (nur STRENG: add_user, user_switch, system_error_dialogs), K-05 (Lock-Task-Merkmal), K-06 (Absturzschleife löst kontrolliert) | K-05 Umleitung der Benachrichtigung; `no_create_windows` (sperrt Toasts, Notruf-Fallback), debugging/install; K-07…K-15 Gerätetests |
 | Pro-App-Menü | Paket 1 + 2: Register, Pausieren ohne PIN, Einzelrechte, dynamische Detailseite, Filter/Suche, Abgleich (nur verschärfend), Protokoll-Härtung | Verbergen, Nicht-stoppbar, Freigabe-Rücknahme als Zustand (bräuchte Auftrag-Erweiterung) |
 | Richtliniensuche | MVP: Index, Matching, Chips, Treffer-Navigation, Live-Region, de/en-Stichwörter (**Entwurf, bitte prüfen**) | globale Suche, Hervorhebung, „Meintest du“, Roborazzi-Bilder der Suche |
-| F1 | befristete Lockerung (15 min/1 h/4 h/24 h) mit Auto-Rücknahme, Abbruch/Verlängern per PIN | nur Einzel-Lockerungen auf der Richtlinienseite (nicht Stufenwechsel/Apps); kein exakter Alarm (WorkManager, 6-h-Takt, Boot, Entsperren) |
+| F1 | befristete Lockerung (15 min/1 h/4 h/24 h) mit Auto-Rücknahme, Abbruch/Verlängern per PIN; neben Richtlinien-Einzel-Lockerungen auch App-Freigabe und App-Vertrauen | Stufenwechsel sowie Rechte, Mobilfunk und Browser nicht befristbar; kein exakter Alarm (WorkManager, 6-h-Takt, Boot, Entsperren) |
 | F2 | `trust_agents_disabled` (Festung) | – |
 | F3 | Patchstand-Wächter (HINWEIS > 120 Tage, WARNUNG > 240 Tage mit Netzzeit, Rollback-Warnung) | `onSystemUpdatePending` |
 

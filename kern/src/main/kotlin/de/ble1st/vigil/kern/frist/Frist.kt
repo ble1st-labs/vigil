@@ -1,5 +1,7 @@
 package de.ble1st.vigil.kern.frist
 
+import de.ble1st.vigil.kern.modell.Auftrag
+import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.modell.KatalogId
 import de.ble1st.vigil.kern.modell.Richtlinienwahl
 
@@ -27,9 +29,29 @@ enum class Frist(val minuten: Long) {
     }
 }
 
+enum class AppFristart {
+    FREIGABE,
+    VERTRAUEN,
+}
+
+data class AppFrist(
+    val art: AppFristart,
+    val paket: String,
+) {
+    fun lockerung(): Auftrag.Appauftrag = when (art) {
+        AppFristart.FREIGABE -> Auftrag.Pakete(setOf(paket), pausieren = false, Herkunft.OBERFLAECHE)
+        AppFristart.VERTRAUEN -> Auftrag.Vertrauen(paket, vertraut = true, Herkunft.OBERFLAECHE)
+    }
+
+    fun ruecknahme(): Auftrag.Appauftrag = when (art) {
+        AppFristart.FREIGABE -> Auftrag.Pakete(setOf(paket), pausieren = true, Herkunft.REAKTION)
+        AppFristart.VERTRAUEN -> Auftrag.Vertrauen(paket, vertraut = false, Herkunft.REAKTION)
+    }
+}
+
 /**
- * Ein persistenter Merker einer befristeten Lockerung (`:daten/Fristspeicher`). Er enthält **nur IDs und Zeiten** –
- * keine Texte, keine Pakete, keine Geheimnisse.
+ * Ein persistenter Merker einer befristeten Lockerung (`:daten/Fristspeicher`). Er enthält Richtlinien-IDs **oder**
+ * App-Art und Paketname sowie Zeiten – keine Geheimnisse.
  *
  * Die Zeit wird dreifach gemerkt (Laufuhr, Wanduhr, `BOOT_COUNT`), damit weder eine verstellte Uhr noch ein Neustart
  * die Frist verlängern kann; im Zweifel gilt sie früher als abgelaufen ([Fristzeit]).
@@ -55,6 +77,7 @@ data class Fristeintrag(
     val wandMs: Long,
     val boot: Long,
     val versuche: Int = 0,
+    val app: AppFrist? = null,
 )
 
 /**

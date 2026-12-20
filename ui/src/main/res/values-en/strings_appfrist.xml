@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_frist_titel">Time-limited app exceptions</string>
+    <string name="app_frist_freigabe">Release app temporarily</string>
+    <string name="app_frist_vertrauen">Grant trust temporarily</string>
+    <string name="app_frist_hinweis">When time is up, Vigil pauses a released app again or removes the temporary trust. The existing switches remain permanent. Cancelling or extending requires your PIN.</string>
+</resources>

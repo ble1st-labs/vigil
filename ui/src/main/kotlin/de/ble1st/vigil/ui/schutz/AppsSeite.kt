@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,8 +37,11 @@ import de.ble1st.vigil.design.komponenten.StatusBadge
 import de.ble1st.vigil.design.komponenten.StatusBanner
 import de.ble1st.vigil.design.komponenten.Trennlinie
 import de.ble1st.vigil.design.komponenten.VigilSeite
+import de.ble1st.vigil.kern.frist.AppFristart
+import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.waechter.Appquelle
 import de.ble1st.vigil.ui.R
+import de.ble1st.vigil.ui.frist.Fristwahl
 import de.ble1st.vigil.ui.gemeinsam.Kerntexte
 import de.ble1st.vigil.ui.gemeinsam.Rechtetexte
 import de.ble1st.vigil.ui.nachweis.NachweisDialoge
@@ -58,6 +62,7 @@ fun AppsSeite(vm: AppsViewModel, zurueck: () -> Unit) {
         zurueck,
         Appsaktionen(
             vm::detail, vm::freigeben, vm::vertrauen, vm::rechteZurueck, vm::regel, vm::filter, vm::suche,
+            vm::befristet,
         ),
     )
     NachweisDialoge(vm.fluss, vm.bildschirmschutz)
@@ -187,12 +192,59 @@ private fun AppDetail(app: Appzeile, z: AppsZustand, a: Appsaktionen) {
         }
     }
     Regelabschnitte(app, z.laeuft) { regel, parameter, ziel -> a.regel(app, regel, parameter, ziel) }
+    AppFristauswahl(app, z.laeuft, a.befristet)
     when {
         z.ergebnis != null ->
             Text(stringResource(R.string.apps_ausgefuehrt), style = MaterialTheme.typography.bodyLarge)
         z.abgebrochen -> Text(stringResource(R.string.apps_nichts), style = MaterialTheme.typography.bodyLarge)
     }
     Aktionen(app, z.laeuft, a)
+}
+
+@Composable
+private fun AppFristauswahl(
+    app: Appzeile,
+    laeuft: Boolean,
+    befristet: (Appzeile, AppFristart, Frist) -> Unit,
+) {
+    val freigabe = Appslogik.freigebbar(app)
+    val vertrauen = !app.vertraut
+    if (!freigabe && !vertrauen) return
+    ListenAbschnitt(titel = stringResource(R.string.app_frist_titel)) {
+        if (freigabe) {
+            AppFristgruppe(app, laeuft, befristet, AppFristart.FREIGABE, "freigabe", R.string.app_frist_freigabe)
+        }
+        if (vertrauen) {
+            AppFristgruppe(app, laeuft, befristet, AppFristart.VERTRAUEN, "vertrauen", R.string.app_frist_vertrauen)
+        }
+        Text(
+            stringResource(R.string.app_frist_hinweis),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.testTag("app_frist_hinweis"),
+        )
+    }
+}
+
+@Composable
+private fun AppFristgruppe(
+    app: Appzeile,
+    laeuft: Boolean,
+    befristet: (Appzeile, AppFristart, Frist) -> Unit,
+    art: AppFristart,
+    kennung: String,
+    titel: Int,
+) {
+    Text(stringResource(titel), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(VigilAbstand.s)) {
+        Frist.entries.forEach { frist ->
+            AssistChip(
+                onClick = { befristet(app, art, frist) },
+                enabled = !laeuft,
+                label = { Text(stringResource(Fristwahl.text(frist))) },
+                modifier = Modifier.testTag("app_frist_${kennung}_${frist.name}"),
+            )
+        }
+    }
 }
 
 /**

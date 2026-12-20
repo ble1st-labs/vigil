@@ -524,7 +524,8 @@ class TestOberflaeche(
 
     override suspend fun fristNachweisbedarf(nr: Long): Pair<Set<KatalogId>, Auftrag>? =
         offeneFristen?.firstOrNull { it.nr == nr }?.let { f ->
-            f.ids to Auftrag.Einzeln(f.ids.first(), an = false, herkunft = Herkunft.OBERFLAECHE)
+            f.ids to (f.app?.lockerung()
+                ?: Auftrag.Einzeln(f.ids.first(), an = false, herkunft = Herkunft.OBERFLAECHE))
         }
 
     override suspend fun fristAbbrechen(nr: Long, freigabe: Freigabe): Fristantwort {

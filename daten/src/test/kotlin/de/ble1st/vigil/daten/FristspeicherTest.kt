@@ -1,6 +1,8 @@
 package de.ble1st.vigil.daten
 
 import de.ble1st.vigil.daten.speicher.Fristspeicher
+import de.ble1st.vigil.kern.frist.AppFrist
+import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Fristeintrag
 import de.ble1st.vigil.kern.modell.Richtlinienwahl
 import de.ble1st.vigil.kern.modell.Stufe
@@ -52,6 +54,25 @@ class FristspeicherTest {
                 """"nachher":{},"fristMs":1,"laufMs":1,"wandMs":1,"boot":1}]}""",
         )
         assertTrue(s.lesen().isFailure)
+    }
+
+    @Test
+    fun `App-Frist wird additiv gespeichert und alte Eintraege bleiben lesbar`() {
+        val s = Fristspeicher(datei())
+        val app = eintrag.copy(ids = emptySet(), app = AppFrist(AppFristart.FREIGABE, "org.example.app"))
+        s.schreiben(listOf(eintrag, app)).getOrThrow()
+        assertEquals(listOf(eintrag, app), Fristspeicher(datei()).lesen().getOrThrow())
+        assertTrue(datei().readText().contains("org.example.app"))
+    }
+
+    @Test
+    fun `unvollstaendige App-Frist ist unlesbar statt eine Lockerung zu vergessen`() {
+        datei().parentFile?.mkdirs()
+        datei().writeText(
+            """{"eintraege":[{"nr":1,"ids":[],"vorher":{},"nachher":{},""" +
+                """"fristMs":1,"laufMs":1,"wandMs":1,"boot":1,"appArt":"FREIGABE"}]}""",
+        )
+        assertTrue(Fristspeicher(datei()).lesen().isFailure)
     }
 
     @Test

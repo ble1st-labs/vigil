@@ -9,13 +9,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import de.ble1st.vigil.design.VigilTheme
+import de.ble1st.vigil.kern.frist.AppFrist
+import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Fristanzeige
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.modell.Ebene
 import de.ble1st.vigil.kern.modell.KatalogId
 import de.ble1st.vigil.kern.modell.Richtlinienwahl
 import de.ble1st.vigil.kern.modell.Stufe
+import de.ble1st.vigil.ui.frist.FristListeInhalt
 import de.ble1st.vigil.ui.frist.FristViewModel
+import de.ble1st.vigil.ui.frist.FristZustand
+import de.ble1st.vigil.ui.frist.Fristaktionen
 import de.ble1st.vigil.ui.schutz.KatalogSeite
 import de.ble1st.vigil.ui.schutz.RichtlinieSeite
 import de.ble1st.vigil.ui.schutz.SchutzSeite
@@ -82,6 +87,27 @@ class SchutzComposeTest {
         regel.waitForIdle()
         assertEquals(listOf("jetzt 3"), ui.fristAktionen)
         assertTrue("Seite hat neu gelesen", ui.schutzlageLesungen > vorher)
+    }
+
+    @Test
+    fun `Fristliste - App-Vertrauen zeigt Paket Restzeit und passende Sofortaktion`() {
+        val z = FristZustand(
+            offene = listOf(
+                Fristanzeige(
+                    nr = 4L,
+                    ids = emptySet(),
+                    restMs = 600_000L,
+                    versuche = 0,
+                    app = AppFrist(AppFristart.VERTRAUEN, "org.example.app"),
+                ),
+            ),
+            gelesen = true,
+        )
+        regel.setContent { VigilTheme(dunkel = false) { FristListeInhalt(z, Fristaktionen()) } }
+        regel.onNodeWithText(regel.activity.getString(R.string.frist_app_vertrauen, "org.example.app")).assertExists()
+        regel.onNodeWithText(regel.activity.getString(R.string.frist_rest_app, "10 min")).assertExists()
+        regel.onNodeWithTag("frist_jetzt_4").assertExists()
+        regel.onNodeWithText(text(R.string.frist_jetzt_app_vertrauen)).assertExists()
     }
 
     private fun text(id: Int) = regel.activity.getString(id)
