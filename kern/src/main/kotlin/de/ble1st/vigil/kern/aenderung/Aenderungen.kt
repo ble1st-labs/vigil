@@ -175,11 +175,12 @@ class Aenderungen(
      * (`KACHEL_NUR_IN_APP`), ABGLEICH/UEBERNAHME gar nicht; REAKTION nur verschärfend.
      */
     private fun apps(a: Auftrag.Appauftrag, freigabe: Freigabe, fakten: FaktenQuelle): Ergebnis {
+        val lagenlockerung = a is Auftrag.Mobildaten && a.lagenabgleich && a.herkunft == Herkunft.REAKTION
         val ablehnung = when {
             a.herkunft == Herkunft.KACHEL ->
                 verweigert("Apps nur in der App", listOf(Pruefcode.KACHEL_NUR_IN_APP))
             a.herkunft !in Paketpfad.HERKUENFTE -> verweigert("${a.herkunft} ändert keine Apps")
-            a.lockert && a.herkunft != Herkunft.OBERFLAECHE ->
+            a.lockert && a.herkunft != Herkunft.OBERFLAECHE && !lagenlockerung ->
                 verweigert("${a.herkunft} schwächt nie ab: ${Paketpfad.beschreibung(a)}")
             else -> null
         }

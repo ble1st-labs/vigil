@@ -32,8 +32,8 @@ class PaketpfadMobilBrowserTest {
 
     private fun schritt(w: PfadWelt) = w.protokoll.zeilen.single { it.art == Zeilenart.SCHRITT }
 
-    private fun pfad(w: PfadWelt, geraet: Paketgeraet) =
-        Paketpfad(w.protokoll, w.uhr, w.pin, SelbsttestStand { true }, Paketumgebung(geraet, w.apps))
+    private fun pfad(w: PfadWelt, geraet: Paketgeraet, unterwegs: () -> Boolean = { false }) =
+        Paketpfad(w.protokoll, w.uhr, w.pin, SelbsttestStand { true }, Paketumgebung(geraet, w.apps, unterwegs))
 
     private val fakten = FaktenQuelle { Beispiele.fakten() }
 
@@ -126,6 +126,72 @@ class PaketpfadMobilBrowserTest {
         // Reaktion lockert nie
         val r = w.ausfuehren(frei.copy(herkunft = Herkunft.REAKTION))
         assertInstanceOf(Ergebnis.Verweigert::class.java, r)
+    }
+
+    @Test
+    fun `Bedingte Mobilfunkregel - Lage wechselt DPM ohne Sollverlust`() {
+        val w = welt()
+        var unterwegs = false
+        val pfad = pfad(w, w.pakete) { unterwegs }
+        val regel = Auftrag.Mobildaten("org.a", true, Herkunft.OBERFLAECHE, nurUnterwegs = true)
+        var e = pfad.ausfuehren(regel, Freigabe.KEINE, fakten)
+        assertTrue((e as Ergebnis.Ausgefuehrt).sollBestaetigt) { "$e" }
+        assertTrue(w.pakete.mobildaten.isEmpty())
+        assertEquals(setOf("org.a"), w.apps.stand.mobildatenNurUnterwegs)
+
+        unterwegs = true
+        e = pfad.ausfuehren(regel.copy(herkunft = Herkunft.REAKTION, lagenabgleich = true), Freigabe.KEINE, fakten)
+        assertTrue((e as Ergebnis.Ausgefuehrt).sollBestaetigt) { "$e" }
+        assertEquals(setOf("org.a"), w.pakete.mobildaten)
+
+        unterwegs = false
+        val aus = regel.copy(sperren = false, herkunft = Herkunft.REAKTION, lagenabgleich = true)
+        e = pfad.ausfuehren(aus, Freigabe.KEINE, fakten)
+        assertTrue((e as Ergebnis.Ausgefuehrt).sollBestaetigt) { "$e" }
+        assertTrue(w.pakete.mobildaten.isEmpty())
+        assertEquals(setOf("org.a"), w.apps.stand.mobildatenNurUnterwegs)
+        assertTrue(w.apps.stand.mobildatenGesperrt.isEmpty())
+    }
+
+    @Test
+    fun `Moduswechsel lockert eine wirksame Dauerregel nicht ohne PIN`() {
+        val w = welt()
+        w.apps.stand = Appstand(mobildatenGesperrt = setOf("org.a"))
+        w.pakete.mobildaten += "org.a"
+        val regel = Auftrag.Mobildaten("org.a", true, Herkunft.OBERFLAECHE, nurUnterwegs = true)
+        val e = pfad(w, w.pakete) { false }.ausfuehren(regel, Freigabe.KEINE, fakten)
+        assertFalse((e as Ergebnis.Ausgefuehrt).sollBestaetigt)
+        assertEquals(setOf("org.a"), w.pakete.mobildaten)
+        assertEquals(setOf("org.a"), w.apps.stand.mobildatenGesperrt)
+        assertTrue(w.apps.stand.mobildatenNurUnterwegs.isEmpty())
+        assertEquals(setOf("org.a#MOBILDATEN"), w.apps.stand.offen)
+    }
+
+    @Test
+    fun `Lageabgleich ohne gespeicherte bedingte Regel wird verweigert`() {
+        val w = welt()
+        w.pakete.mobildaten += "org.a"
+        val aus = Auftrag.Mobildaten(
+            "org.a",
+            sperren = false,
+            herkunft = Herkunft.REAKTION,
+            nurUnterwegs = true,
+            lagenabgleich = true,
+        )
+        assertInstanceOf(Ergebnis.Verweigert::class.java, w.ausfuehren(aus))
+        assertEquals(setOf("org.a"), w.pakete.mobildaten)
+    }
+
+    @Test
+    fun `Unlesbare Lage schreibt weder DPM noch bedingte Regel`() {
+        val w = welt()
+        val regel = Auftrag.Mobildaten("org.a", true, Herkunft.OBERFLAECHE, nurUnterwegs = true)
+        val pfad = pfad(w, w.pakete) { error("Lage unlesbar") }
+        val e = pfad.ausfuehren(regel, Freigabe.KEINE, fakten)
+        assertEquals("Wirkung fehlgeschlagen: org.a", (e as Ergebnis.Ausgefuehrt).abbruch)
+        assertTrue(w.pakete.aufrufe.isEmpty())
+        assertTrue(w.apps.stand.mobildatenNurUnterwegs.isEmpty())
+        assertEquals(setOf("org.a#MOBILDATEN"), w.apps.stand.offen)
     }
 
     // --- Browser härten ---------------------------------------------------------------------------------------------

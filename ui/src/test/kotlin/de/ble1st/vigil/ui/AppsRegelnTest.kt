@@ -119,6 +119,35 @@ class AppsRegelnTest {
         assertEquals(Auftrag.Vertrauen("org.example.v", false, Herkunft.OBERFLAECHE), ui.auftraege.last().first)
     }
 
+    @Test
+    fun `Bedingte Mobilfunkregel nur ohne Bestandsregel und nicht geschuetzt`() {
+        val (ui, vm) = vm(normal)
+        vm.regel(normal, Appregel.MOBILDATEN, Appregister.NUR_UNTERWEGS, Appzustand.VERBOTEN)
+        assertEquals(
+            Auftrag.Mobildaten(normal.paket, true, Herkunft.OBERFLAECHE, nurUnterwegs = true),
+            ui.auftraege.single().first,
+        )
+        vm.regel(
+            normal.copy(mobildatenGesperrt = true),
+            Appregel.MOBILDATEN,
+            Appregister.NUR_UNTERWEGS,
+            Appzustand.VERBOTEN,
+        )
+        vm.regel(normal.copy(geschuetzt = true), Appregel.MOBILDATEN, Appregister.NUR_UNTERWEGS, Appzustand.VERBOTEN)
+        assertEquals(1, ui.auftraege.size)
+
+        vm.regel(
+            normal.copy(mobildatenNurUnterwegs = true),
+            Appregel.MOBILDATEN,
+            Appregister.NUR_UNTERWEGS,
+            Appzustand.STANDARD,
+        )
+        val aus = ui.auftraege.last().first as Auftrag.Mobildaten
+        assertFalse(aus.sperren)
+        assertTrue(aus.nurUnterwegs)
+        assertTrue(aus.lockert)
+    }
+
     // --- Anzeige nach dem Auftrag, Register-Sicht -------------------------------------------------------------------
 
     @Test

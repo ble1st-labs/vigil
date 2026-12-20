@@ -40,6 +40,9 @@ import de.ble1st.vigil.design.komponenten.VigilSeite
 import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.waechter.Appquelle
+import de.ble1st.vigil.kern.waechter.Appregel
+import de.ble1st.vigil.kern.waechter.Appregister
+import de.ble1st.vigil.kern.waechter.Appzustand
 import de.ble1st.vigil.ui.R
 import de.ble1st.vigil.ui.frist.Fristwahl
 import de.ble1st.vigil.ui.gemeinsam.Kerntexte
@@ -191,7 +194,20 @@ private fun AppDetail(app: Appzeile, z: AppsZustand, a: Appsaktionen) {
             }
         }
     }
-    Regelabschnitte(app, z.laeuft) { regel, parameter, ziel -> a.regel(app, regel, parameter, ziel) }
+    Regelabschnitte(
+        app,
+        z.laeuft,
+        { an ->
+            a.regel(
+                app,
+                Appregel.MOBILDATEN,
+                Appregister.NUR_UNTERWEGS,
+                if (an) Appzustand.VERBOTEN else Appzustand.STANDARD,
+            )
+        },
+    ) { regel, parameter, ziel ->
+        a.regel(app, regel, parameter, ziel)
+    }
     AppFristauswahl(app, z.laeuft, a.befristet)
     when {
         z.ergebnis != null ->

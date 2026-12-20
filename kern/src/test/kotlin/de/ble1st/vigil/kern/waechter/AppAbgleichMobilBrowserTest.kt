@@ -22,7 +22,18 @@ class AppAbgleichMobilBrowserTest {
         val quellen = Appquellen({ apps }, { pfad.apps.lesen() }, Beispiele.VIGIL, {}) { aendern ->
             pfad.apps.schreiben(aendern(pfad.apps.lesen()))
         }
-        val abgleich = AppAbgleich(pfad.pakete, quellen, w.umgebung, { a -> pfad.ausfuehren(a) })
+        var unterwegs = false
+        var lageLesbar = true
+        val abgleich = AppAbgleich(
+            pfad.pakete,
+            quellen,
+            w.umgebung,
+            { a -> pfad.ausfuehren(a) },
+            unterwegs = {
+                check(lageLesbar) { "Lage unlesbar" }
+                unterwegs
+            },
+        )
         val pruefung = AppPruefungWaechter(quellen, w.umgebung, abgleich)
         val stand: Appstand get() = pfad.apps.stand
     }
@@ -61,6 +72,45 @@ class AppAbgleichMobilBrowserTest {
         assertEquals(setOf("org.a"), welt.stand.mobildatenGesperrt)
         assertTrue(welt.stand.offen.isEmpty())
         assertTrue(welt.pfad.pakete.aufrufe.isEmpty()) { "keine Wirkung, nichts gelockert" }
+    }
+
+    @Test
+    fun `Bedingte Mobilfunkregel folgt Unterwegs in beide Richtungen und laesst andere Eintraege`() {
+        val welt = Welt(listOf(app("org.a"), app("org.b")))
+        welt.pfad.apps.stand = Appstand(
+            mobildatenGesperrt = setOf("org.b"),
+            mobildatenNurUnterwegs = setOf("org.a"),
+        )
+        welt.pfad.pakete.mobildaten += setOf("org.a", "org.b", "org.fremd")
+        val aus = welt.abgleich.abgleichen(welt.apps, welt.stand)
+        assertNull(aus.ausfall) { "${aus.ausfall}" }
+        assertEquals(1, aus.situativ)
+        assertEquals(setOf("org.b", "org.fremd"), welt.pfad.pakete.mobildaten)
+        assertEquals(setOf("org.a"), welt.stand.mobildatenNurUnterwegs)
+        assertEquals(setOf("org.b"), welt.stand.mobildatenGesperrt)
+
+        welt.unterwegs = true
+        val an = welt.abgleich.abgleichen(welt.apps, welt.stand)
+        assertNull(an.ausfall) { "${an.ausfall}" }
+        assertEquals(1, an.verschaerft)
+        assertEquals(setOf("org.a", "org.b", "org.fremd"), welt.pfad.pakete.mobildaten)
+        assertEquals(setOf("org.a"), welt.stand.mobildatenNurUnterwegs)
+        val schreibzugriffe = welt.pfad.pakete.aufrufe.count { it.startsWith("mobildaten:") }
+        welt.abgleich.abgleichen(welt.apps, welt.stand)
+        assertEquals(schreibzugriffe, welt.pfad.pakete.aufrufe.count { it.startsWith("mobildaten:") })
+    }
+
+    @Test
+    fun `Unlesbare Lage blockiert den bedingten Abgleich ohne DPM-Wirkung`() {
+        val welt = Welt(listOf(app("org.a")))
+        welt.pfad.apps.stand = Appstand(mobildatenNurUnterwegs = setOf("org.a"))
+        welt.pfad.pakete.mobildaten += "org.a"
+        welt.lageLesbar = false
+        val b = welt.abgleich.abgleichen(welt.apps, welt.stand)
+        assertNotNull(b.ausfall)
+        assertEquals(setOf("org.a"), welt.pfad.pakete.mobildaten)
+        assertTrue(welt.pfad.pakete.aufrufe.isEmpty())
+        assertEquals(setOf("org.a"), welt.stand.mobildatenNurUnterwegs)
     }
 
     @Test

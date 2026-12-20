@@ -96,7 +96,14 @@ data class Appstand(
     val mobildatenGesperrt: Set<String> = emptySet(),
     val browserGehaertet: Set<String> = emptySet(),
     val zurueckgegeben: Map<String, Set<String>> = emptyMap(),
-)
+    val mobildatenNurUnterwegs: Set<String> = emptySet(),
+) {
+    init {
+        require(mobildatenGesperrt.intersect(mobildatenNurUnterwegs).isEmpty()) {
+            "Mobilfunkregel je Paket nur in einer Lage"
+        }
+    }
+}
 
 /** Port: der gespeicherte [Appstand]. [lesen] wirft bei unlesbarer Datei (fehlt sie, ist alles leer). */
 interface Appablage {

@@ -38,6 +38,7 @@ class AppSpeicher(datei: File) : Appablage {
         val browserGehaertet: List<String> = emptyList(),
         /** Vom Nutzer zurückgegebene Rechte (Wächter #15 entzieht sie nicht erneut); fehlt das Feld, ist es leer. */
         val zurueckgegeben: Map<String, List<String>> = emptyMap(),
+        val mobildatenNurUnterwegs: List<String> = emptyList(),
     ) {
         fun alsKern() = Appstand(
             freigegeben.toSortedSet(),
@@ -49,6 +50,7 @@ class AppSpeicher(datei: File) : Appablage {
             mobildatenGesperrt.toSortedSet(),
             browserGehaertet.toSortedSet(),
             zurueckgegeben.mapValues { it.value.toSortedSet() },
+            mobildatenNurUnterwegs.toSortedSet(),
         )
 
         companion object {
@@ -62,6 +64,7 @@ class AppSpeicher(datei: File) : Appablage {
                 s.mobildatenGesperrt.sorted(),
                 s.browserGehaertet.sorted(),
                 s.zurueckgegeben.toSortedMap().mapValues { it.value.sorted() },
+                s.mobildatenNurUnterwegs.sorted(),
             )
         }
     }

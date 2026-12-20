@@ -45,6 +45,7 @@ object Appbindung {
             // B-1: die Mobilfunkdaten-Sperre bleibt (gilt nach Neuinstallation wieder); die Browser-Härtung
             // verlässt mit der App das Soll (wie die Pausierung).
             mobildatenGesperrt = stand.mobildatenGesperrt,
+            mobildatenNurUnterwegs = stand.mobildatenNurUnterwegs,
             browserGehaertet = stand.browserGehaertet.filterTo(sortedSetOf()) { it in installiert },
             // Paket 2: Merker einer deinstallierten App (oder unlesbare Schlüssel) verfallen mit ihr.
             offen = stand.offen.filterTo(sortedSetOf()) { Appmerker.lesen(it)?.paket in installiert },

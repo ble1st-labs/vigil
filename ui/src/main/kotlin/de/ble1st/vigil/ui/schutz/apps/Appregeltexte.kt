@@ -3,6 +3,7 @@ package de.ble1st.vigil.ui.schutz.apps
 import androidx.annotation.StringRes
 import de.ble1st.vigil.kern.waechter.Appregel
 import de.ble1st.vigil.kern.waechter.Appregelzeile
+import de.ble1st.vigil.kern.waechter.Appregister
 import de.ble1st.vigil.kern.waechter.Appzustand
 import de.ble1st.vigil.ui.R
 
@@ -34,6 +35,8 @@ object Appregeltexte {
      */
     @StringRes
     fun aktion(z: Appregelzeile, ziel: Appzustand): Int? = when {
+        z.regel == Appregel.MOBILDATEN && z.parameter == Appregister.NUR_UNTERWEGS &&
+            ziel == Appzustand.STANDARD -> R.string.proapp_mobildaten_bedingt_entfernen
         // Mobilfunkdaten und Browser: eigene, eindeutige Beschriftung statt „Zurücksetzen“.
         z.regel == Appregel.MOBILDATEN || z.regel == Appregel.BROWSER -> aktionDerRegel(z.regel, ziel)
         ziel == z.zuruecksetzen && z.ueberschrieben ->

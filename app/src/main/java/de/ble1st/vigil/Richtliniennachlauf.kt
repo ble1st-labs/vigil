@@ -43,4 +43,5 @@ internal object Richtliniennachlauf {
 internal fun Dienste.richtlinieAusgefuehrt(a: Auftrag) {
     automatik.selbstheilung()
     Richtliniennachlauf.waechter(a).forEach { w -> runCatching { waechter.laufen(w) } }
+    if (a is Auftrag.Wahl) runCatching { waechter.laufen(Waechter.APP_PRUEFUNG) }
 }

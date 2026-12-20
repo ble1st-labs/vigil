@@ -34,6 +34,7 @@ import de.ble1st.vigil.geraet.Sicherheitsprotokolle
 import de.ble1st.vigil.geraet.SperrenJetzt
 import de.ble1st.vigil.geraet.alsKern
 import de.ble1st.vigil.kern.aenderung.Aenderungen
+import de.ble1st.vigil.kern.aenderung.Ergebnis
 import de.ble1st.vigil.kern.aenderung.Kachelschalter
 import de.ble1st.vigil.kern.aenderung.Kioskumgebung
 import de.ble1st.vigil.kern.aenderung.Laufzeitumgebung
@@ -294,7 +295,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
 
     val aenderungen: Aenderungen = Aenderungen(
         geraet, daten.soll, daten.protokoll, uhr, frischePin, Pfadumgebung(daten.reaktionen, selbsttest),
-        Paketumgebung(pakete, daten.apps),
+        Paketumgebung(pakete, daten.apps) { unterwegs(daten) },
         // M5: Laufzeitwirkungen der Automaten (Diebstahl-/USB-Sperre) mit Besitzlisten, Soll unverändert.
         // E-77: Erfolge ohne Protokollzeile nur zählen (Wochenbericht).
         Laufzeitumgebung(Laufzeitrestriktionen(zugriff, massnahmen), daten.besitz) { k ->
@@ -644,12 +645,9 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         AppPruefungWaechter(
             appquellen,
             waechterumgebung,
-            AppAbgleich(
-                ist = pakete,
-                q = appquellen,
-                u = waechterumgebung,
-                verschaerfen = { a -> aenderungen.ausfuehren(a, Freigabe.KEINE, fakten) },
-            ),
+            appAbgleichBauen(pakete, appquellen, waechterumgebung, daten) { a ->
+                aenderungen.ausfuehren(a, Freigabe.KEINE, fakten)
+            },
         ),
         BerechtigungsWaechter(appquellen, waechterumgebung, { BERECHTIGUNGS_ID in daten.soll.lesen().ids }) { p, r ->
             aenderungen.ausfuehren(Auftrag.Rechte(p, r, true, Herkunft.REAKTION), Freigabe.KEINE, fakten)
@@ -1170,13 +1168,6 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         override fun bestanden(): Boolean = bestanden
     }
 
-    /** `:daten/Merkerliste` als Port `Geraetemerker` von `:geraet`. */
-    private class DateiMerker(private val liste: Merkerliste) : Geraetemerker {
-        override fun lesen(): Set<String> = liste.lesen()
-
-        override fun schreiben(merker: Set<String>): Result<Unit> = liste.schreiben(merker)
-    }
-
     /** Wanduhr und `elapsedRealtime`. */
     object SystemUhr : Uhr {
         override fun wandMs(): Long = System.currentTimeMillis()
@@ -1210,6 +1201,30 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         val SAFE_BOOT_ID = KatalogId("safe_boot")
     }
 }
+
+/** `:daten/Merkerliste` als Port `Geraetemerker` von `:geraet`. */
+private class DateiMerker(private val liste: Merkerliste) : Geraetemerker {
+    override fun lesen(): Set<String> = liste.lesen()
+
+    override fun schreiben(merker: Set<String>): Result<Unit> = liste.schreiben(merker)
+}
+
+private fun unterwegs(daten: Daten): Boolean =
+    de.ble1st.vigil.kern.modell.Zusatz.UNTERWEGS in daten.soll.lesen().wahl.zusatz
+
+private fun appAbgleichBauen(
+    pakete: Pakete,
+    appquellen: Appquellen,
+    umgebung: Waechterumgebung,
+    daten: Daten,
+    verschaerfen: (Auftrag.Appauftrag) -> Ergebnis,
+): AppAbgleich = AppAbgleich(
+    ist = pakete,
+    q = appquellen,
+    u = umgebung,
+    verschaerfen = verschaerfen,
+    unterwegs = { unterwegs(daten) },
+)
 
 private fun bauFristlauf(aenderungen: Aenderungen, daten: Daten, uhr: Uhr, fakten: FaktenQuelle): Fristlauf {
     val verschaerfung = Verschaerfungslauf(

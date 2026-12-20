@@ -114,6 +114,7 @@ internal class Seitenlagen(private val d: Dienste, private val app: Context) {
                     Pruefstelle.bewerten(Anfrage.PaketeSperren(setOf(a.paket)), f) !is Urteil.Erlaubt,
                 mobildatenGesperrt = a.paket in stand.mobildatenGesperrt,
                 mobildatenIst = mobil?.let { a.paket in it },
+                mobildatenNurUnterwegs = a.paket in stand.mobildatenNurUnterwegs,
                 browserGehaertet = a.paket in stand.browserGehaertet,
                 browserIst = browserIst(a.paket),
                 system = a.system,

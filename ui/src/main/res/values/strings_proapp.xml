@@ -7,6 +7,10 @@
     <string name="proapp_mobildaten_sperren">Mobilfunkdaten sperren</string>
     <string name="proapp_mobildaten_freigeben">Mobilfunkdaten freigeben (mit PIN)</string>
     <string name="proapp_zustand_gesperrt">Gesperrt</string>
+    <string name="proapp_mobildaten_nur_unterwegs">Nur bei Zusatz Unterwegs</string>
+    <string name="proapp_mobildaten_nur_unterwegs_an">Nur bei Unterwegs sperren</string>
+    <string name="proapp_mobildaten_bedingt_entfernen">Bedingte Regel entfernen (mit PIN)</string>
+    <string name="proapp_mobildaten_nur_unterwegs_hinweis">Die Regel gilt nur, solange der Zusatz Unterwegs im Soll aktiv ist. Vigil setzt und entfernt genau diesen DPM-Eintrag beim Wechsel. Wirkt auf Mobilfunk und gemessene WLANs, nicht auf ungemessenes Heim-WLAN; kein VPN.</string>
     <string name="proapp_browser">Browser härten</string>
     <string name="proapp_browser_regel">Härtungsprofil</string>
     <string name="proapp_browser_hinweis">Vigil setzt ein festes Profil: kein Passwortspeicher, kein Autofill für Adressen und Karten, keine Anmeldung und Synchronisation im Browser, keine Nutzungsstatistik, keine Suchvorschläge, nur HTTPS, Drittanbieter-Cookies gesperrt, Benachrichtigungen blockiert, Standort nur auf Nachfrage, keine Entwicklertools. Inkognito, Safe Browsing und Übersetzen bleiben deine Wahl.</string>

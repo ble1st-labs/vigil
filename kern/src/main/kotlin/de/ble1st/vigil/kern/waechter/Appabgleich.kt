@@ -22,23 +22,26 @@ data class Appabgleichsbericht(
     val nachgezogen: Int = 0,
     val geschuetzt: Int = 0,
     val ausfall: String? = null,
+    val situativ: Int = 0,
 ) {
     val text: String
         get() = "Abgleich: $geprueft geprüft, $verschaerft erneut gesetzt, $nachgezogen nachgezogen" +
-            if (geschuetzt > 0) ", $geschuetzt geschützt" else ""
+            (if (geschuetzt > 0) ", $geschuetzt geschützt" else "") +
+            (if (situativ > 0) ", $situativ situativ angepasst" else "")
 }
 
 /**
  * **App-Abgleich** (Pro-App-Menü Paket 2; läuft im Lauf der App-Prüfung – Dienststart, 6 h, Paket-Signale): liest
  * das **Ist** je Paket (pausiert, Recht verweigert, Mobilfunkdaten gesperrt, Browser gehärtet) über [Appistleser] und
  * vergleicht es mit dem Soll (`Appstand.pausiert`, `entzogen`, `mobildatenGesperrt`, `browserGehaertet`) und dem
- * Merker `Appstand.offen`. **Nur verschärfend – nie lockern:**
+ * Merker `Appstand.offen`. **Dauerregeln nur verschärfend – nie lockern; allein bedingte Mobilfunkregeln folgen**
+ * dem Zusatz Unterwegs in beide Richtungen, ohne ihre Soll-Regel zu verlieren:
  *
  * * Soll verboten, Ist erlaubt (von Hand entpausiert, Recht neu erteilt, Vorgang halb gelaufen) ⇒ die Verschärfung
  *   wird über den einen Pfad **erneut gesetzt** ([verschaerfen], Herkunft Reaktion: Prüfstelle L3, Selbsttest,
  *   Protokoll wie sonst). Ein Paket, das L3 schützt, bleibt unberührt und zählt als „geschützt“.
- * * Ist strenger als das Soll **und** ein Merker steht (eine Verschärfung lief halb): das Soll wird **nachgezogen**.
- *   Ohne Merker bleibt eine fremde Verschärfung unberührt (es wird nichts gelockert, nichts übernommen).
+ * * Bei Dauerregeln: Ist strenger als das Soll **und** ein Merker steht (eine Verschärfung lief halb): das Soll
+ *   wird **nachgezogen**. Ohne Merker bleibt eine fremde Verschärfung unberührt (nichts gelockert, nichts übernommen).
  * * Freigaben, Vertrauen und zurückgegebene Rechte werden **nie** zurückgenommen oder erzwungen.
  *
  * Merker werden erst gelöscht, wenn das Ist den Zielzustand belegt. Fehler stehen im Bericht
@@ -51,6 +54,7 @@ class AppAbgleich(
     private val q: Appquellen,
     private val u: Waechterumgebung,
     private val verschaerfen: (Auftrag.Appauftrag) -> Ergebnis,
+    private val unterwegs: () -> Boolean = { false },
     private val waechter: Waechter = Waechter.APP_PRUEFUNG,
 ) {
     /** Eine Soll/Ist-Prüfung: [recht] = `null` bei Ausführen; [soll] und [ist] bedeuten „verboten“. */
@@ -60,6 +64,7 @@ class AppAbgleich(
         val recht: String?,
         val soll: Boolean,
         val ist: Boolean?,
+        val nurUnterwegs: Boolean = false,
     ) {
         val schluessel: String get() = Appmerker.schluessel(paket, regel, recht)
         val sammel: String get() = Appmerker.schluessel(paket, regel)
@@ -71,12 +76,18 @@ class AppAbgleich(
         val pruefungen = pruefungen(stand, apps.associateBy { it.paket })
         val lesefehler = pruefungen.filter { it.ist == null }
         val erneut = pruefungen.filter { it.soll && it.ist == false }
-        val nachziehen = pruefungen.filter { !it.soll && it.ist == true && it.schluessel in stand.offen }
+        val situativ = pruefungen.filter { it.nurUnterwegs && !it.soll && it.ist == true }
+        val nachziehen = pruefungen.filter { !it.nurUnterwegs && !it.soll && it.ist == true }
+            .filter { it.schluessel in stand.offen }
         val ausgang = erneut.groupBy { it.paket to it.regel }.mapValues { (_, liste) -> erneutSetzen(liste) }
-        val gescheitert = ausgang.filterValues { it == Ausgang.GESCHEITERT }.keys.mapTo(sortedSetOf()) { it.first }
-        val geschuetzt = ausgang.filterValues { it == Ausgang.GESCHUETZT }.keys.mapTo(sortedSetOf()) { it.first }
+        val situativAusgang = situativ.groupBy { it.paket to it.regel }
+            .mapValues { (_, liste) -> erneutSetzen(liste) }
+        val ausgaenge = ausgang + situativAusgang
+        val gescheitert = ausgaenge.filterValues { it == Ausgang.GESCHEITERT }.keys.mapTo(sortedSetOf()) { it.first }
+        val geschuetzt = ausgaenge.filterValues { it == Ausgang.GESCHUETZT }.keys.mapTo(sortedSetOf()) { it.first }
         // Ungelöstes bleibt vermerkt; was L3 schützt, lässt sich nie lösen und hält den Merker nicht fest.
-        val blockiert = (lesefehler + erneut.filter { it.paket in gescheitert })
+        val blockiert = (lesefehler + erneut.filter { it.paket in gescheitert } +
+            situativ.filter { it.paket in gescheitert })
             .flatMap { listOf(it.schluessel, it.sammel) }.toSet()
         val loeschen = stand.offen - blockiert
         val geschrieben = (nachziehen.isEmpty() && loeschen.isEmpty()) || speichern(nachziehen, loeschen)
@@ -86,9 +97,24 @@ class AppAbgleich(
             nachgezogen = nachziehen.size,
             geschuetzt = geschuetzt.size,
             ausfall = ausfall(lesefehler.size, gescheitert, geschrieben),
+            situativ = situativAusgang.count { it.value == Ausgang.OK },
         )
         melden(bericht, gescheitert + geschuetzt)
         return bericht
+    }
+
+    private fun mobilfunkLagenpruefungen(stand: Appstand, je: Map<String, App>, eigen: String): List<Pruefung> {
+        val lagenaktiv = runCatching { unterwegs() }.getOrNull()
+        return stand.mobildatenNurUnterwegs.filter { it in je && it != eigen }.map { p ->
+            Pruefung(
+                p,
+                Appregel.MOBILDATEN,
+                null,
+                soll = lagenaktiv == true,
+                ist = if (lagenaktiv == null) null else mobilGesperrt(p),
+                nurUnterwegs = true,
+            )
+        }
     }
 
     /** Alle Soll- und Merker-Einträge der installierten Dritt-Apps mit Ist-Rücklesen. */
@@ -100,6 +126,7 @@ class AppAbgleich(
         stand.mobildatenGesperrt.filter { it in je && it != eigen }.forEach { p ->
             liste += Pruefung(p, Appregel.MOBILDATEN, null, soll = true, ist = mobilGesperrt(p))
         }
+        liste += mobilfunkLagenpruefungen(stand, je, eigen)
         stand.browserGehaertet.filter { it in je && it != eigen }.forEach { p ->
             liste += Pruefung(p, Appregel.BROWSER, null, soll = true, ist = gehaertet(p))
         }
@@ -146,7 +173,8 @@ class AppAbgleich(
                 Pruefung(app.paket, m.regel, r, soll = false, ist = verweigert(app.paket, r))
             }
         }
-        m.regel == Appregel.MOBILDATEN && app.paket !in stand.mobildatenGesperrt ->
+        m.regel == Appregel.MOBILDATEN && app.paket !in stand.mobildatenGesperrt &&
+            app.paket !in stand.mobildatenNurUnterwegs ->
             listOf(Pruefung(app.paket, m.regel, null, soll = false, ist = mobilGesperrt(app.paket)))
         // Halb gelaufene Härtung: schon ein Profilschlüssel genügt zum Nachziehen ins Soll – der nächste Lauf setzt
         // dann das volle Profil (verschärfend), statt einen Rest stehen zu lassen.
@@ -159,10 +187,17 @@ class AppAbgleich(
 
     /** Eine Verschärfung je Paket über den Pfad (Herkunft Reaktion); nie eine Lockerung. */
     private fun erneutSetzen(liste: List<Pruefung>): Ausgang {
-        val paket = liste.first().paket
-        val auftrag: Auftrag.Appauftrag = when (liste.first().regel) {
+        val pruefung = liste.first()
+        val paket = pruefung.paket
+        val auftrag: Auftrag.Appauftrag = when (pruefung.regel) {
             Appregel.AUSFUEHREN -> Auftrag.Pakete(setOf(paket), pausieren = true, herkunft = Herkunft.REAKTION)
-            Appregel.MOBILDATEN -> Auftrag.Mobildaten(paket, sperren = true, herkunft = Herkunft.REAKTION)
+            Appregel.MOBILDATEN -> Auftrag.Mobildaten(
+                paket,
+                sperren = pruefung.soll,
+                herkunft = Herkunft.REAKTION,
+                nurUnterwegs = pruefung.nurUnterwegs,
+                lagenabgleich = pruefung.nurUnterwegs,
+            )
             Appregel.BROWSER -> Auftrag.Browser(paket, haerten = true, herkunft = Herkunft.REAKTION)
             else -> Auftrag.Rechte(paket, liste.mapNotNullTo(sortedSetOf()) { it.recht }, true, Herkunft.REAKTION)
         }
@@ -216,7 +251,7 @@ class AppAbgleich(
 
     /** Zustandszeile und Ereignis – nur Zähler und höchstens drei Paketnamen, nie Anzeigenamen. */
     private fun melden(b: Appabgleichsbericht, ungeloest: Set<String>) {
-        if (b.verschaerft + b.nachgezogen + b.geschuetzt == 0) return
+        if (b.verschaerft + b.nachgezogen + b.geschuetzt + b.situativ == 0) return
         val offen = if (ungeloest.isEmpty()) "" else " (offen: ${namen(ungeloest)})"
         u.zustand(waechter, b.text + offen)
         if (b.verschaerft > 0) {

@@ -192,7 +192,7 @@ Gate (spotless, detekt, Unit-Tests, lint, Roborazzi-Verifikation) und `tools/pru
 | Paket | Umgesetzt | Offen / bewusst nicht |
 |---|---|---|
 | Kiosk | K-01 (nur PIN/Code zählen als Kiosk-Ausstieg), K-02 (fail-closed bei Lesefehler), K-03 (Alias-Aufräumen), K-04 (nur STRENG: add_user, user_switch, system_error_dialogs), K-05 (Lock-Task-Merkmal), K-06 (Absturzschleife löst kontrolliert) | K-05 Umleitung der Benachrichtigung; `no_create_windows` (sperrt Toasts, Notruf-Fallback), debugging/install; K-07…K-15 Gerätetests |
-| Pro-App-Menü | Paket 1 + 2: Register, Pausieren ohne PIN, Einzelrechte, dynamische Detailseite, Filter/Suche, Abgleich (nur verschärfend), Protokoll-Härtung | Verbergen, Nicht-stoppbar, Freigabe-Rücknahme als Zustand (bräuchte Auftrag-Erweiterung) |
+| Pro-App-Menü | Paket 1 + 2: Register, Pausieren ohne PIN, Einzelrechte, dynamische Detailseite, Filter/Suche, Protokoll-Härtung; Mobilfunkdaten dauerhaft oder nur bei Zusatz Unterwegs | Verbergen, Nicht-stoppbar; Abgleich der Dauerregeln nur verschärfend, bedingte Mobilfunkregeln folgen der Lage in beide Richtungen |
 | Richtliniensuche | MVP: Index, Matching, Chips, Treffer-Navigation, Live-Region, de/en-Stichwörter (**Entwurf, bitte prüfen**) | globale Suche, Hervorhebung, „Meintest du“, Roborazzi-Bilder der Suche |
 | F1 | befristete Lockerung (15 min/1 h/4 h/24 h) mit Auto-Rücknahme, Abbruch/Verlängern per PIN; neben Richtlinien-Einzel-Lockerungen auch App-Freigabe und App-Vertrauen | Stufenwechsel sowie Rechte, Mobilfunk und Browser nicht befristbar; kein exakter Alarm (WorkManager, 6-h-Takt, Boot, Entsperren) |
 | F2 | `trust_agents_disabled` (Festung) | – |
@@ -230,7 +230,7 @@ mit eigener Ereignisart statt `KENNUNG_GEAENDERT`) und **F4** um die Kamera erg�
 | Wächter | **Bluetooth-Kopplung:** neue Kopplung = Warnung, entkoppelt = Hinweis; nur gesalzene Kurzkennungen, keine Namen oder Adressen. | umgesetzt, Emulatortest 16.10.2026 grün |
 | Wächter | **Tracker-Scan:** findet bekannte Tracker-Bibliotheken im App-Code (offline, eigene Liste mit 97 Signaturen); Hinweis, wenn ein Update neue Tracker bringt. | umgesetzt, Emulatortest 16.10.2026 grün |
 | Automatik / Diebstahl-Sperre | **Kamera bei Sperre abschalten** – optional, Standard aus; Kamera für alle Apps aus, solange das Gerät gesperrt ist, beim Entsperren wieder an. Mit „Kamera sperren“ dauerhaft an ohne Wirkung. Keine Kamera-Schnelltaste und keine Videoanrufe bei gesperrtem Gerät. | umgesetzt, Emulatortest 16.10.2026 grün |
-| Pro-App-Menü | **Mobilfunkdaten je App sperren** (nur gemessene Netze; im Heim-WLAN weiter Netz). | umgesetzt, Emulatortest 16.10.2026 grün |
+| Pro-App-Menü | **Mobilfunkdaten je App sperren**, dauerhaft oder nur bei aktivem Zusatz Unterwegs (DPM, nur gemessene Netze; im ungemessenen Heim-WLAN weiter Netz, kein VPN). | Bestand Emulatortest 16.10.2026 grün; Lagewechsel unit-/Compose-getestet |
 | Pro-App-Menü | **Browser härten:** festes Datenschutz-Profil für Chromium-Browser per Managed Configuration (sichtbar unter chrome://policy). | umgesetzt, Emulatortest 16.10.2026 grün |
 | Pro-App-Menü | **Auch System-Apps pausieren** (Filter „System“; Notruf-, Telefonie- und Systempakete geschützt). | umgesetzt, Emulatortest 16.10.2026 grün |
 | Protokoll | **Netzverkehr** – welche Domains jede App anfragt, neu seit Grundlinie markiert (Experte, braucht `network_logging`). | umgesetzt, Emulatortest 16.10.2026 grün |
