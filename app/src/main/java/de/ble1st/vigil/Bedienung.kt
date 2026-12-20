@@ -1,8 +1,10 @@
 package de.ble1st.vigil
 
 import android.app.KeyguardManager
+import android.app.LocaleManager
 import android.content.Context
 import android.net.Uri
+import android.os.LocaleList
 import android.util.Log
 import de.ble1st.vigil.daten.export.Exportleser
 import de.ble1st.vigil.daten.schluessel.Biometriebereitschaft
@@ -57,6 +59,7 @@ import de.ble1st.vigil.ui.Oberflaeche
 import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
 import de.ble1st.vigil.ui.ausnahmen.Vertrauensart
 import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
+import de.ble1st.vigil.ui.einstellungen.AppSprache
 import de.ble1st.vigil.ui.einstellungen.Betriebsbild
 import de.ble1st.vigil.ui.einstellungen.Checklistenlage
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
@@ -422,11 +425,21 @@ class Bedienung(
             anzeigeIst = Einstellwerte.ANZEIGE_IDS.associateWith { id -> runCatching { d.geraet.ist(id) }.getOrNull() },
             // B-01: nach dem Lesen der Werte (oben) – ein ungültiger Anzeigetext gilt als leer, die Seite sagt es.
             anzeigeVerworfen = d.daten.werte.anzeigeVerworfen,
+            sprache = AppSprache.aus(
+                app.getSystemService(LocaleManager::class.java)?.applicationLocales?.toLanguageTags().orEmpty(),
+            ),
         )
     }
 
     override suspend fun hinweiseSetzen(an: Boolean): Boolean =
         strang(false) { d.daten.oberflaeche.hinweiseSetzen(an).isSuccess }
+
+    override suspend fun spracheSetzen(sprache: AppSprache): Boolean = strang(false) {
+        val manager = app.getSystemService(LocaleManager::class.java) ?: return@strang false
+        val gewuenscht = sprache.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
+        manager.applicationLocales = gewuenscht
+        manager.applicationLocales.toLanguageTags() == gewuenscht.toLanguageTags()
+    }
 
     override suspend fun pinAendern(alt: CharArray, neu: CharArray, wiederholung: CharArray): PinAenderung =
         strang<PinAenderung>(PinAenderung.NichtSpeicherbar) { d.nachweis.pinAendern(alt, neu, wiederholung) }

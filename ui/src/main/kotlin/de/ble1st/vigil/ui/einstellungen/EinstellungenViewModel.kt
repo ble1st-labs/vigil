@@ -65,6 +65,22 @@ class EinstellungenViewModel(
     val fluss = Nachweisfluss(abh, viewModelScope) { e -> fertig(e) }
     val bildschirmschutz: Boolean get() = abh.bildschirmschutz
 
+    val sprache: (AppSprache) -> Unit = { neu ->
+        if (!zustand.value.laeuft && zustand.value.lage?.sprache != neu) {
+            zustand.update { it.copy(laeuft = true, meldung = null) }
+            viewModelScope.launch {
+                val ok = abh.spracheSetzen(neu)
+                neuLesen()
+                zustand.update {
+                    it.copy(
+                        laeuft = false,
+                        meldung = if (ok) R.string.einst_sprache_ok else R.string.einst_sprache_fehler,
+                    )
+                }
+            }
+        }
+    }
+
     private var mitEingabe = false
 
     fun laden() {

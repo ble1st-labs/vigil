@@ -1,14 +1,19 @@
 package de.ble1st.vigil.ui.einstellungen
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,10 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -50,7 +57,7 @@ fun EinstellungenSeite(vm: EinstellungenViewModel, zurueck: () -> Unit, wege: Ei
     }
     val z by vm.stand.collectAsStateWithLifecycle()
     // M6 Dl. 2: „Export“ führt auf die Seite Export (signierter Export, Prüfung, Archive).
-    EinstellungenInhalt(z, zurueck, wege, vm::hinweise, vm::biometrie, wege.export)
+    EinstellungenInhalt(z, zurueck, wege, vm::hinweise, vm::biometrie, vm.sprache, wege.export)
     NachweisDialoge(vm.fluss, vm.bildschirmschutz)
 }
 
@@ -66,6 +73,7 @@ fun EinstellungenInhalt(
     wege: Einstellungswege,
     hinweise: (Boolean) -> Unit,
     biometrie: (Boolean) -> Unit,
+    sprache: (AppSprache) -> Unit = {},
     exportieren: () -> Unit,
 ) {
     VigilSeite(
@@ -88,7 +96,7 @@ fun EinstellungenInhalt(
                 onAenderung = hinweise,
             )
             Trennlinie()
-            Wertzeile(stringResource(R.string.einst_sprache), stringResource(R.string.einst_sprache_wert))
+            Sprachwahl(l.sprache, !z.laeuft, sprache)
         }
         ListenAbschnitt(titel = stringResource(R.string.einst_sicherheit)) {
             NavigationsZeile(stringResource(R.string.seite_pin_aendern), onClick = wege.pinAendern)
@@ -171,6 +179,33 @@ fun EinstellungenInhalt(
             wege.zusatz.forEach { (titel, oeffnen) ->
                 Trennlinie()
                 NavigationsZeile(titel, onClick = oeffnen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Sprachwahl(aktuell: AppSprache, aktiv: Boolean, onWahl: (AppSprache) -> Unit) {
+    Column(Modifier.testTag("einst_sprache")) {
+        Text(stringResource(R.string.einst_sprache), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.einst_sprache_text), style = MaterialTheme.typography.bodyMedium)
+        AppSprache.entries.forEach { option ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = VigilAbstand.trefferMin)
+                    .selectable(
+                        selected = aktuell == option,
+                        enabled = aktiv,
+                        role = Role.RadioButton,
+                        onClick = { onWahl(option) },
+                    )
+                    .testTag("einst_sprache_${option.tag ?: "system"}"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VigilAbstand.s),
+            ) {
+                RadioButton(selected = aktuell == option, onClick = null, enabled = aktiv)
+                Text(stringResource(option.text), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

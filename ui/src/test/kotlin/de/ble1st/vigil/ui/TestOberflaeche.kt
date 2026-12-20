@@ -43,6 +43,7 @@ import de.ble1st.vigil.testing.FakeUhr
 import de.ble1st.vigil.testing.FakeZufall
 import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
 import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
+import de.ble1st.vigil.ui.einstellungen.AppSprache
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
 import de.ble1st.vigil.ui.einstellungen.Einstellungslage
@@ -205,6 +206,8 @@ class TestOberflaeche(
 
     var werte: Einstellwerte? = Einstellwerte()
     var hinweise = true
+    var sprache = AppSprache.SYSTEM
+    var spracheSetzenOk = true
     private var vorherige: Einstellwerte? = null
 
     override suspend fun einstellungslage() = Einstellungslage(
@@ -217,9 +220,14 @@ class TestOberflaeche(
         letzterExportWandMs = if (exportiert) uhr.wand else null,
         version = "0.3.0 (3)",
         commit = "abcdef1234",
+        sprache = sprache,
     )
 
     override suspend fun hinweiseSetzen(an: Boolean) = true.also { hinweise = an }
+
+    override suspend fun spracheSetzen(sprache: AppSprache): Boolean = spracheSetzenOk.also {
+        if (it) this.sprache = sprache
+    }
 
     override suspend fun pinAendern(alt: CharArray, neu: CharArray, wiederholung: CharArray): PinAenderung =
         nachweis.pinAendern(alt, neu, wiederholung)
