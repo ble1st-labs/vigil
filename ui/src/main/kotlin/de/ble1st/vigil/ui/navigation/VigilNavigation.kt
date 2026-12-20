@@ -19,6 +19,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import de.ble1st.vigil.kern.ereignis.Meldeziel
 import de.ble1st.vigil.ui.Oberflaeche
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmen
+import de.ble1st.vigil.ui.ausnahmen.AusnahmenSeite
+import de.ble1st.vigil.ui.ausnahmen.AusnahmenViewModel
 import de.ble1st.vigil.ui.einstellungen.Anzeige
 import de.ble1st.vigil.ui.einstellungen.AnzeigeSeite
 import de.ble1st.vigil.ui.einstellungen.ChecklisteViewModel
@@ -252,6 +255,13 @@ private fun Ziele(
                 viewModel { GlobaleSucheViewModel(abh, statisch, app) },
                 zurueck,
             ) { treffer -> globaleSucheRoute(treffer)?.let { nav.navigate(it) } }
+        }
+        composable<Ausnahmen> {
+            AusnahmenSeite(
+                viewModel { AusnahmenViewModel(abh) },
+                viewModel { FristViewModel(abh) },
+                zurueck,
+            )
         }
         composable<Einfuehrung> {
             EinfuehrungSeite(viewModel { EinfuehrungViewModel(abh) }) {

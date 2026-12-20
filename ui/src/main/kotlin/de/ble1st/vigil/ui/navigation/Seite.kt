@@ -2,6 +2,7 @@ package de.ble1st.vigil.ui.navigation
 
 import androidx.annotation.StringRes
 import de.ble1st.vigil.ui.R
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmen
 import de.ble1st.vigil.ui.einstellungen.Anzeige
 import de.ble1st.vigil.ui.einstellungen.Codes
 import de.ble1st.vigil.ui.einstellungen.Einstellungen
@@ -50,6 +51,7 @@ enum class Seite(
 ) {
     START(Start, R.string.seite_start, R.string.zweck_start, 3),
     SUCHE(GlobaleSuche, R.string.seite_globale_suche, R.string.zweck_globale_suche, 9),
+    AUSNAHMEN(Ausnahmen, R.string.seite_ausnahmen, R.string.zweck_ausnahmen, 9),
     EINFUEHRUNG(Einfuehrung, R.string.seite_einfuehrung, R.string.zweck_einfuehrung, 3),
     NICHT_VERWALTET(NichtVerwaltet, R.string.seite_nicht_verwaltet, R.string.zweck_nicht_verwaltet, 3),
     SCHUTZ(Schutz, R.string.seite_schutz, R.string.zweck_schutz, 3),
@@ -90,7 +92,7 @@ enum class Seite(
     /** Folgeseiten laut Spalte „Navigation“ bzw. Bereichszugehörigkeit. */
     val verweise: List<Seite>
         get() = when (this) {
-            START -> listOf(SUCHE, SCHUTZ, WAECHTER, PROTOKOLL, EINSTELLUNGEN, EINFUEHRUNG, NICHT_VERWALTET)
+            START -> listOf(SUCHE, AUSNAHMEN, SCHUTZ, WAECHTER, PROTOKOLL, EINSTELLUNGEN, EINFUEHRUNG, NICHT_VERWALTET)
             SCHUTZ -> listOf(VORSCHAU, KATALOG, APPS, EINGABE)
             VORSCHAU -> listOf(NACHWEIS)
             KATALOG -> listOf(RICHTLINIE)

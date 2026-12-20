@@ -1,0 +1,15 @@
+<resources>
+    <string name="seite_ausnahmen">Exceptions &amp; trust</string>
+    <string name="zweck_ausnahmen">Manage temporary relaxations and trusted apps, networks, displays and accessories in one place.</string>
+    <string name="ausnahmen_leer">No temporary relaxations or trusted entries.</string>
+    <string name="ausnahmen_unvollstaendig">At least one area could not be read. The remaining entries are still shown.</string>
+    <string name="ausnahmen_aktion_fehler">The last change did not succeed. Check the entry and try again.</string>
+    <string name="vertrauen_entziehen">Remove trust</string>
+    <string name="vertrauen_seit">Since %1$s</string>
+    <string name="vertrauen_art_app">Trusted apps</string>
+    <string name="vertrauen_art_netz">Network log analysis</string>
+    <string name="vertrauen_art_wlan">Trusted Wi-Fi networks</string>
+    <string name="vertrauen_art_display">Trusted displays</string>
+    <string name="vertrauen_art_werkzeug">Trusted tampering tools</string>
+    <string name="vertrauen_art_zubehoer">Trusted USB accessories</string>
+</resources>

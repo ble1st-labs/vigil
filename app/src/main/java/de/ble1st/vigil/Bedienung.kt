@@ -49,9 +49,14 @@ import de.ble1st.vigil.kern.sicherheit.PinSetzung
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
 import de.ble1st.vigil.kern.update.Updatepruefung
 import de.ble1st.vigil.kern.update.Updateregeln
+import de.ble1st.vigil.kern.waechter.Grundlinie
+import de.ble1st.vigil.kern.waechter.Vertrauensruecknahme
 import de.ble1st.vigil.kern.waechter.Waechter
 import de.ble1st.vigil.laufzeit.takt.Fristtakte
 import de.ble1st.vigil.ui.Oberflaeche
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensart
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
 import de.ble1st.vigil.ui.einstellungen.Betriebsbild
 import de.ble1st.vigil.ui.einstellungen.Checklistenlage
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
@@ -208,6 +213,49 @@ class Bedienung(
         strang<Ergebnis>(Ergebnis.Abgebrochen("Oberfläche: Ausnahme")) {
             d.aenderungen.ausfuehren(auftrag, freigabe, d.fakten)
         }.also { gesamtlauf.nachAuftrag(auftrag, it) }
+
+    override suspend fun ausnahmenlage(): Ausnahmenlage? = strang(null) { lagen.ausnahmen() }
+
+    override suspend fun vertrauenEntziehen(schluessel: Vertrauensschluessel): Boolean = strang(false) {
+        val id = schluessel.id
+        val ok = when (schluessel.art) {
+            Vertrauensart.APP -> {
+                val auftrag = Auftrag.Vertrauen(id, false, Herkunft.OBERFLAECHE)
+                val ergebnis = d.aenderungen.ausfuehren(auftrag, Freigabe.KEINE, d.fakten)
+                gesamtlauf.nachAuftrag(auftrag, ergebnis)
+                ergebnis is Ergebnis.Ausgefuehrt
+            }
+            Vertrauensart.NETZ -> {
+                val alt = d.daten.netzverkehr.lesen().getOrThrow()
+                val neu = Vertrauensruecknahme.netz(alt, id) ?: return@strang false
+                d.daten.netzverkehr.aendern(d.uhr.wandMs()) { neu }.isSuccess
+            }
+            Vertrauensart.WLAN -> grundlinieEntziehen(Waechter.WLAN_SICHERHEIT, id, Vertrauensruecknahme::wlan)
+            Vertrauensart.DISPLAY -> grundlinieEntziehen(
+                Waechter.BILDSCHIRM_UEBERTRAGUNG,
+                id,
+                Vertrauensruecknahme::display,
+            )
+            Vertrauensart.WERKZEUG -> grundlinieEntziehen(
+                Waechter.EINGRIFFSWERKZEUGE,
+                id,
+                Vertrauensruecknahme::werkzeug,
+            )
+            Vertrauensart.ZUBEHOER -> d.daten.zubehoer.vertrauen(id, false).getOrDefault(false)
+        }
+        if (ok) d.nachweis.notieren("Vertrauen entzogen (${schluessel.art.name}): $id")
+        ok
+    }
+
+    private fun grundlinieEntziehen(
+        waechter: Waechter,
+        id: String,
+        entziehen: (Grundlinie, String) -> Grundlinie?,
+    ): Boolean {
+        val alle = d.daten.grundlinien.lesen()
+        val neu = alle.von(waechter)?.let { entziehen(it, id) }
+        return neu?.let { d.daten.grundlinien.schreiben(alle.mit(waechter, it)).isSuccess } == true
+    }
 
     // --- F1: befristete Lockerung ---
 

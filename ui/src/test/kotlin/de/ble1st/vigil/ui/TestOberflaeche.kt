@@ -41,6 +41,8 @@ import de.ble1st.vigil.testing.FakePfeffer
 import de.ble1st.vigil.testing.FakePinAblage
 import de.ble1st.vigil.testing.FakeUhr
 import de.ble1st.vigil.testing.FakeZufall
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
 import de.ble1st.vigil.ui.einstellungen.Einstellungslage
@@ -308,6 +310,9 @@ class TestOberflaeche(
     /** Laufnummern der gelesenen Marken (Tests). */
     val gelesenNr: Set<Long> get() = marken.map { it.n }.toSet()
     var apps: Appslage? = Appslage(emptyList(), zeroTrustAn = false)
+    var ausnahmen: Ausnahmenlage? = Ausnahmenlage()
+    var entziehenErgebnis = true
+    val entzogene = mutableListOf<Vertrauensschluessel>()
     var eingabe: Eingabelage? = Eingabelage(emptyList(), null, idAktiv = false)
     var sicherheit: Sicherheitsprotokolllage? = Sicherheitsprotokolllage(imSoll = false, zeilen = emptyList())
 
@@ -370,6 +375,18 @@ class TestOberflaeche(
     override suspend fun mitteilungenEntfernen(sachen: Set<String>?): Int = 0.also { entfernt += sachen }
 
     override suspend fun appslage(): Appslage? = apps
+
+    override suspend fun ausnahmenlage(): Ausnahmenlage? = ausnahmen
+
+    override suspend fun vertrauenEntziehen(schluessel: Vertrauensschluessel): Boolean {
+        entzogene += schluessel
+        if (entziehenErgebnis) {
+            ausnahmen = ausnahmen?.copy(
+                eintraege = ausnahmen?.eintraege.orEmpty().filterNot { it.schluessel == schluessel },
+            )
+        }
+        return entziehenErgebnis
+    }
 
     override suspend fun eingabelage(): Eingabelage? = eingabe
 

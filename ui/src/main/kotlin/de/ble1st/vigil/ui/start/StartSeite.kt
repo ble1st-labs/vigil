@@ -119,7 +119,7 @@ fun StartInhalt(z: StartZustand, scroll: ScrollState? = null, onOeffnen: (Seite)
         LageKarte(lage)
         if (!lage.einfuehrungOffen) {
             ListenAbschnitt(titel = stringResource(R.string.start_bereiche)) {
-                listOf(Seite.SUCHE, Seite.SCHUTZ, Seite.WAECHTER, Seite.PROTOKOLL, Seite.EINSTELLUNGEN)
+                listOf(Seite.SUCHE, Seite.AUSNAHMEN, Seite.SCHUTZ, Seite.WAECHTER, Seite.PROTOKOLL, Seite.EINSTELLUNGEN)
                     .forEachIndexed { i, s ->
                         if (i > 0) Trennlinie()
                         NavigationsZeile(titel = stringResource(s.titel), onClick = { onOeffnen(s) })
