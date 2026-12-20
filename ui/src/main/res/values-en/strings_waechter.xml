@@ -146,4 +146,5 @@
     <string name="m_feld_phase">Phase</string>
     <string name="m_feld_reparatur">Repair</string>
     <string name="m_feld_anlass">Cause</string>
+    <string name="w_b_profile">Adds a periodic check to the immediate admin callback for new users and profiles. Reports removed profiles, switches into an additional or managed profile, and missing profile restrictions while “Block additional users” is in the target; missing restrictions trigger the target comparison. Android does not reliably expose the type of other profiles through its public API, so reliable clone or Private Space identification is not possible. No hidden APIs and no profile names.</string>
 </resources>

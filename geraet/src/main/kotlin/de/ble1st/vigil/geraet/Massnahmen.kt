@@ -13,6 +13,7 @@ import de.ble1st.vigil.kern.modell.Komplexitaet
 import de.ble1st.vigil.kern.modell.Wirkungsart
 import de.ble1st.vigil.kern.ports.Massnahme
 import de.ble1st.vigil.kern.ports.Massnahmen
+import de.ble1st.vigil.kern.waechter.ProfilSperre
 
 /**
  * Einstellbare Werte der Maßnahmen (Nutzereinstellungen ab M3 Dl. 2 über [aus]; Vorgaben = Warden-Standard,
@@ -721,13 +722,8 @@ class Massnahmentabelle(
          */
         const val NFC_RESTRIKTION: String = "no_near_field_communication_radio"
 
-        /** C-06: Profiltypen, die `add_user` mitsperrt (API 26/34/35; minSdk 35, daher ohne Weiche). */
-        @Suppress("DEPRECATION") // DISALLOW_ADD_MANAGED_PROFILE: in SDK 37 veraltet, bleibt Teil der C-06-Sperre
-        private val PROFIL_RESTRIKTIONEN: List<String> = listOf(
-            UserManager.DISALLOW_ADD_MANAGED_PROFILE,
-            "no_add_clone_profile",
-            UserManager.DISALLOW_ADD_PRIVATE_PROFILE,
-        )
+        private val PROFIL_RESTRIKTIONEN: List<String> =
+            ProfilSperre.entries.filter { it != ProfilSperre.NUTZER }.map { it.schluessel }
 
         private const val AUTO_TIME = "auto_time"
         private const val AUTO_TIME_ZONE = "auto_time_zone"

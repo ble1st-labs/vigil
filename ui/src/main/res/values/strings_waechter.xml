@@ -146,4 +146,5 @@
     <string name="m_feld_phase">Phase</string>
     <string name="m_feld_reparatur">Reparatur</string>
     <string name="m_feld_anlass">Anlass</string>
+    <string name="w_b_profile">Ergänzt den sofortigen Admin-Rückruf für neue Nutzer und Profile um einen periodischen Abgleich. Meldet entfernte Profile, Wechsel in ein Zusatz- oder verwaltetes Profil und fehlende Profilsperren, solange „Weitere Nutzer sperren“ im Soll ist; bei fehlenden Sperren stößt er den Soll-Abgleich an. Android stellt den Typ fremder Profile öffentlich nicht zuverlässig bereit: Eine eindeutige Klon- oder Private-Space-Erkennung ist deshalb nicht möglich. Keine Hidden APIs, keine Profilnamen.</string>
 </resources>

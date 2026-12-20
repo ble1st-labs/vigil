@@ -88,4 +88,6 @@
     <string name="mx_tun_bluetooth_hinzu">Warst du das nicht: Einstellungen → Verbundene Geräte, das Gerät entkoppeln. Kennst du es, in Vigil unter Wächter → Bluetooth-Kopplung die Grundlinie übernehmen (mit PIN).</string>
     <string name="mx_tun_bluetooth_weg">Nichts zu tun, wenn du es entkoppelt hast.</string>
     <string name="mx_tun_tracker">Vigil erkennt nur, dass die Bibliotheken im Code stecken, nicht ob sie aktiv sind. Brauchst du die App nicht, deinstalliere sie oder suche eine Alternative ohne Tracker.</string>
+    <string name="mx_profil_geaendert">Ein Profil oder eine Profilsperre wurde geändert</string>
+    <string name="mx_tun_profil">Warst du das nicht: Einstellungen → Nutzer und Profile prüfen. Vigil kann den Typ fremder Profile öffentlich nicht zuverlässig unterscheiden; die Richtlinie „Weitere Nutzer sperren“ sperrt das Anlegen zusätzlicher Nutzer und Profile.</string>
 </resources>

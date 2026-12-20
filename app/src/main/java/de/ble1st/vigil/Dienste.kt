@@ -101,6 +101,7 @@ import de.ble1st.vigil.kern.waechter.KontenWaechter
 import de.ble1st.vigil.kern.waechter.Mengenwaechter
 import de.ble1st.vigil.kern.waechter.NetzauswertungWaechter
 import de.ble1st.vigil.kern.waechter.PatchstandWaechter
+import de.ble1st.vigil.kern.waechter.ProfilWaechter
 import de.ble1st.vigil.kern.waechter.Pruefsalz
 import de.ble1st.vigil.kern.waechter.RestriktionLage
 import de.ble1st.vigil.kern.waechter.RufumleitungWaechter
@@ -183,6 +184,7 @@ import de.ble1st.vigil.waechter.NetzappLeser
 import de.ble1st.vigil.waechter.NutzerCaLeser
 import de.ble1st.vigil.waechter.Paketlage
 import de.ble1st.vigil.waechter.PatchstandLeser
+import de.ble1st.vigil.waechter.ProfilLeser
 import de.ble1st.vigil.waechter.RufumleitungLeser
 import de.ble1st.vigil.waechter.SensorLeser
 import de.ble1st.vigil.waechter.SperrLeser
@@ -669,6 +671,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
             abgleich = { abgleich.laufen() },
         ),
         UhrWaechter(UhrLeser(app), daten.uhrmarke, waechterumgebung),
+        profilWaechterBauen(app, waechterumgebung, daten, abgleich),
         PatchstandWaechter(
             leser = PatchstandLeser(app) { AndroidDpmZugriff.admin(app) },
             marke = { daten.uhrmarke.stand()?.markeMs },
@@ -1224,6 +1227,18 @@ private fun appAbgleichBauen(
     u = umgebung,
     verschaerfen = verschaerfen,
     unterwegs = { unterwegs(daten) },
+)
+
+private fun profilWaechterBauen(
+    app: Context,
+    umgebung: Waechterumgebung,
+    daten: Daten,
+    abgleich: Abgleichlauf,
+): ProfilWaechter = ProfilWaechter(
+    ProfilLeser(app),
+    umgebung,
+    addUserImSoll = { KatalogId("add_user") in daten.soll.lesen().ids },
+    abgleich = { abgleich.laufen() },
 )
 
 private fun bauFristlauf(aenderungen: Aenderungen, daten: Daten, uhr: Uhr, fakten: FaktenQuelle): Fristlauf {

@@ -173,4 +173,6 @@
     <string name="kt_st_nfc_disabled">NFC disabled</string>
     <string name="kt_st_password_history_length_set">Password history configured</string>
     <string name="kt_st_log_buffer_size_critical">Log buffer almost full</string>
+    <string name="kt_w_profile">Profiles and profile restrictions</string>
+    <string name="kt_mt_profil_geaendert">Profile or profile restriction changed</string>
 </resources>

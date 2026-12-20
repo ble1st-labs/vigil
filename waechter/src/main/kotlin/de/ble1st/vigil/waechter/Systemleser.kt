@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.os.Environment
 import android.os.SystemClock
+import android.os.UserManager
 import android.os.storage.StorageManager
 import android.provider.Settings
 import de.ble1st.vigil.kern.waechter.Autorevoke
@@ -15,6 +16,8 @@ import de.ble1st.vigil.kern.waechter.Datentraeger
 import de.ble1st.vigil.kern.waechter.Datentraegerlage
 import de.ble1st.vigil.kern.waechter.Kennung
 import de.ble1st.vigil.kern.waechter.Konto
+import de.ble1st.vigil.kern.waechter.ProfilSperre
+import de.ble1st.vigil.kern.waechter.ProfilStand
 import de.ble1st.vigil.kern.waechter.Uhrprobe
 import de.ble1st.vigil.kern.waechter.WaechterLeser
 
@@ -94,6 +97,21 @@ class KontenLeser(context: Context) : WaechterLeser<List<Konto>> {
     private val app: Context = context.applicationContext
 
     override fun lesen(): List<Konto> = AccountManager.get(app).accounts.map { Konto(it.type, it.name) }
+}
+
+class ProfilLeser(context: Context) : WaechterLeser<ProfilStand> {
+    private val app: Context = context.applicationContext
+
+    override fun lesen(): ProfilStand {
+        val nutzer = app.getSystemService(UserManager::class.java)
+        return ProfilStand(
+            profile = nutzer.userProfiles.size,
+            nutzer = nutzer.userCount,
+            zusatzprofil = nutzer.isProfile,
+            verwaltetesProfil = nutzer.isManagedProfile,
+            sperren = ProfilSperre.entries.filterTo(sortedSetOf()) { nutzer.hasUserRestriction(it.schluessel) },
+        )
+    }
 }
 
 /**

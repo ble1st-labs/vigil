@@ -38,6 +38,10 @@ import de.ble1st.vigil.kern.waechter.Grundlinienablage
 import de.ble1st.vigil.kern.waechter.Kennung
 import de.ble1st.vigil.kern.waechter.KennungenWaechter
 import de.ble1st.vigil.kern.waechter.Mengenwaechter
+import de.ble1st.vigil.kern.waechter.ProfilBewerter
+import de.ble1st.vigil.kern.waechter.ProfilSperre
+import de.ble1st.vigil.kern.waechter.ProfilStand
+import de.ble1st.vigil.kern.waechter.ProfilWaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitslogeintrag
 import de.ble1st.vigil.kern.waechter.Sicherheitslogwaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitstag
@@ -163,6 +167,7 @@ internal class Simulator(private val context: Context, private val d: Dienste) {
         // F-Netzprotokoll-Auswertung (1.1.0): echter Wächter, Stand-Kopie und erfundener Stapel (SimulatorNetz).
         Ereignisart.NETZ_NEUE_ZIELE, Ereignisart.NETZ_BEI_SPERRE, Ereignisart.NETZ_DNS_UMGEHUNG ->
             netz.fall(art) ?: "nicht simulierbar"
+        Ereignisart.PROFIL_GEAENDERT -> profil()
         // M5 Dl. 4: K-C und Zustandswechsel (SimulatorFremdhand nennt jede Art einzeln, Konsist).
         else -> fremdhand.fall(art) ?: "nicht simulierbar"
     }
@@ -207,6 +212,18 @@ internal class Simulator(private val context: Context, private val d: Dienste) {
         val basis = d.daten.grundlinien.lesen().von(Waechter.KENNUNGEN) ?: Grundlinie(emptySet())
         val ist = KennungenLeser(context).lesen() + (Kennung.GERAETENAME to "Vigil-Simulator")
         val b = KennungenWaechter({ ist }, umgebung(Grundlinien().mit(Waechter.KENNUNGEN, basis))).laufen()
+        "${b.text}; Ereignisse ${b.ereignisse}"
+    }
+
+    private fun profil(): String = mitGrundlinie(Waechter.PROFILE) {
+        val basis = d.daten.grundlinien.lesen().von(Waechter.PROFILE)
+        val alt = ProfilStand.aus(basis ?: Grundlinie(emptySet()))?.copy(
+            sperren = setOf(ProfilSperre.KLON),
+        ) ?: ProfilStand(1, 1, false, false, setOf(ProfilSperre.KLON))
+        val linie = ProfilBewerter.bewerten(null, alt, false, d.uhr.wandMs()).grundlinie
+        val ist = alt.copy(sperren = emptySet())
+        val u = umgebung(Grundlinien().mit(Waechter.PROFILE, linie))
+        val b = ProfilWaechter({ ist }, u, { true }, {}).laufen()
         "${b.text}; Ereignisse ${b.ereignisse}"
     }
 

@@ -86,4 +86,6 @@
     <string name="mx_tun_bluetooth_hinzu">If it was not you: Settings → Connected devices, unpair the device. If you know it, adopt the baseline in Vigil under Watchdogs → Bluetooth pairing (with PIN).</string>
     <string name="mx_tun_bluetooth_weg">Nothing to do if you unpaired it.</string>
     <string name="mx_tun_tracker">Vigil only detects that the libraries are in the code, not whether they are active. If you do not need the app, uninstall it or look for an alternative without trackers.</string>
+    <string name="mx_profil_geaendert">A profile or profile restriction was changed</string>
+    <string name="mx_tun_profil">If this was not you: check Settings → Users and profiles. Vigil cannot reliably determine the type of other profiles through the public API; the “Block additional users” policy blocks the creation of additional users and profiles.</string>
 </resources>

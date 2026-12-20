@@ -856,6 +856,19 @@ internal val KERNMUSTER: List<Pair<String, Int>> = listOf(
         "ausgeschaltet)" to R.string.km_tx_safe_vermutlich,
     "1 Gerätestart" to R.string.km_geraetestart_1,
     "{} Gerätestarts" to R.string.km_geraetestarts,
+    "Profile: {}; Nutzer: {}; Zusatzprofil: {}; verwaltetes Profil: {}; " +
+        "Profilsperren: {} von {}" to R.string.km_profil_zustand,
+    "Sichtbare Profile: {} → {}" to R.string.km_profil_anzahl,
+    "Nutzerkonten: {} → {}" to R.string.km_nutzer_anzahl,
+    "Vigil läuft jetzt in einem Zusatzprofil" to R.string.km_profil_zusatz_an,
+    "Vigil läuft nicht mehr in einem Zusatzprofil" to R.string.km_profil_zusatz_aus,
+    "Vigil läuft jetzt in einem verwalteten Profil" to R.string.km_profil_verwaltet_an,
+    "Vigil läuft nicht mehr in einem verwalteten Profil" to R.string.km_profil_verwaltet_aus,
+    "Profilsperre fehlt: {}" to R.string.km_profil_sperre_fehlt,
+    "Zusätzliche Nutzer" to R.string.km_profil_sperre_nutzer,
+    "Verwaltete Profile" to R.string.km_profil_sperre_verwaltet,
+    "App-Klone" to R.string.km_profil_sperre_klon,
+    "Privater Bereich" to R.string.km_profil_sperre_privat,
     // G-2: „{} eingehängt“ ist die Zahl der Laufzeile („Grundlinie gesetzt: 2 eingehängt“) – erst nach den Titeln
     // („Sicherheitsprotokoll: USB-/Wechseldatenträger eingehängt“), sonst schluckt sie den Titel samt Quelle.
     "{} eingehängt" to R.string.km_eingehaengt,

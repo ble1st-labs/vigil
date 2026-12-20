@@ -7,11 +7,12 @@ package de.ble1st.vigil.kern.ereignis
 enum class Meldestufe { HINWEIS, WARNUNG, GEFAHR }
 
 /**
- * Die **46 Ereignisarten** von Vigil (Plan §5.5: 30; seit 16.10.2026 auf Nutzerauftrag `LEIHNUTZER` und drei
+ * Die **47 Ereignisarten** von Vigil (Plan §5.5: 30; seit 16.10.2026 auf Nutzerauftrag `LEIHNUTZER` und drei
  * Wächter-Arten dazu: `INSTALLER_AUFFAELLIG`, `BLUETOOTH_KOPPLUNG`, `TRACKER_NEU`; seit 1.1.0 (Nutzerauftrag
  * 25.10.2026) `RUFUMLEITUNG_AN`/`RUFUMLEITUNG_AUS`, `EINGRIFFSWERKZEUG`/`EINGRIFF_INDIZ`,
  * `KAMERA_BEI_SPERRE`/`MIKROFON_BEI_SPERRE`, `BILDSCHIRM_UEBERTRAGUNG`, `WLAN_UNSICHER`/`WLAN_ZWILLING` und
- * `NETZ_NEUE_ZIELE`/`NETZ_BEI_SPERRE`/`NETZ_DNS_UMGEHUNG`) – genau diese, neue nur mit Nutzerentscheidung. Jede hat
+ * `NETZ_NEUE_ZIELE`/`NETZ_BEI_SPERRE`/`NETZ_DNS_UMGEHUNG` und `PROFIL_GEAENDERT`) – genau diese, neue nur mit
+ * Nutzerentscheidung. Jede hat
  * eine Zeile in der Reaktionstabelle (`reaktion/Reaktionstabelle`, Konsist-Regel 4) und einen Erzeuger.
  *
  * Gespeichert wird der Name (Protokoll, Reaktionstabelle): nie umbenennen.
@@ -173,6 +174,12 @@ enum class Ereignisart(
      * [BEFUND] bilden den Entprell-Schlüssel, verfeinert um [DIENST] (Etikett aus fester Liste).
      */
     NETZ_DNS_UMGEHUNG(Meldestufe.WARNUNG, listOf(PAKET, BEFUND), fein = listOf(DIENST)),
+
+    PROFIL_GEAENDERT(
+        Meldestufe.WARNUNG,
+        listOf(KENNUNG, RICHTUNG, TEXT),
+        fein = listOf(ANZAHL, BISHER, DETAIL),
+    ),
 }
 
 /** Namen der Nutzlast-Felder (Konstanten, damit Erzeuger und Leser dieselben Schlüssel benutzen). */

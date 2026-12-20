@@ -270,6 +270,15 @@ object Meldetexte {
                 Meldetext("Netzverkehr bei gesperrtem Gerät", netztext(n, app), NETZ_TUN_SPERRE, detail)
             Ereignisart.NETZ_DNS_UMGEHUNG ->
                 Meldetext("DNS am Systemresolver vorbei", netztext(n, app), NETZ_TUN_DNS, detail)
+            Ereignisart.PROFIL_GEAENDERT -> Meldetext(
+                "Profil oder Profilsperre geändert",
+                n[TEXT]?.let { "$it." } ?: "Ein Profil oder eine Profilsperre wurde geändert.",
+                "Warst du das nicht: Einstellungen → Nutzer und Profile prüfen. " +
+                    "Vigil kann den Typ fremder Profile öffentlich nicht zuverlässig unterscheiden; " +
+                    "die Richtlinie „Weitere Nutzer sperren“ sperrt das Anlegen zusätzlicher " +
+                    "Nutzer und Profile.",
+                n[DETAIL] ?: n[KENNUNG],
+            )
         }
     }
 

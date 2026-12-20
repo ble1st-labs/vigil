@@ -237,4 +237,6 @@ enum class Waechter(val titel: String) {
      * oder Ports. Je App und Erkennung höchstens eine Meldung in 24 h; Vertrauen je App mit PIN.
      */
     NETZ_AUSWERTUNG("Netzprotokoll-Auswertung"),
+
+    PROFILE("Profile und Profilsperren"),
 }

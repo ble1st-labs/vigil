@@ -4,12 +4,15 @@ import android.accounts.Account
 import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.os.Process
+import android.os.UserManager
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.ble1st.vigil.kern.waechter.Appquelle
 import de.ble1st.vigil.kern.waechter.Kennung
 import de.ble1st.vigil.kern.waechter.Konto
+import de.ble1st.vigil.kern.waechter.ProfilSperre
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -38,6 +41,20 @@ class SystemleserTest {
     fun `Konten - Typ und Name aus dem AccountManager`() {
         shadowOf(android.accounts.AccountManager.get(app)).addAccount(Account("gerd@example.org", "com.google"))
         assertEquals(listOf(Konto("com.google", "gerd@example.org")), KontenLeser(app).lesen())
+    }
+
+    @Test
+    fun `Profile - oeffentliche UserManager-Werte und Restriktionen`() {
+        val nutzer = app.getSystemService(UserManager::class.java)
+        val shadow = shadowOf(nutzer)
+        shadow.setManagedProfile(true)
+        shadow.setUserRestriction(Process.myUserHandle(), ProfilSperre.KLON.schluessel, true)
+        val p = ProfilLeser(app).lesen()
+        assertTrue(p.verwaltetesProfil)
+        assertEquals(nutzer.isProfile, p.zusatzprofil)
+        assertTrue(ProfilSperre.KLON in p.sperren)
+        assertEquals(nutzer.userProfiles.size, p.profile)
+        assertEquals(nutzer.userCount, p.nutzer)
     }
 
     @Test

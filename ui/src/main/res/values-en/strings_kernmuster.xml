@@ -803,4 +803,16 @@
     <string name="km_na_woche_sperre">Apps with traffic while locked: %1$s</string>
     <string name="km_na_woche_dns">Apps with DNS bypass: %1$s</string>
     <string name="km_na_woche_ohne">Apps with many connections without DNS names: %1$s</string>
+    <string name="km_profil_zustand">Profiles: %1$s; users: %2$s; additional profile: %3$s; managed profile: %4$s; profile restrictions: %5$s of %6$s</string>
+    <string name="km_profil_anzahl">Visible profiles: %1$s → %2$s</string>
+    <string name="km_nutzer_anzahl">User accounts: %1$s → %2$s</string>
+    <string name="km_profil_zusatz_an">Vigil is now running in an additional profile</string>
+    <string name="km_profil_zusatz_aus">Vigil is no longer running in an additional profile</string>
+    <string name="km_profil_verwaltet_an">Vigil is now running in a managed profile</string>
+    <string name="km_profil_verwaltet_aus">Vigil is no longer running in a managed profile</string>
+    <string name="km_profil_sperre_fehlt">Profile restriction missing: %1$s</string>
+    <string name="km_profil_sperre_nutzer">Additional users</string>
+    <string name="km_profil_sperre_verwaltet">Managed profiles</string>
+    <string name="km_profil_sperre_klon">App clones</string>
+    <string name="km_profil_sperre_privat">Private space</string>
 </resources>

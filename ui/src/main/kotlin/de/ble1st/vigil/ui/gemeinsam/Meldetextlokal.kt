@@ -131,6 +131,7 @@ object Meldetextlokal {
             // F-Netzprotokoll-Auswertung (1.1.0): dieselben Sätze wie `Meldetexte.netztext`, aus Ressourcen.
             Ereignisart.NETZ_NEUE_ZIELE, Ereignisart.NETZ_BEI_SPERRE, Ereignisart.NETZ_DNS_UMGEHUNG ->
                 netztext(n, app, t, kern)
+            Ereignisart.PROFIL_GEAENDERT -> r(R.string.mx_punkt, frei(R.string.mx_profil_geaendert))
         }
     }
 
@@ -330,6 +331,7 @@ object Meldetextlokal {
         Ereignisart.NETZ_NEUE_ZIELE -> R.string.mx_tun_netz_neue_ziele
         Ereignisart.NETZ_BEI_SPERRE -> R.string.mx_tun_netz_bei_sperre
         Ereignisart.NETZ_DNS_UMGEHUNG -> R.string.mx_tun_netz_dns
+        Ereignisart.PROFIL_GEAENDERT -> R.string.mx_tun_profil
     }
 
     /** F-1: Zähler genau 1 ⇒ Einzahl-Ressource `…_1` (deutsch wörtlich der Kern-Text). */

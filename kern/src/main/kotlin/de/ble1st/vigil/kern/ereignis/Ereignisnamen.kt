@@ -10,7 +10,7 @@ package de.ble1st.vigil.kern.ereignis
  * prüft die Gleichheit für jede Art. Ohne `else`: eine neue Art braucht hier ihren Namen (Compiler).
  */
 object Ereignisnamen {
-    @Suppress("CyclomaticComplexMethod") // ein Zweig je Ereignisart (46), ohne Rückfall auf den rohen Namen
+    @Suppress("CyclomaticComplexMethod") // ein Zweig je Ereignisart (47), ohne Rückfall auf den rohen Namen
     fun von(art: Ereignisart): String = when (art) {
         Ereignisart.BEDIENUNGSHILFE_NEU -> "Neue Bedienungshilfe"
         Ereignisart.ZUGRIFF_NEU -> "Neuer Benachrichtigungszugriff"
@@ -58,5 +58,6 @@ object Ereignisnamen {
         Ereignisart.NETZ_NEUE_ZIELE -> "Neue Netzziele einer App"
         Ereignisart.NETZ_BEI_SPERRE -> "Netzverkehr bei gesperrtem Gerät"
         Ereignisart.NETZ_DNS_UMGEHUNG -> "DNS am Systemresolver vorbei"
+        Ereignisart.PROFIL_GEAENDERT -> "Profil oder Profilsperre geändert"
     }
 }

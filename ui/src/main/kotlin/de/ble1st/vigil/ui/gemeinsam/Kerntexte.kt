@@ -83,6 +83,7 @@ object Kerntexte {
         Waechter.BILDSCHIRM_UEBERTRAGUNG -> R.string.kt_w_bildschirm_uebertragung
         Waechter.WLAN_SICHERHEIT -> R.string.kt_w_wlan_sicherheit
         Waechter.NETZ_AUSWERTUNG -> R.string.kt_w_netz_auswertung
+        Waechter.PROFILE -> R.string.kt_w_profile
     }
 
     /** Wächter zu seinem Anzeigenamen (die „Quelle“ in Protokoll und Meldung); `null` = keiner dieser Namen. */
@@ -155,7 +156,7 @@ object Kerntexte {
      * Titel einer Meldung je Ereignisart. `null` = kein fester Titel (Text kommt vom Erzeuger, etwa
      * `SICHERHEITSPROTOKOLL`) bzw. Name fehlt – dann gilt der Kern-Titel. Der Text darunter bleibt Kern-Text.
      */
-    @Suppress("CyclomaticComplexMethod") // flache Zuordnungstabelle (exhaustives `when` über Ereignisart)
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // flache Zuordnungstabelle (exhaustives `when` über Ereignisart)
     fun meldetitel(e: Ereignis): Lokaltext? = when (e.art) {
         Ereignisart.APP_AUFFAELLIG -> e.nutzlast[NAME]?.let { Lokaltext(R.string.kt_mt_app_auffaellig, it) }
         // C-3: der Name der Kennung ist selbst ein deutscher Kern-Text („Bluetooth-Name“) – mit übersetzen.
@@ -221,6 +222,7 @@ object Kerntexte {
         Ereignisart.NETZ_NEUE_ZIELE -> Lokaltext(R.string.kt_mt_netz_neue_ziele)
         Ereignisart.NETZ_BEI_SPERRE -> Lokaltext(R.string.kt_mt_netz_bei_sperre)
         Ereignisart.NETZ_DNS_UMGEHUNG -> Lokaltext(R.string.kt_mt_netz_dns_umgehung)
+        Ereignisart.PROFIL_GEAENDERT -> Lokaltext(R.string.kt_mt_profil_geaendert)
     }
 
     /** B-7: Titel eines Sicherheitsprotokoll-Tags; deutsch = `Sicherheitstag.titel`. */

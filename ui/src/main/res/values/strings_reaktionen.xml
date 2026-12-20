@@ -65,4 +65,5 @@
     <string name="ea_bildschirm_aus">Bildschirm aus</string>
     <string name="ea_entsperrt">Gerät entsperrt</string>
     <string name="ea_gestartet">Gerät gestartet</string>
+    <string name="ea_profil_geaendert">Profil oder Profilsperre geändert</string>
 </resources>

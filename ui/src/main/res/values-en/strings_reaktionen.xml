@@ -65,4 +65,5 @@
     <string name="ea_bildschirm_aus">Screen off</string>
     <string name="ea_entsperrt">Device unlocked</string>
     <string name="ea_gestartet">Device started</string>
+    <string name="ea_profil_geaendert">Profile or profile restriction changed</string>
 </resources>

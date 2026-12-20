@@ -16,6 +16,7 @@ import de.ble1st.vigil.kern.waechter.WlanWaechter
 internal object Richtliniennachlauf {
     /** N5 „Bildschirmaufnahme sperren“ (dieselbe ID wie `Dienste.BILDSCHIRMAUFNAHME_ID`). */
     private val BILDSCHIRMAUFNAHME_ID = KatalogId("screen_capture_disabled")
+    private val ADD_USER_ID = KatalogId("add_user")
 
     /** Richtlinie → Wächter, der nach ihrer Änderung nachläuft. */
     val NACHLAUF: List<Pair<KatalogId, Waechter>> = listOf(
@@ -23,6 +24,7 @@ internal object Richtliniennachlauf {
         WlanWaechter.KONFIG_ID to Waechter.WLAN_SICHERHEIT,
         BILDSCHIRMAUFNAHME_ID to Waechter.BILDSCHIRM_UEBERTRAGUNG,
         Netzdienst.NETZPROTOKOLL_ID to Waechter.NETZ_AUSWERTUNG,
+        ADD_USER_ID to Waechter.PROFILE,
     )
 
     /** Die Wächter, die nach [a] nachlaufen (je höchstens einmal, in Reihenfolge von [NACHLAUF]). */
