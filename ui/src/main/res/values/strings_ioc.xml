@@ -19,7 +19,10 @@
     <string name="ioc_datei_text">Wähle eine JSON-Datei im Format vigil-ioc/1. Vigil prüft Signatur, Ablaufdatum, Indikatoren und eine strikt neuere Seriennummer. Erst danach und mit frischer PIN wird die Liste übernommen.</string>
     <string name="ioc_waehlen">IOC-Datei wählen</string>
     <string name="ioc_signatur_ok">Signatur und alle Importregeln sind gültig.</string>
-    <string name="ioc_datei_details">Serie %1$d · %2$d Indikatoren</string>
+    <plurals name="ioc_datei_details">
+        <item quantity="one">Serie %1$d · %2$d Indikator</item>
+        <item quantity="other">Serie %1$d · %2$d Indikatoren</item>
+    </plurals>
     <string name="ioc_gueltig_bis_wert">Gültig bis: %1$s</string>
     <string name="ioc_importieren">Liste mit PIN importieren</string>
     <string name="ioc_verwerfen">Auswahl verwerfen</string>

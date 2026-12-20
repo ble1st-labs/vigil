@@ -253,7 +253,7 @@ object Kernuebersetzung {
     private const val EINS = "1"
     private const val MARKE = "\u0001"
     private const val DEUTSCH = "de"
-    private const val TIEFE = 6
+    private const val TIEFE = 12
 }
 
 /** [text] (ein deutscher Kern-Text) in der Sprache der Oberfläche; ohne Zuordnung unverändert. */

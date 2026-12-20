@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -275,7 +276,14 @@ private fun Datei(z: IocZustand, waehlen: () -> Unit, importieren: () -> Unit, v
             val datei = pruefung.datei
             if (pruefung.erlaubt && datei != null) {
                 Text(stringResource(R.string.ioc_signatur_ok), Modifier.testTag("ioc_signatur_ok"))
-                Text(stringResource(R.string.ioc_datei_details, datei.serie, datei.indikatoren.size))
+                Text(
+                    pluralStringResource(
+                        R.plurals.ioc_datei_details,
+                        datei.indikatoren.size,
+                        datei.serie,
+                        datei.indikatoren.size,
+                    ),
+                )
                 Text(
                     stringResource(
                         R.string.ioc_gueltig_bis_wert,
