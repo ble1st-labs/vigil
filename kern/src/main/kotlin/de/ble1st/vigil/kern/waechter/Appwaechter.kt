@@ -85,6 +85,10 @@ enum class Appbefund(val text: String, val kurz: String) {
     ADMIN("bringt einen Geräteadministrator mit", "Geräteadministrator"),
     INSTALLIEREN("fordert „Unbekannte Apps installieren“ an", "Unbekannte Apps installieren"),
     NEUE_RECHTE("fordert nach einem Update neue gefährliche Rechte an", "neue gefährliche Rechte"),
+    KAMERA_MIKROFON("fordert Kamera und Mikrofon gemeinsam an", "Kamera + Mikrofon"),
+    STANDORT_BLUETOOTH("fordert Standort und Bluetooth gemeinsam an", "Standort + Bluetooth"),
+    SMS_KONTAKTE("fordert SMS und Kontakte gemeinsam an", "SMS + Kontakte"),
+    OVERLAY_BEDIENUNGSHILFE("kombiniert Overlay mit einer Bedienungshilfe", "Overlay + Bedienungshilfe"),
 }
 
 /**
@@ -148,6 +152,19 @@ object AppBewerter {
             if (a.admin) add(Appbefund.ADMIN)
             if (a.installieren) add(Appbefund.INSTALLIEREN)
             if (vorher != null && neueRechte(a, vorher).isNotEmpty()) add(Appbefund.NEUE_RECHTE)
+            addAll(rechteKombinationen(a))
+        }
+    }
+
+    fun rechteKombinationen(a: App): Set<Appbefund> {
+        if (a.system) return emptySet()
+        return buildSet {
+            if (a.angefordert.containsAll(KAMERA_UND_MIKROFON)) add(Appbefund.KAMERA_MIKROFON)
+            if (a.angefordert.any { it in STANDORT } && a.angefordert.any { it in BLUETOOTH }) {
+                add(Appbefund.STANDORT_BLUETOOTH)
+            }
+            if (a.angefordert.any { it in SMS } && KONTAKTE in a.angefordert) add(Appbefund.SMS_KONTAKTE)
+            if (a.overlay && a.bedienungshilfe) add(Appbefund.OVERLAY_BEDIENUNGSHILFE)
         }
     }
 
@@ -158,6 +175,18 @@ object AppBewerter {
 
     /** Kurzname eines Rechts für Texte: `android.permission.CAMERA` → `CAMERA`. */
     fun kurz(recht: String): String = recht.substringAfterLast('.')
+
+    private val KAMERA_UND_MIKROFON = setOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO")
+    private val STANDORT = setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION")
+    private val BLUETOOTH = setOf("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT")
+    private val SMS = setOf(
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.RECEIVE_MMS",
+        "android.permission.RECEIVE_WAP_PUSH",
+        "android.permission.SEND_SMS",
+    )
+    private const val KONTAKTE = "android.permission.READ_CONTACTS"
 }
 
 /** Was die App-Wächter außer Leser und Umgebung brauchen (verdrahtet in `:app/Dienste`). */

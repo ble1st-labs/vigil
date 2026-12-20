@@ -106,6 +106,10 @@ object Kerntexte {
         Appbefund.ADMIN -> R.string.kt_ab_admin
         Appbefund.INSTALLIEREN -> R.string.kt_ab_installieren
         Appbefund.NEUE_RECHTE -> R.string.kt_ab_neue_rechte
+        Appbefund.KAMERA_MIKROFON -> R.string.kt_ab_kamera_mikrofon
+        Appbefund.STANDORT_BLUETOOTH -> R.string.kt_ab_standort_bluetooth
+        Appbefund.SMS_KONTAKTE -> R.string.kt_ab_sms_kontakte
+        Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_ab_overlay_bedienungshilfe
     }
 
     @StringRes
@@ -326,6 +330,10 @@ object Appdetailtexte {
         Appbefund.ADMIN -> R.string.kt_abk_admin
         Appbefund.INSTALLIEREN -> R.string.kt_abk_installieren
         Appbefund.NEUE_RECHTE -> R.string.kt_abk_neue_rechte
+        Appbefund.KAMERA_MIKROFON -> R.string.kt_abk_kamera_mikrofon
+        Appbefund.STANDORT_BLUETOOTH -> R.string.kt_abk_standort_bluetooth
+        Appbefund.SMS_KONTAKTE -> R.string.kt_abk_sms_kontakte
+        Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_abk_overlay_bedienungshilfe
     }
 
     /** E-1: Quelle einer App ([Appquelle.text]) – dieselben Texte wie die Seite Apps. */

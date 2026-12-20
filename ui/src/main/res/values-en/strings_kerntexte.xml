@@ -53,6 +53,10 @@
     <string name="kt_ab_admin">ships a device administrator</string>
     <string name="kt_ab_installieren">requests “Install unknown apps”</string>
     <string name="kt_ab_neue_rechte">requests new dangerous permissions after an update</string>
+    <string name="kt_ab_kamera_mikrofon">requests camera and microphone together</string>
+    <string name="kt_ab_standort_bluetooth">requests location and Bluetooth together</string>
+    <string name="kt_ab_sms_kontakte">requests SMS and contacts together</string>
+    <string name="kt_ab_overlay_bedienungshilfe">combines display over other apps with an accessibility service</string>
     <!-- E-1 (follow-up test 3): short findings in the details (Appbefund.kurz). -->
     <string name="kt_abk_sideload">no app store</string>
     <string name="kt_abk_kein_startsymbol">no launcher icon</string>
@@ -61,6 +65,10 @@
     <string name="kt_abk_admin">device administrator</string>
     <string name="kt_abk_installieren">Install unknown apps</string>
     <string name="kt_abk_neue_rechte">new dangerous permissions</string>
+    <string name="kt_abk_kamera_mikrofon">Camera + microphone</string>
+    <string name="kt_abk_standort_bluetooth">Location + Bluetooth</string>
+    <string name="kt_abk_sms_kontakte">SMS + contacts</string>
+    <string name="kt_abk_overlay_bedienungshilfe">Overlay + accessibility</string>
     <string name="kt_ur_device_owner">Vigil is Device Owner</string>
     <string name="kt_ur_installsperre">No installation block active</string>
     <string name="kt_ur_datei">File readable, not empty, at most 100 MiB</string>

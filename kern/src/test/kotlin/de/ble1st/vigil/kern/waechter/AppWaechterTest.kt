@@ -475,6 +475,41 @@ class AppWaechterTest {
         assertEquals("CAMERA", AppBewerter.kurz(KAMERA))
     }
 
+    @Test
+    fun `Gefährliche Rechtekombinationen werden erkannt, Einzelrechte und System-Apps nicht`() {
+        val av = app("av", angefordert = setOf(KAMERA, MIKRO))
+        assertEquals(setOf(Appbefund.KAMERA_MIKROFON), AppBewerter.befunde(av, null))
+        assertTrue(AppBewerter.verdaechtig(av))
+
+        val funk = app(
+            "funk",
+            angefordert = setOf(STANDORT, "android.permission.BLUETOOTH_SCAN"),
+        )
+        assertEquals(setOf(Appbefund.STANDORT_BLUETOOTH), AppBewerter.befunde(funk, null))
+        val nurHintergrund = app(
+            "hintergrund",
+            angefordert = setOf("android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.BLUETOOTH_SCAN"),
+        )
+        assertTrue(AppBewerter.befunde(nurHintergrund, null).isEmpty())
+
+        val nachrichten = app(
+            "nachrichten",
+            angefordert = setOf("android.permission.READ_SMS", "android.permission.READ_CONTACTS"),
+        )
+        assertEquals(setOf(Appbefund.SMS_KONTAKTE), AppBewerter.befunde(nachrichten, null))
+
+        val eingriff = app("eingriff", overlay = true, bedienungshilfe = true)
+        assertEquals(
+            setOf(Appbefund.OVERLAY, Appbefund.BEDIENUNGSHILFE, Appbefund.OVERLAY_BEDIENUNGSHILFE),
+            AppBewerter.befunde(eingriff, null),
+        )
+        assertTrue(AppBewerter.befunde(app("einzeln", angefordert = setOf(KAMERA)), null).isEmpty())
+        assertTrue(
+            AppBewerter.rechteKombinationen(app("system", system = true, angefordert = setOf(KAMERA, MIKRO)))
+                .isEmpty(),
+        )
+    }
+
     private companion object {
         const val SMS = "com.sms.app"
         const val KAMERA = "android.permission.CAMERA"
@@ -507,6 +542,7 @@ class AppWaechterTest {
             quelle: Appquelle = Appquelle.STORE,
             startsymbol: Boolean = true,
             overlay: Boolean = false,
+            bedienungshilfe: Boolean = false,
             angefordert: Set<String> = emptySet(),
             gewaehrt: Set<String> = emptySet(),
         ) = App(
@@ -516,6 +552,7 @@ class AppWaechterTest {
             quelle = quelle,
             startsymbol = startsymbol,
             overlay = overlay,
+            bedienungshilfe = bedienungshilfe,
             angefordert = angefordert,
             gewaehrt = gewaehrt,
         )
