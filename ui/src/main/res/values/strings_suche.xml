@@ -93,4 +93,19 @@
     <string name="suche_nearfield_radio_disabled">nfc; nahfeld; wi-fi direct; wifi direct; uwb; ultrabreitband; kontaktlos; funk</string>
     <string name="suche_add_wifi_config_locked">wlan; neues wlan; wlan hinzufügen; evil twin; hotel wlan; netzwerk hinzufügen</string>
     <string name="suche_keyguard_secure_notifications_disabled">sperrbildschirm; benachrichtigungen; mitteilungen; lockscreen; alle benachrichtigungen</string>
+    <string name="seite_globale_suche">Globale Suche</string>
+    <string name="zweck_globale_suche">Seiten, Richtlinien, Apps, Wächter und Protokoll an einer Stelle durchsuchen.</string>
+    <string name="globale_suche_feld">Vigil durchsuchen</string>
+    <string name="globale_suche_hinweis">Gib mindestens zwei Zeichen ein, um alle Bereiche zu durchsuchen.</string>
+    <string name="globale_suche_keine_treffer">Keine Treffer in den ausgewählten Bereichen.</string>
+    <string name="globale_suche_unvollstaendig">Apps oder Protokoll waren nicht lesbar. Die übrigen Bereiche werden trotzdem durchsucht.</string>
+    <string name="globale_kategorie_seiten">Seiten</string>
+    <string name="globale_kategorie_richtlinien">Richtlinien</string>
+    <string name="globale_kategorie_apps">Apps</string>
+    <string name="globale_kategorie_waechter">Wächter</string>
+    <string name="globale_kategorie_protokoll">Protokoll</string>
+    <plurals name="globale_suche_anzahl">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
 </resources>

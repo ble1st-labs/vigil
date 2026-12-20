@@ -20,4 +20,7 @@ data class Richtlinie(val id: String)
 data object Apps
 
 @Serializable
+data class AppDetailRoute(val paket: String)
+
+@Serializable
 data object Eingabe

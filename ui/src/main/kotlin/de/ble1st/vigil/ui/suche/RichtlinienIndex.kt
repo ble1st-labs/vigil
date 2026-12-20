@@ -80,6 +80,8 @@ class RichtlinienIndex(eintraege: List<SuchEintrag>) {
 
     val groesse: Int get() = zeilen.size
 
+    val eintraege: List<SuchEintrag> get() = zeilen.map { it.eintrag }
+
     /**
      * Treffer zu [zustand]. Ohne aktive Anfrage (Text kürzer als [Suchnormalisierung.MIN_ANFRAGE]) kommen alle
      * Einträge, die die Filter passieren, in Katalogreihenfolge.

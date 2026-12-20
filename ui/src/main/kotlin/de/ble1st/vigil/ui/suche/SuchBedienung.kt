@@ -1,5 +1,6 @@
 package de.ble1st.vigil.ui.suche
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -67,11 +68,17 @@ fun rememberSuchindex(): RichtlinienIndex {
 
 /** Suchfeld (Tag `suche_feld`) mit „Suche leeren“; Beschriftung ist das Label, nicht nur ein Platzhalter. */
 @Composable
-fun SuchFeld(text: String, onText: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SuchFeld(
+    text: String,
+    onText: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    @StringRes label: Int = R.string.suche_feld,
+    testTag: String = "suche_feld",
+) {
     OutlinedTextField(
         value = text,
         onValueChange = onText,
-        label = { Text(stringResource(R.string.suche_feld)) },
+        label = { Text(stringResource(label)) },
         singleLine = true,
         trailingIcon = if (text.isEmpty()) {
             null
@@ -88,7 +95,7 @@ fun SuchFeld(text: String, onText: (String) -> Unit, modifier: Modifier = Modifi
             autoCorrectEnabled = false,
             imeAction = ImeAction.Search,
         ),
-        modifier = modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("suche_feld"),
+        modifier = modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag(testTag),
     )
 }
 

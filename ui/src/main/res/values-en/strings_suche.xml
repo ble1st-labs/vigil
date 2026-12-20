@@ -93,4 +93,19 @@
     <string name="suche_nearfield_radio_disabled">nfc; near field; wi-fi direct; wifi direct; uwb; ultra wideband; contactless; radio</string>
     <string name="suche_add_wifi_config_locked">wifi; wi-fi; new network; add wifi; evil twin; hotel wifi</string>
     <string name="suche_keyguard_secure_notifications_disabled">lock screen; notifications; lockscreen; all notifications; hide notifications</string>
+    <string name="seite_globale_suche">Global search</string>
+    <string name="zweck_globale_suche">Search pages, policies, apps, watchdogs and the log in one place.</string>
+    <string name="globale_suche_feld">Search Vigil</string>
+    <string name="globale_suche_hinweis">Enter at least two characters to search all areas.</string>
+    <string name="globale_suche_keine_treffer">No results in the selected areas.</string>
+    <string name="globale_suche_unvollstaendig">Apps or the log could not be read. The other areas are still searched.</string>
+    <string name="globale_kategorie_seiten">Pages</string>
+    <string name="globale_kategorie_richtlinien">Policies</string>
+    <string name="globale_kategorie_apps">Apps</string>
+    <string name="globale_kategorie_waechter">Watchdogs</string>
+    <string name="globale_kategorie_protokoll">Log</string>
+    <plurals name="globale_suche_anzahl">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
 </resources>

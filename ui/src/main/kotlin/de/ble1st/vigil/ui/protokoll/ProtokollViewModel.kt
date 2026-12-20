@@ -221,6 +221,7 @@ class ProtokollViewModel(private val abh: ProtokollAbhaengigkeiten) : ViewModel(
 
     private val zustand = MutableStateFlow(ProtokollZustand())
     val stand: StateFlow<ProtokollZustand> = zustand.asStateFlow()
+    private var detailNummer: Long? = null
 
     val bildschirmschutz: Boolean get() = abh.bildschirmschutz
 
@@ -232,6 +233,9 @@ class ProtokollViewModel(private val abh: ProtokollAbhaengigkeiten) : ViewModel(
             val z = abh.protokollZeilen()
             val b = abh.protokollBefund()
             zustand.update { it.copy(zeilen = z, befund = b, gelesen = true, sichtbar = SEITE) }
+            detailNummer?.let { nummer ->
+                zustand.update { it.copy(detail = z?.firstOrNull { zeile -> zeile.n == nummer }) }
+            }
         }
     }
 
@@ -241,7 +245,15 @@ class ProtokollViewModel(private val abh: ProtokollAbhaengigkeiten) : ViewModel(
 
     fun mehr() = zustand.update { it.copy(sichtbar = it.sichtbar + SEITE) }
 
-    fun detail(z: Kettenzeile?) = zustand.update { it.copy(detail = z) }
+    fun detailNummer(nummer: Long) {
+        detailNummer = nummer
+        zustand.update { it.copy(detail = it.zeilen?.firstOrNull { zeile -> zeile.n == nummer }) }
+    }
+
+    fun detail(z: Kettenzeile?) {
+        if (z == null) detailNummer = null
+        zustand.update { it.copy(detail = z) }
+    }
 
     fun loeschenDialog(offen: Boolean) = zustand.update { it.copy(loeschenOffen = offen) }
 
