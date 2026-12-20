@@ -48,7 +48,7 @@ class ArchitekturTest {
 
     @Test
     fun `kern-Produktionscode importiert nur Stdlib, kotlinx-serialization und sich selbst`() = erwarteLeer(
-        ":kern/src/main nur kotlin.*, kotlinx.serialization.*, de.ble1st.vigil.kern.* und JDK-PBKDF2 (Plan §2.1)",
+        ":kern/src/main nur kotlin.*, kotlinx.serialization.*, de.ble1st.vigil.kern.* und wenige JDK-APIs (Plan §2.1)",
         verletzt(modul("kern").filter { it.path.contains("/src/main/") }) { n ->
             KERN_ERLAUBT.none { n.startsWith(it) }
         },
@@ -653,11 +653,13 @@ class ArchitekturTest {
         // Vergleich, Base64 – Teil der JVM, kein Android, keine Fremdbibliothek. Keystore/Zufall bleiben Ports.
         // B-02: HMAC-SHA-256 für die Prüfwerte (waechter/Pruefsalz.kt, Schlüssel kommt als Bytes von außen).
         // B-03/B-04: JDK-Unicode (Normalizer, BreakIterator) für die Anzeigetexte (modell/Anzeigetexte.kt).
+        // JDK-Zeit (Instant, ZoneId) für lokale Automatik-Termine einschließlich Sommerzeit,
+        // keine Android-Abhängigkeit.
         val KERN_ERLAUBT = listOf(
             "kotlin.", "kotlinx.serialization.", "de.ble1st.vigil.kern.",
             "javax.crypto.SecretKeyFactory", "javax.crypto.spec.PBEKeySpec", "java.security.MessageDigest",
             "java.util.Base64", "javax.crypto.Mac", "javax.crypto.spec.SecretKeySpec",
-            "java.text.Normalizer", "java.text.BreakIterator",
+            "java.text.Normalizer", "java.text.BreakIterator", "java.time.",
         )
         val GEHEIMNISTRAEGER = setOf("PinNachweis", "Code", "PinHash")
         val VERBOTEN_FUER_UI = listOf(
