@@ -12,6 +12,10 @@
 - **CI-Fix:** Lint-Fehler `MissingPermission` bei `UserManager.userCount` im Profil-Leser unterdrückt und begründet
   (`Systemleser.kt`), der Prüflauf von PR #117 war daran gescheitert.
 
+## 1.2.11 – CI/CD-Auto-Build (versionCode 60) – 17.12.2026
+
+**Version 1.2.11 (versionCode 60).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.10 – CI/CD-Auto-Build (versionCode 59) – 17.12.2026
 
 **Version 1.2.10 (versionCode 59).** Automatisch von der CI/CD-Pipeline erzeugt.
