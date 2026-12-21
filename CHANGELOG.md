@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.13 – CI/CD-Auto-Build (versionCode 62) – 21.12.2026
+
+**Version 1.2.13 (versionCode 62).** Automatisch von der CI/CD-Pipeline erzeugt.
+
 ## 1.2.12 – CI/CD-Auto-Build (versionCode 61) – 21.12.2026
 
 **Version 1.2.12 (versionCode 61).** Automatisch von der CI/CD-Pipeline erzeugt.
