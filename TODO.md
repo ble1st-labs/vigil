@@ -1,7 +1,7 @@
 # TODO – ausgewählte Vigil-Erweiterungen
 
 - Stand: 21.12.2026
-- Arbeitsstand: **PR #117**, Branch `vibe/first-12-features-7152e5`, gegen `main`; PR ist ein offener Draft und **nicht gemergt**.
+- Arbeitsstand: **devel** (21.12.2026): PR #117 wird geschlossen (nicht gemergt); der Stand des PR-Branches liegt als Schnellvorlauf in `devel`, #21–#23 sind zusätzlich umgesetzt.
 
 Diese Datei ist der persistente Arbeitsplan für die 26 vom Nutzer ausgewählten Nummern aus der Liste „50 Erweiterungsvorschläge“. Sie ist bei Kontextverlust oder Komprimierung zuerst zu lesen. Für diese Nummern gelten diese Datei und PR #117 vor älteren Einträgen in `features.md` oder `docs/STAND.md`.
 
@@ -44,24 +44,18 @@ Der Umfang im PR ist maßgebend und teilweise enger als der ursprüngliche Langt
 
 Die folgenden 14 Pakete sind weder im PR #117 enthalten noch als erledigt bestätigt. Aufwandswerte stammen unverändert aus der Vorlage und sind nur grobe S/M/L-Schätzungen.
 
-### #21 – VPN-/Proxy-Wächter (M)
+### #21 – VPN-/Proxy-Wächter (M) – **umgesetzt 21.12.2026 (devel)**
 
-- [ ] Neues aktives VPN, Always-on-VPN und Proxyänderungen melden, ohne Verkehrs- oder Zielinhalte auszuwerten.
-- **Bestand:** VPN-Konfiguration kann bereits gesperrt werden; Always-on-VPN-Lockdown aus Vorschlag #18 ist nicht Bestandteil dieser Liste.
-- **Zuerst:** Android-API und Sichtgrenzen hinter VPN prüfen; read-only Wächter von einer durchsetzenden VPN-Richtlinie trennen.
+- [x] Implementiert als Wächter in `kern/waechter` mit Leser in `:waechter`, Tests, Lokalisierung und Doku.
+  Details und Grenzen: `CHANGELOG.md` (Abschnitt „Unveröffentlicht“) und `features.md`.
+### #22 – SIM-/eSIM-Abo-Wächter (M) – **umgesetzt 21.12.2026 (devel)**
 
-### #22 – SIM-/eSIM-Abo-Wächter (M)
+- [x] Implementiert als Wächter in `kern/waechter` mit Leser in `:waechter`, Tests, Lokalisierung und Doku.
+  Details und Grenzen: `CHANGELOG.md` (Abschnitt „Unveröffentlicht“) und `features.md`.
+### #23 – Mobilfunk-Herabstufungs-Wächter (M) – **umgesetzt 21.12.2026 (devel)**
 
-- [ ] Neues, entferntes oder aktiviertes Abo je Slot erkennen; keine Rufnummer, IMEI oder ICCID speichern.
-- **Bestand:** `Rufumleitungswache` nutzt bereits `OnSubscriptionsChangedListener`; neue/inaktive Abos und SIM-Entnahme werden in anderen Wächtern teilweise behandelt.
-- **Zuerst:** Lückenanalyse gegen Rufumleitung und SIM-Notschalter, damit keine Doppelmeldungen oder widersprüchlichen Grundlinien entstehen.
-
-### #23 – Mobilfunk-Herabstufungs-Wächter (M)
-
-- [ ] Wechsel etwa von 5G/4G auf 3G/2G und unerwartetes Roaming melden; keine Funkzellen oder Standortdaten speichern.
-- **Bestand:** Eine 2G-Sperre und SIM-/Netzwächter existieren; ein Wächter für Mobilfunkgenerationen und Roaming ist nicht belegt.
-- **Zuerst:** Öffentliche API und OEM-Unterstützung prüfen; nicht aus Symbolen oder nicht belegten Hidden APIs ableiten.
-
+- [x] Implementiert als Wächter in `kern/waechter` mit Leser in `:waechter`, Tests, Lokalisierung und Doku.
+  Details und Grenzen: `CHANGELOG.md` (Abschnitt „Unveröffentlicht“) und `features.md`.
 ### #24 – Sensorwächter bei ausgeschaltetem Display (L)
 
 - [ ] Kamera-, Mikrofon- und optionale Standortzugriffe auch bei ausgeschaltetem Display ohne Gerätesperre erkennen; nur Metadaten, keine Inhalte oder Koordinaten.

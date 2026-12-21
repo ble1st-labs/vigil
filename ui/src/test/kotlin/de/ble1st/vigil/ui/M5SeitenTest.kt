@@ -68,7 +68,7 @@ class M5SeitenTest {
         )
         assertFalse(Reaktionenlogik.richtlinieMoeglich(Ereignisart.NOTFALL_PIN))
         assertTrue(Reaktionenlogik.stumm(Ereignisart.NOTFALL_PIN))
-        assertEquals(47, Reaktionenlogik.SCHADSOFTWARE.size + Reaktionenlogik.FREMDE_HAND.size +
+        assertEquals(50, Reaktionenlogik.SCHADSOFTWARE.size + Reaktionenlogik.FREMDE_HAND.size +
             Reaktionenlogik.ZUSTANDSWECHSEL.size)
     }
 

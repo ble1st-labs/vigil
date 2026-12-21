@@ -84,6 +84,9 @@ object Kerntexte {
         Waechter.WLAN_SICHERHEIT -> R.string.kt_w_wlan_sicherheit
         Waechter.NETZ_AUSWERTUNG -> R.string.kt_w_netz_auswertung
         Waechter.PROFILE -> R.string.kt_w_profile
+        Waechter.VPN_PROXYS -> R.string.kt_w_vpn
+        Waechter.SIM_ABOS -> R.string.kt_w_sim_abos
+        Waechter.FUNKSTUFE -> R.string.kt_w_funkstufe
     }
 
     /** Wächter zu seinem Anzeigenamen (die „Quelle“ in Protokoll und Meldung); `null` = keiner dieser Namen. */
@@ -223,6 +226,9 @@ object Kerntexte {
         Ereignisart.NETZ_BEI_SPERRE -> Lokaltext(R.string.kt_mt_netz_bei_sperre)
         Ereignisart.NETZ_DNS_UMGEHUNG -> Lokaltext(R.string.kt_mt_netz_dns_umgehung)
         Ereignisart.PROFIL_GEAENDERT -> Lokaltext(R.string.kt_mt_profil_geaendert)
+        Ereignisart.VPN_GEAENDERT -> Lokaltext(R.string.kt_mt_vpn)
+        Ereignisart.SIM_ABO_GEAENDERT -> Lokaltext(R.string.kt_mt_sim_abo)
+        Ereignisart.FUNK_HERABSTUFUNG -> Lokaltext(R.string.kt_mt_funkstufe)
     }
 
     /** B-7: Titel eines Sicherheitsprotokoll-Tags; deutsch = `Sicherheitstag.titel`. */

@@ -89,5 +89,11 @@
     <string name="mx_tun_bluetooth_weg">Nichts zu tun, wenn du es entkoppelt hast.</string>
     <string name="mx_tun_tracker">Vigil erkennt nur, dass die Bibliotheken im Code stecken, nicht ob sie aktiv sind. Brauchst du die App nicht, deinstalliere sie oder suche eine Alternative ohne Tracker.</string>
     <string name="mx_profil_geaendert">Ein Profil oder eine Profilsperre wurde geändert</string>
+    <string name="mx_vpn">Ein VPN, Always-on-VPN oder Proxy wurde neu aktiviert</string>
+    <string name="mx_tun_vpn">Warst du das nicht: Einstellungen → Netz und Internet → VPN prüfen und ein fremdes Profil löschen. Vigil wertet keinen Verkehr aus.</string>
+    <string name="mx_sim_abo">Der SIM-Bestand hat sich geändert (neu, entfernt oder aktiviert)</string>
+    <string name="mx_tun_sim_abo">Warst du das nicht: Einstellungen → Netz und Internet → SIMs prüfen. Vigil speichert nur Slot-Nummern, nie Rufnummer, IMEI oder ICCID.</string>
+    <string name="mx_funkstufe">Der Datendienst meldet eine niedrigere Generation oder unerwartetes Roaming</string>
+    <string name="mx_tun_funkstufe">Prüfe, ob du dich in einem fremden oder abgelegten Gebiet befindest; ein Aufcatch-Netz (IMSI-Catcher) drückt die Generation oft sichtbar herab. Vigil speichert keine Funkzellen oder Standorte.</string>
     <string name="mx_tun_profil">Warst du das nicht: Einstellungen → Nutzer und Profile prüfen. Vigil kann den Typ fremder Profile öffentlich nicht zuverlässig unterscheiden; die Richtlinie „Weitere Nutzer sperren“ sperrt das Anlegen zusätzlicher Nutzer und Profile.</string>
 </resources>

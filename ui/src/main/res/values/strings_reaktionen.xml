@@ -66,4 +66,7 @@
     <string name="ea_entsperrt">Gerät entsperrt</string>
     <string name="ea_gestartet">Gerät gestartet</string>
     <string name="ea_profil_geaendert">Profil oder Profilsperre geändert</string>
+    <string name="ea_vpn">VPN oder Proxy geändert</string>
+    <string name="ea_sim_abo">SIM-Abo geändert</string>
+    <string name="ea_funkstufe">Mobilfunk herabgestuft</string>
 </resources>

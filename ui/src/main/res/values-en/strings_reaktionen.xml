@@ -66,4 +66,7 @@
     <string name="ea_entsperrt">Device unlocked</string>
     <string name="ea_gestartet">Device started</string>
     <string name="ea_profil_geaendert">Profile or profile restriction changed</string>
+    <string name="ea_vpn">VPN or proxy changed</string>
+    <string name="ea_sim_abo">SIM subscription changed</string>
+    <string name="ea_funkstufe">Cellular network downgraded</string>
 </resources>

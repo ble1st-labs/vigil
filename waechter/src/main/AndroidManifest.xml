@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- getConfiguredNetworks verlangt zusätzlich ACCESS_WIFI_STATE (normal; steht auch in :geraet). -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- F-VPN/Proxy (21.12.2026, Vorschlag Nr. 21): ConnectivityManager (aktive Netze, Standard-Netz, Proxy) verlangt
+         ACCESS_NETWORK_STATE – ein normales Recht, das Android bei der Installation gewährt. Nur lesen, kein Scan. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <queries>
         <intent>

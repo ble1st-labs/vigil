@@ -102,6 +102,9 @@ object Detailfelder {
         DIENST to R.string.m_feld_dienst,
         BISHER to R.string.m_feld_bisher,
         "phase" to R.string.m_feld_phase,
+        // F-Netz-Wächter (21.12.2026): Grundlinien-Felder der Mobilfunk-Stufe.
+        "stufe" to R.string.m_feld_stufe,
+        "roaming" to R.string.m_feld_roaming,
         "reparatur" to R.string.m_feld_reparatur,
         "anlass" to R.string.m_feld_anlass,
     )

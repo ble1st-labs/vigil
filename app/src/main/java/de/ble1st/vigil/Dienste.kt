@@ -93,6 +93,7 @@ import de.ble1st.vigil.kern.waechter.EingriffWaechter
 import de.ble1st.vigil.kern.waechter.Element
 import de.ble1st.vigil.kern.waechter.FehlversuchsWaechter
 import de.ble1st.vigil.kern.waechter.Fremddienststand
+import de.ble1st.vigil.kern.waechter.FunkstufenWaechter
 import de.ble1st.vigil.kern.waechter.Gesundheit
 import de.ble1st.vigil.kern.waechter.InstallerHerkunftWaechter
 import de.ble1st.vigil.kern.waechter.KennungenWaechter
@@ -108,6 +109,7 @@ import de.ble1st.vigil.kern.waechter.RufumleitungWaechter
 import de.ble1st.vigil.kern.waechter.SensorWaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitslogquellen
 import de.ble1st.vigil.kern.waechter.Sicherheitslogwaechter
+import de.ble1st.vigil.kern.waechter.SimaboWaechter
 import de.ble1st.vigil.kern.waechter.SollAbgleich
 import de.ble1st.vigil.kern.waechter.Sperrstufe
 import de.ble1st.vigil.kern.waechter.TrackerWaechter
@@ -115,6 +117,7 @@ import de.ble1st.vigil.kern.waechter.Trackerscan
 import de.ble1st.vigil.kern.waechter.UebertragungWaechter
 import de.ble1st.vigil.kern.waechter.UhrWaechter
 import de.ble1st.vigil.kern.waechter.Verwaltung
+import de.ble1st.vigil.kern.waechter.VpnWaechter
 import de.ble1st.vigil.kern.waechter.Waechter
 import de.ble1st.vigil.kern.waechter.Waechter.AUTOFILL
 import de.ble1st.vigil.kern.waechter.Waechter.BEDIENUNGSHILFEN
@@ -177,6 +180,7 @@ import de.ble1st.vigil.waechter.BluetoothLeser
 import de.ble1st.vigil.waechter.BootLeser
 import de.ble1st.vigil.waechter.BootintegritaetLeser
 import de.ble1st.vigil.waechter.DatentraegerLeser
+import de.ble1st.vigil.waechter.FunkLeser
 import de.ble1st.vigil.waechter.GeraeteadminLeser
 import de.ble1st.vigil.waechter.KennungenLeser
 import de.ble1st.vigil.waechter.KontenLeser
@@ -187,11 +191,13 @@ import de.ble1st.vigil.waechter.PatchstandLeser
 import de.ble1st.vigil.waechter.ProfilLeser
 import de.ble1st.vigil.waechter.RufumleitungLeser
 import de.ble1st.vigil.waechter.SensorLeser
+import de.ble1st.vigil.waechter.SimaboLeser
 import de.ble1st.vigil.waechter.SperrLeser
 import de.ble1st.vigil.waechter.StandardAppsLeser
 import de.ble1st.vigil.waechter.SystembauLeser
 import de.ble1st.vigil.waechter.UebertragungLeser
 import de.ble1st.vigil.waechter.UhrLeser
+import de.ble1st.vigil.waechter.VpnLeser
 import de.ble1st.vigil.waechter.WlanLeser
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
@@ -672,12 +678,10 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         ),
         UhrWaechter(UhrLeser(app), daten.uhrmarke, waechterumgebung),
         profilWaechterBauen(app, waechterumgebung, daten, abgleich),
-        PatchstandWaechter(
-            leser = PatchstandLeser(app) { AndroidDpmZugriff.admin(app) },
-            marke = { daten.uhrmarke.stand()?.markeMs },
-            u = waechterumgebung,
-            mitteilen = melder::mitteilen,
-        ),
+        vpnWaechterBauen(app, waechterumgebung),
+        simAboWaechterBauen(app, waechterumgebung),
+        funkstufenWaechterBauen(app, waechterumgebung),
+        patchstandWaechterBauen(app, daten, waechterumgebung, melder),
         BootintegritaetWaechter(
             leser = BootintegritaetLeser(daten.bootattestierung),
             ablage = daten.bootgrundlinie,
@@ -1228,6 +1232,29 @@ private fun appAbgleichBauen(
     verschaerfen = verschaerfen,
     unterwegs = { unterwegs(daten) },
 )
+
+/** Patchstand-Wächter (ausgelagert, damit die Klasse klein bleibt). */
+private fun patchstandWaechterBauen(
+    app: Context,
+    daten: Daten,
+    umgebung: Waechterumgebung,
+    melder: Melder,
+): PatchstandWaechter = PatchstandWaechter(
+    leser = PatchstandLeser(app) { AndroidDpmZugriff.admin(app) },
+    marke = { daten.uhrmarke.stand()?.markeMs },
+    u = umgebung,
+    mitteilen = melder::mitteilen,
+)
+
+/** F-VPN/SIM/Funk (21.12.2026): die drei Netz-Wächter je in eigener Bau-Funktion (Dienste-Klasse bleibt klein). */
+private fun vpnWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    VpnWaechter(VpnLeser(app), umgebung)
+
+private fun simAboWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    SimaboWaechter(SimaboLeser(app), umgebung)
+
+private fun funkstufenWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    FunkstufenWaechter(FunkLeser(app), umgebung)
 
 private fun profilWaechterBauen(
     app: Context,

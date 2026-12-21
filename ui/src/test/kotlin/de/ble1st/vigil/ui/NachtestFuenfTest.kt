@@ -10,6 +10,7 @@ import de.ble1st.vigil.kern.bericht.Wochenbericht
 import de.ble1st.vigil.kern.ereignis.ANZAHL
 import de.ble1st.vigil.kern.ereignis.BEFUND
 import de.ble1st.vigil.kern.ereignis.Befundart
+import de.ble1st.vigil.kern.ereignis.DETAIL
 import de.ble1st.vigil.kern.ereignis.Ereignis
 import de.ble1st.vigil.kern.ereignis.Ereignisart
 import de.ble1st.vigil.kern.ereignis.HERKUNFT
@@ -19,6 +20,7 @@ import de.ble1st.vigil.kern.ereignis.Meldestufe
 import de.ble1st.vigil.kern.ereignis.Meldetexte
 import de.ble1st.vigil.kern.ereignis.NAME
 import de.ble1st.vigil.kern.ereignis.RICHTUNG
+import de.ble1st.vigil.kern.ereignis.SLOT
 import de.ble1st.vigil.kern.ereignis.TAG
 import de.ble1st.vigil.kern.ereignis.TEXT
 import de.ble1st.vigil.kern.ereignis.Waechterbefund
@@ -154,6 +156,9 @@ internal object Erzeugerproben {
         // H-1/H-2 (Nachtest 6, `NachtestSechsTest.kt`): jeder Nutzlast-Wert der Erzeuger, die Ereignisse der Automaten.
         addAll(Nutzlastproben.alle())
         addAll(Laufzeitproben.ereignisse())
+        // F-VPN/SIM (21.12.2026): Probe mit freiem Text (Befund) je Art.
+        add(ereignis(Ereignisart.VPN_GEAENDERT, Waechter.VPN_PROXYS, mapOf(DETAIL to "VPN", BEFUND to "VPN")))
+        add(ereignis(Ereignisart.SIM_ABO_GEAENDERT, Waechter.SIM_ABOS, mapOf(SLOT to "1", BEFUND to "SIM 1")))
         // Jede Art auch ohne freien Text (Titel und Wochenbericht-Zeile jeder Art).
         Ereignisart.entries.forEach { add(ereignis(it, Waechter.SOLL_ABGLEICH, mapOf(NAME to "Photo"))) }
     }

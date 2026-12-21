@@ -146,5 +146,10 @@
     <string name="m_feld_phase">Phase</string>
     <string name="m_feld_reparatur">Reparatur</string>
     <string name="m_feld_anlass">Anlass</string>
+    <string name="m_feld_stufe">Mobilfunk-Stufe</string>
+    <string name="m_feld_roaming">Roaming</string>
     <string name="w_b_profile">Ergänzt den sofortigen Admin-Rückruf für neue Nutzer und Profile um einen periodischen Abgleich. Meldet entfernte Profile, Wechsel in ein Zusatz- oder verwaltetes Profil und fehlende Profilsperren, solange „Weitere Nutzer sperren“ im Soll ist; bei fehlenden Sperren stößt er den Soll-Abgleich an. Android stellt den Typ fremder Profile öffentlich nicht zuverlässig bereit: Eine eindeutige Klon- oder Private-Space-Erkennung ist deshalb nicht möglich. Keine Hidden APIs, keine Profilnamen.</string>
+    <string name="w_b_vpn">Meldet ein neu aktiviertes VPN, Always-on-VPN oder einen System-Proxy – nur Zustandswechsel, nie Verkehr oder Ziele. Always-on-VPN einer fremden App bleibt unsichtbar (öffentliche API). Bei gesperrtem Gerät steigt die Meldung auf GEFAHR.</string>
+    <string name="w_b_sim_abos">Meldet neue, entfernte oder aktivierte SIM-/eSIM-Abos je Slot. Gespeichert wird nur die Slot-Nummer – nie Rufnummer, IMEI oder ICCID. Der SIM-Notschalter bleibt davon unberührt.</string>
+    <string name="w_b_funkstufe">Meldet eine herabgestufte Mobilfunk-Generation (etwa 5G/4G auf 3G/2G) und unerwartetes Roaming – ein Signal möglicher Aufcatch-Netze. Keine Funkzellen, Standorte oder Zell-IDs. Die Stufe ist OEM-abhängig grob; nicht jede Herabstufung ist sichtbar.</string>
 </resources>

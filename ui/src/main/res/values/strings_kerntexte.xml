@@ -175,4 +175,10 @@
     <string name="kt_st_log_buffer_size_critical">Protokollpuffer fast voll</string>
     <string name="kt_w_profile">Profile und Profilsperren</string>
     <string name="kt_mt_profil_geaendert">Profil oder Profilsperre geändert</string>
+    <string name="kt_w_vpn">VPN und Proxy</string>
+    <string name="kt_w_sim_abos">SIM-Abos</string>
+    <string name="kt_w_funkstufe">Mobilfunk-Stufe</string>
+    <string name="kt_mt_vpn">VPN oder Proxy aktiv</string>
+    <string name="kt_mt_sim_abo">SIM-Abo geändert</string>
+    <string name="kt_mt_funkstufe">Mobilfunk herabgestuft</string>
 </resources>

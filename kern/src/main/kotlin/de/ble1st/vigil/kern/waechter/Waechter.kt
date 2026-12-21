@@ -239,4 +239,13 @@ enum class Waechter(val titel: String) {
     NETZ_AUSWERTUNG("Netzprotokoll-Auswertung"),
 
     PROFILE("Profile und Profilsperren"),
+
+    /** #21 VPN, Always-on-VPN und System-Proxy (`VPN_GEAENDERT`) – nur Zustände, kein Verkehr. */
+    VPN_PROXYS("VPN und Proxy"),
+
+    /** #22 SIM-/eSIM-Abo-Bestand je Slot (`SIM_ABO_GEAENDERT`) – keine Rufnummer, IMEI oder ICCID. */
+    SIM_ABOS("SIM-Abos"),
+
+    /** #23 Mobilfunk-Generation und Roaming (`FUNK_HERABSTUFUNG`) – keine Funkzellen oder Standorte. */
+    FUNKSTUFE("Mobilfunk-Stufe"),
 }

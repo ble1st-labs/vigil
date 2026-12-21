@@ -29,6 +29,10 @@ import de.ble1st.vigil.kern.reaktion.Reaktionsquellen
 import de.ble1st.vigil.kern.waechter.AdbWaechter
 import de.ble1st.vigil.kern.waechter.Adbstand
 import de.ble1st.vigil.kern.waechter.Element
+import de.ble1st.vigil.kern.waechter.FunkBewerter
+import de.ble1st.vigil.kern.waechter.Funklage
+import de.ble1st.vigil.kern.waechter.Funkstufe
+import de.ble1st.vigil.kern.waechter.FunkstufenWaechter
 import de.ble1st.vigil.kern.waechter.Gesundheit
 import de.ble1st.vigil.kern.waechter.Gesundheitsablage
 import de.ble1st.vigil.kern.waechter.Gesundheitsstand
@@ -45,6 +49,11 @@ import de.ble1st.vigil.kern.waechter.ProfilWaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitslogeintrag
 import de.ble1st.vigil.kern.waechter.Sicherheitslogwaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitstag
+import de.ble1st.vigil.kern.waechter.Simabo
+import de.ble1st.vigil.kern.waechter.SimaboWaechter
+import de.ble1st.vigil.kern.waechter.Simabolage
+import de.ble1st.vigil.kern.waechter.VpnWaechter
+import de.ble1st.vigil.kern.waechter.Vpnstand
 import de.ble1st.vigil.kern.waechter.Waechter
 import de.ble1st.vigil.kern.waechter.Waechterumgebung
 import de.ble1st.vigil.laufzeit.takt.Abgleichlauf
@@ -168,6 +177,9 @@ internal class Simulator(private val context: Context, private val d: Dienste) {
         Ereignisart.NETZ_NEUE_ZIELE, Ereignisart.NETZ_BEI_SPERRE, Ereignisart.NETZ_DNS_UMGEHUNG ->
             netz.fall(art) ?: "nicht simulierbar"
         Ereignisart.PROFIL_GEAENDERT -> profil()
+        Ereignisart.VPN_GEAENDERT -> vpn()
+        Ereignisart.SIM_ABO_GEAENDERT -> simAbo()
+        Ereignisart.FUNK_HERABSTUFUNG -> funk()
         // M5 Dl. 4: K-C und Zustandswechsel (SimulatorFremdhand nennt jede Art einzeln, Konsist).
         else -> fremdhand.fall(art) ?: "nicht simulierbar"
     }
@@ -224,6 +236,28 @@ internal class Simulator(private val context: Context, private val d: Dienste) {
         val ist = alt.copy(sperren = emptySet())
         val u = umgebung(Grundlinien().mit(Waechter.PROFILE, linie))
         val b = ProfilWaechter({ ist }, u, { true }, {}).laufen()
+        "${b.text}; Ereignisse ${b.ereignisse}"
+    }
+
+    private fun vpn(): String = mitGrundlinie(Waechter.VPN_PROXYS) {
+        val alt = d.daten.grundlinien.lesen().von(Waechter.VPN_PROXYS) ?: Grundlinie(emptySet())
+        val u = umgebung(Grundlinien().mit(Waechter.VPN_PROXYS, alt))
+        val b = VpnWaechter({ Vpnstand(true, null, false) }, u).laufen()
+        "${b.text}; Ereignisse ${b.ereignisse}"
+    }
+
+    private fun simAbo(): String = mitGrundlinie(Waechter.SIM_ABOS) {
+        val alt = d.daten.grundlinien.lesen().von(Waechter.SIM_ABOS) ?: Grundlinie(emptySet())
+        val u = umgebung(Grundlinien().mit(Waechter.SIM_ABOS, alt))
+        val b = SimaboWaechter({ Simabolage(listOf(Simabo(1, true)), false) }, u).laufen()
+        "${b.text}; Ereignisse ${b.ereignisse}"
+    }
+
+    private fun funk(): String = mitGrundlinie(Waechter.FUNKSTUFE) {
+        val alt = d.daten.grundlinien.lesen().von(Waechter.FUNKSTUFE)
+            ?: Grundlinie(emptySet(), namen = mapOf(FunkBewerter.STUFE to Funkstufe.FUENF_G.wert.toString()))
+        val u = umgebung(Grundlinien().mit(Waechter.FUNKSTUFE, alt))
+        val b = FunkstufenWaechter({ Funklage(Funkstufe.DREI_G, false, false) }, u).laufen()
         "${b.text}; Ereignisse ${b.ereignisse}"
     }
 

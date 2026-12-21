@@ -18,6 +18,7 @@ import de.ble1st.vigil.kern.ereignis.Ereignisart.EINGRIFF_INDIZ
 import de.ble1st.vigil.kern.ereignis.Ereignisart.ENTSPERRT
 import de.ble1st.vigil.kern.ereignis.Ereignisart.FEHLVERSUCH
 import de.ble1st.vigil.kern.ereignis.Ereignisart.FEHLVERSUCHE_SCHWELLE
+import de.ble1st.vigil.kern.ereignis.Ereignisart.FUNK_HERABSTUFUNG
 import de.ble1st.vigil.kern.ereignis.Ereignisart.GERAETEADMIN_NEU
 import de.ble1st.vigil.kern.ereignis.Ereignisart.GESTARTET
 import de.ble1st.vigil.kern.ereignis.Ereignisart.INSTALLER_AUFFAELLIG
@@ -38,6 +39,7 @@ import de.ble1st.vigil.kern.ereignis.Ereignisart.PROTOKOLL_BRUCH
 import de.ble1st.vigil.kern.ereignis.Ereignisart.RUFUMLEITUNG_AN
 import de.ble1st.vigil.kern.ereignis.Ereignisart.RUFUMLEITUNG_AUS
 import de.ble1st.vigil.kern.ereignis.Ereignisart.SICHERHEITSPROTOKOLL
+import de.ble1st.vigil.kern.ereignis.Ereignisart.SIM_ABO_GEAENDERT
 import de.ble1st.vigil.kern.ereignis.Ereignisart.SIM_ENTNOMMEN_GESPERRT
 import de.ble1st.vigil.kern.ereignis.Ereignisart.SOLL_ABWEICHUNG
 import de.ble1st.vigil.kern.ereignis.Ereignisart.STANDARD_APP_GEAENDERT
@@ -45,6 +47,7 @@ import de.ble1st.vigil.kern.ereignis.Ereignisart.TRACKER_NEU
 import de.ble1st.vigil.kern.ereignis.Ereignisart.UHR_VERSTELLT
 import de.ble1st.vigil.kern.ereignis.Ereignisart.UNERWARTETER_NEUSTART
 import de.ble1st.vigil.kern.ereignis.Ereignisart.USB_BEI_SPERRE
+import de.ble1st.vigil.kern.ereignis.Ereignisart.VPN_GEAENDERT
 import de.ble1st.vigil.kern.ereignis.Ereignisart.WLAN_UNSICHER
 import de.ble1st.vigil.kern.ereignis.Ereignisart.WLAN_ZWILLING
 import de.ble1st.vigil.kern.ereignis.Ereignisart.ZUGRIFF_NEU
@@ -150,7 +153,10 @@ object Reaktionstabelle {
         INSTALLER_AUFFAELLIG, TRACKER_NEU, EINGRIFFSWERKZEUG, NETZ_NEUE_ZIELE, NETZ_BEI_SPERRE, NETZ_DNS_UMGEHUNG,
         -> MIT_PAKET
         BLUETOOTH_KOPPLUNG, RUFUMLEITUNG_AN -> VOLL
-        RUFUMLEITUNG_AUS, EINGRIFF_INDIZ, PROFIL_GEAENDERT -> GRUND
+        // F-VPN/SIM/Funk (21.12.2026): ohne Paket – Richtlinie ein und Funk aus wirken; Sperren/Neustart trennen
+        // kein VPN und ändern keinen Abo-Bestand; ungefragt soll Vigil den Datenweg des Nutzers nicht kappen.
+        RUFUMLEITUNG_AUS, EINGRIFF_INDIZ, PROFIL_GEAENDERT, VPN_GEAENDERT, SIM_ABO_GEAENDERT,
+        FUNK_HERABSTUFUNG -> GRUND
         // F-Kamera/Mikrofon bei Sperre (1.1.0): die App ist unbekannt (keine Paket-Reaktion); Sperren hilft nicht –
         // das Gerät ist schon gesperrt, ein Neustart beendet die Aufnahme nur bis zum nächsten Start der App.
         KAMERA_BEI_SPERRE, MIKROFON_BEI_SPERRE -> GRUND
@@ -170,7 +176,7 @@ object Reaktionstabelle {
         BILDSCHIRM_AUS, ENTSPERRT, GESTARTET, LEIHNUTZER, INSTALLER_AUFFAELLIG, BLUETOOTH_KOPPLUNG, TRACKER_NEU,
         RUFUMLEITUNG_AN, RUFUMLEITUNG_AUS, EINGRIFFSWERKZEUG, EINGRIFF_INDIZ, KAMERA_BEI_SPERRE, MIKROFON_BEI_SPERRE,
         BILDSCHIRM_UEBERTRAGUNG, WLAN_UNSICHER, WLAN_ZWILLING, NETZ_NEUE_ZIELE, NETZ_BEI_SPERRE, NETZ_DNS_UMGEHUNG,
-        PROFIL_GEAENDERT,
+        PROFIL_GEAENDERT, VPN_GEAENDERT, SIM_ABO_GEAENDERT, FUNK_HERABSTUFUNG,
         -> setOf(Reaktion(MELDEN))
     }
 

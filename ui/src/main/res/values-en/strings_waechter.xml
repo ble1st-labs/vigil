@@ -146,5 +146,10 @@
     <string name="m_feld_phase">Phase</string>
     <string name="m_feld_reparatur">Repair</string>
     <string name="m_feld_anlass">Cause</string>
+    <string name="m_feld_stufe">Cellular standard</string>
+    <string name="m_feld_roaming">Roaming</string>
     <string name="w_b_profile">Adds a periodic check to the immediate admin callback for new users and profiles. Reports removed profiles, switches into an additional or managed profile, and missing profile restrictions while “Block additional users” is in the target; missing restrictions trigger the target comparison. Android does not reliably expose the type of other profiles through its public API, so reliable clone or Private Space identification is not possible. No hidden APIs and no profile names.</string>
+    <string name="w_b_vpn">Reports a newly activated VPN, always-on VPN or system proxy – state changes only, never traffic or destinations. Another app’s always-on VPN stays invisible (public API). At a locked device the alert rises to DANGER.</string>
+    <string name="w_b_sim_abos">Reports new, removed or activated SIM/eSIM subscriptions per slot. Only the slot number is stored – never phone number, IMEI or ICCID. The SIM emergency switch is unaffected.</string>
+    <string name="w_b_funkstufe">Reports a downgraded cellular generation (e.g. 5G/4G to 3G/2G) and unexpected roaming – a possible sign of intercepting cells. No cells, locations or cell IDs. The level is coarse and OEM-dependent; not every downgrade is visible.</string>
 </resources>

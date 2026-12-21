@@ -175,6 +175,28 @@ enum class Ereignisart(
      */
     NETZ_DNS_UMGEHUNG(Meldestufe.WARNUNG, listOf(PAKET, BEFUND), fein = listOf(DIENST)),
 
+    /**
+     * **F-VPN/Proxy (#21):** ein VPN, Always-on-VPN oder System-Proxy wurde **neu aktiviert**
+     * (`kern/waechter/VpnWaechter`) – WARNUNG, GEFAHR bei gesperrtem Gerät. [RICHTUNG] („aktiviert“) bildet den
+     * Entprell-Schlüssel, verfeinert um [DETAIL] (VPN / Always-on-VPN / Proxy). Nie Verkehrs- oder Zielinhalte.
+     */
+    VPN_GEAENDERT(Meldestufe.WARNUNG, listOf(RICHTUNG), fein = listOf(DETAIL)),
+
+    /**
+     * **F-SIM-Abos (#22):** der Abo-Bestand je SIM-Slot hat sich geändert – neues Abo (WARNUNG, GEFAHR bei Sperre),
+     * entferntes oder aktiviertes Abo (HINWEIS; aktiviert WARNUNG bei Sperre) – `kern/waechter/SimaboWaechter`.
+     * [RICHTUNG] („neu“/„entfernt“/„aktiviert“) ist Pflicht, [SLOT] (1-basiert) verfeinert den Schlüssel.
+     * Keine Rufnummer, IMEI oder ICCID – Vigil speichert nur Slot-Nummern.
+     */
+    SIM_ABO_GEAENDERT(Meldestufe.HINWEIS, listOf(RICHTUNG), fein = listOf(SLOT)),
+
+    /**
+     * **F-Mobilfunk-Stufe (#23):** der Datendienst meldet eine niedrigere Generation (etwa 5G/4G → 3G/2G) oder
+     * unerwartetes Roaming (`kern/waechter/FunkstufenWaechter`) – WARNUNG, GEFAHR bei gesperrtem Gerät.
+     * [BEFUND] (Klartext der Änderung) bildet den Entprell-Schlüssel. Keine Funkzellen oder Standorte.
+     */
+    FUNK_HERABSTUFUNG(Meldestufe.WARNUNG, listOf(BEFUND)),
+
     PROFIL_GEAENDERT(
         Meldestufe.WARNUNG,
         listOf(KENNUNG, RICHTUNG, TEXT),
