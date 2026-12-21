@@ -7,9 +7,15 @@
     <string name="up_kein_do">Vigil is not Device Owner – a self-update without dialog is not possible.</string>
     <string name="up_sitzung_offen">An installation is running (session open).</string>
     <string name="up_datei">APK file</string>
-    <string name="up_datei_text">Choose a Vigil APK (e.g. from the microSD card). Vigil copies it to its own storage and checks: same package name, identical signing certificate, newer version, SHA-256 – once more before installing.</string>
+    <string name="up_datei_text">Choose a Vigil APK (e.g. from the microSD card). Vigil copies it to its own storage and checks: same package name, identical signing certificate, newer version, SHA-256, plus permissions and components – once more before installing. You can review any changes before entering your PIN.</string>
     <string name="up_waehlen">Choose APK</string>
     <string name="up_pruefung">Check result</string>
+    <string name="up_diff">Permission and component changes</string>
+    <string name="up_diff_leer">No permission or component changes.</string>
+    <string name="up_diff_rechte_neu">New permissions</string>
+    <string name="up_diff_rechte_entfernt">Removed permissions</string>
+    <string name="up_diff_komponenten_neu">New components</string>
+    <string name="up_diff_komponenten_entfernt">Removed components</string>
     <string name="up_erlaubt">All rules met</string>
     <string name="up_verweigert">Refused</string>
     <string name="up_ok">✓</string>

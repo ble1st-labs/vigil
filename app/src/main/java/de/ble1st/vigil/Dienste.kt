@@ -34,6 +34,7 @@ import de.ble1st.vigil.geraet.Sicherheitsprotokolle
 import de.ble1st.vigil.geraet.SperrenJetzt
 import de.ble1st.vigil.geraet.alsKern
 import de.ble1st.vigil.kern.aenderung.Aenderungen
+import de.ble1st.vigil.kern.aenderung.Ergebnis
 import de.ble1st.vigil.kern.aenderung.Kachelschalter
 import de.ble1st.vigil.kern.aenderung.Kioskumgebung
 import de.ble1st.vigil.kern.aenderung.Laufzeitumgebung
@@ -58,6 +59,7 @@ import de.ble1st.vigil.kern.modell.Freigabe
 import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.modell.KatalogId
 import de.ble1st.vigil.kern.modell.Komplexitaet
+import de.ble1st.vigil.kern.ports.FaktenQuelle
 import de.ble1st.vigil.kern.ports.Uhr
 import de.ble1st.vigil.kern.protokoll.Eintraege
 import de.ble1st.vigil.kern.protokoll.Eintragstyp
@@ -71,6 +73,8 @@ import de.ble1st.vigil.kern.selbsttest.Selbsttestergebnis
 import de.ble1st.vigil.kern.sicherheit.FrischePin
 import de.ble1st.vigil.kern.sicherheit.Nachweisstelle
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
+import de.ble1st.vigil.kern.verschaerfung.Verschaerfungslauf
+import de.ble1st.vigil.kern.verschaerfung.Verschaerfungsumgebung
 import de.ble1st.vigil.kern.waechter.AdbWaechter
 import de.ble1st.vigil.kern.waechter.AppAbgleich
 import de.ble1st.vigil.kern.waechter.AppPruefungWaechter
@@ -89,6 +93,7 @@ import de.ble1st.vigil.kern.waechter.EingriffWaechter
 import de.ble1st.vigil.kern.waechter.Element
 import de.ble1st.vigil.kern.waechter.FehlversuchsWaechter
 import de.ble1st.vigil.kern.waechter.Fremddienststand
+import de.ble1st.vigil.kern.waechter.FunkstufenWaechter
 import de.ble1st.vigil.kern.waechter.Gesundheit
 import de.ble1st.vigil.kern.waechter.InstallerHerkunftWaechter
 import de.ble1st.vigil.kern.waechter.KennungenWaechter
@@ -97,12 +102,14 @@ import de.ble1st.vigil.kern.waechter.KontenWaechter
 import de.ble1st.vigil.kern.waechter.Mengenwaechter
 import de.ble1st.vigil.kern.waechter.NetzauswertungWaechter
 import de.ble1st.vigil.kern.waechter.PatchstandWaechter
+import de.ble1st.vigil.kern.waechter.ProfilWaechter
 import de.ble1st.vigil.kern.waechter.Pruefsalz
 import de.ble1st.vigil.kern.waechter.RestriktionLage
 import de.ble1st.vigil.kern.waechter.RufumleitungWaechter
 import de.ble1st.vigil.kern.waechter.SensorWaechter
 import de.ble1st.vigil.kern.waechter.Sicherheitslogquellen
 import de.ble1st.vigil.kern.waechter.Sicherheitslogwaechter
+import de.ble1st.vigil.kern.waechter.SimaboWaechter
 import de.ble1st.vigil.kern.waechter.SollAbgleich
 import de.ble1st.vigil.kern.waechter.Sperrstufe
 import de.ble1st.vigil.kern.waechter.TrackerWaechter
@@ -110,6 +117,7 @@ import de.ble1st.vigil.kern.waechter.Trackerscan
 import de.ble1st.vigil.kern.waechter.UebertragungWaechter
 import de.ble1st.vigil.kern.waechter.UhrWaechter
 import de.ble1st.vigil.kern.waechter.Verwaltung
+import de.ble1st.vigil.kern.waechter.VpnWaechter
 import de.ble1st.vigil.kern.waechter.Waechter
 import de.ble1st.vigil.kern.waechter.Waechter.AUTOFILL
 import de.ble1st.vigil.kern.waechter.Waechter.BEDIENUNGSHILFEN
@@ -172,6 +180,7 @@ import de.ble1st.vigil.waechter.BluetoothLeser
 import de.ble1st.vigil.waechter.BootLeser
 import de.ble1st.vigil.waechter.BootintegritaetLeser
 import de.ble1st.vigil.waechter.DatentraegerLeser
+import de.ble1st.vigil.waechter.FunkLeser
 import de.ble1st.vigil.waechter.GeraeteadminLeser
 import de.ble1st.vigil.waechter.KennungenLeser
 import de.ble1st.vigil.waechter.KontenLeser
@@ -179,13 +188,16 @@ import de.ble1st.vigil.waechter.NetzappLeser
 import de.ble1st.vigil.waechter.NutzerCaLeser
 import de.ble1st.vigil.waechter.Paketlage
 import de.ble1st.vigil.waechter.PatchstandLeser
+import de.ble1st.vigil.waechter.ProfilLeser
 import de.ble1st.vigil.waechter.RufumleitungLeser
 import de.ble1st.vigil.waechter.SensorLeser
+import de.ble1st.vigil.waechter.SimaboLeser
 import de.ble1st.vigil.waechter.SperrLeser
 import de.ble1st.vigil.waechter.StandardAppsLeser
 import de.ble1st.vigil.waechter.SystembauLeser
 import de.ble1st.vigil.waechter.UebertragungLeser
 import de.ble1st.vigil.waechter.UhrLeser
+import de.ble1st.vigil.waechter.VpnLeser
 import de.ble1st.vigil.waechter.WlanLeser
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
@@ -291,7 +303,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
 
     val aenderungen: Aenderungen = Aenderungen(
         geraet, daten.soll, daten.protokoll, uhr, frischePin, Pfadumgebung(daten.reaktionen, selbsttest),
-        Paketumgebung(pakete, daten.apps),
+        Paketumgebung(pakete, daten.apps) { unterwegs(daten) },
         // M5: Laufzeitwirkungen der Automaten (Diebstahl-/USB-Sperre) mit Besitzlisten, Soll unverändert.
         // E-77: Erfolge ohne Protokollzeile nur zählen (Wochenbericht).
         Laufzeitumgebung(Laufzeitrestriktionen(zugriff, massnahmen), daten.besitz) { k ->
@@ -311,7 +323,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
     )
 
     /** F1: Rücknahme fälliger befristeter Lockerungen (Strang); Anstöße: Worker, 6-h-Lauf, Boot, Entsperren. */
-    val fristlauf: Fristlauf = Fristlauf(aenderungen, fakten)
+    val fristlauf: Fristlauf = bauFristlauf(aenderungen, daten, uhr, fakten)
 
     /** M6: das Gerät der Reaktionen (Sperren, Neustart, Funk, Kiosk-Bildschirm zeigen). */
     val reaktionsgeraet: DpmReaktionsgeraet = DpmReaktionsgeraet(
@@ -620,7 +632,7 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
 
     /** Leser und Listen der App-Wächter #12–#15 (ein Leser für alle drei). */
     private val appquellen: Appquellen by lazy {
-        Appquellen(AppLeser(app), { daten.apps.lesen() }, app.packageName, melder::mitteilen) { aendern ->
+        Appquellen(AppLeser(app), daten.apps::lesen, app.packageName, melder::mitteilen, daten.ioc::lesen) { aendern ->
             // W-10: Vertrauen/Freigabe pflegen (Deinstalliertes vergessen, Signaturdigest nachtragen) – auf dem Strang.
             daten.apps.schreiben(aendern(daten.apps.lesen()))
         }
@@ -641,12 +653,9 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         AppPruefungWaechter(
             appquellen,
             waechterumgebung,
-            AppAbgleich(
-                ist = pakete,
-                q = appquellen,
-                u = waechterumgebung,
-                verschaerfen = { a -> aenderungen.ausfuehren(a, Freigabe.KEINE, fakten) },
-            ),
+            appAbgleichBauen(pakete, appquellen, waechterumgebung, daten) { a ->
+                aenderungen.ausfuehren(a, Freigabe.KEINE, fakten)
+            },
         ),
         BerechtigungsWaechter(appquellen, waechterumgebung, { BERECHTIGUNGS_ID in daten.soll.lesen().ids }) { p, r ->
             aenderungen.ausfuehren(Auftrag.Rechte(p, r, true, Herkunft.REAKTION), Freigabe.KEINE, fakten)
@@ -668,12 +677,11 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
             abgleich = { abgleich.laufen() },
         ),
         UhrWaechter(UhrLeser(app), daten.uhrmarke, waechterumgebung),
-        PatchstandWaechter(
-            leser = PatchstandLeser(app) { AndroidDpmZugriff.admin(app) },
-            marke = { daten.uhrmarke.stand()?.markeMs },
-            u = waechterumgebung,
-            mitteilen = melder::mitteilen,
-        ),
+        profilWaechterBauen(app, waechterumgebung, daten, abgleich),
+        vpnWaechterBauen(app, waechterumgebung),
+        simAboWaechterBauen(app, waechterumgebung),
+        funkstufenWaechterBauen(app, waechterumgebung),
+        patchstandWaechterBauen(app, daten, waechterumgebung, melder),
         BootintegritaetWaechter(
             leser = BootintegritaetLeser(daten.bootattestierung),
             ablage = daten.bootgrundlinie,
@@ -1167,13 +1175,6 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         override fun bestanden(): Boolean = bestanden
     }
 
-    /** `:daten/Merkerliste` als Port `Geraetemerker` von `:geraet`. */
-    private class DateiMerker(private val liste: Merkerliste) : Geraetemerker {
-        override fun lesen(): Set<String> = liste.lesen()
-
-        override fun schreiben(merker: Set<String>): Result<Unit> = liste.schreiben(merker)
-    }
-
     /** Wanduhr und `elapsedRealtime`. */
     object SystemUhr : Uhr {
         override fun wandMs(): Long = System.currentTimeMillis()
@@ -1206,6 +1207,73 @@ class Dienste(context: Context, val strang: VigilStrang = VigilStrang()) {
         val EINGABE_ID = KatalogId("accessibility_ime_allowlist")
         val SAFE_BOOT_ID = KatalogId("safe_boot")
     }
+}
+
+/** `:daten/Merkerliste` als Port `Geraetemerker` von `:geraet`. */
+private class DateiMerker(private val liste: Merkerliste) : Geraetemerker {
+    override fun lesen(): Set<String> = liste.lesen()
+
+    override fun schreiben(merker: Set<String>): Result<Unit> = liste.schreiben(merker)
+}
+
+private fun unterwegs(daten: Daten): Boolean =
+    de.ble1st.vigil.kern.modell.Zusatz.UNTERWEGS in daten.soll.lesen().wahl.zusatz
+
+private fun appAbgleichBauen(
+    pakete: Pakete,
+    appquellen: Appquellen,
+    umgebung: Waechterumgebung,
+    daten: Daten,
+    verschaerfen: (Auftrag.Appauftrag) -> Ergebnis,
+): AppAbgleich = AppAbgleich(
+    ist = pakete,
+    q = appquellen,
+    u = umgebung,
+    verschaerfen = verschaerfen,
+    unterwegs = { unterwegs(daten) },
+)
+
+/** Patchstand-Wächter (ausgelagert, damit die Klasse klein bleibt). */
+private fun patchstandWaechterBauen(
+    app: Context,
+    daten: Daten,
+    umgebung: Waechterumgebung,
+    melder: Melder,
+): PatchstandWaechter = PatchstandWaechter(
+    leser = PatchstandLeser(app) { AndroidDpmZugriff.admin(app) },
+    marke = { daten.uhrmarke.stand()?.markeMs },
+    u = umgebung,
+    mitteilen = melder::mitteilen,
+)
+
+/** F-VPN/SIM/Funk (21.12.2026): die drei Netz-Wächter je in eigener Bau-Funktion (Dienste-Klasse bleibt klein). */
+private fun vpnWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    VpnWaechter(VpnLeser(app), umgebung)
+
+private fun simAboWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    SimaboWaechter(SimaboLeser(app), umgebung)
+
+private fun funkstufenWaechterBauen(app: Context, umgebung: Waechterumgebung): Waechterlauf =
+    FunkstufenWaechter(FunkLeser(app), umgebung)
+
+private fun profilWaechterBauen(
+    app: Context,
+    umgebung: Waechterumgebung,
+    daten: Daten,
+    abgleich: Abgleichlauf,
+): ProfilWaechter = ProfilWaechter(
+    ProfilLeser(app),
+    umgebung,
+    addUserImSoll = { KatalogId("add_user") in daten.soll.lesen().ids },
+    abgleich = { abgleich.laufen() },
+)
+
+private fun bauFristlauf(aenderungen: Aenderungen, daten: Daten, uhr: Uhr, fakten: FaktenQuelle): Fristlauf {
+    val verschaerfung = Verschaerfungslauf(
+        Verschaerfungsumgebung(daten.soll, daten.werte::lesen, daten.verschaerfung, uhr, fakten),
+        aenderungen::ausfuehren,
+    )
+    return Fristlauf(aenderungen, fakten, verschaerfung::laufen, verschaerfung::naechsterTerminMs)
 }
 
 /**

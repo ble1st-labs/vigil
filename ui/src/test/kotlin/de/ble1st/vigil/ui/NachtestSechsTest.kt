@@ -798,6 +798,8 @@ class NachtestSechsNutzlastTest {
             PAKET, SHA256, TAG, KENNUNG, SPRUNG_MS, IDS, "anzahl", MINUTEN, SLOT, SEKUNDEN, ZIEL, AUFLOESUNG, NETZ,
             // F-Netzprotokoll-Auswertung (1.1.0): Vergleichswert (Zahl).
             BISHER,
+            // F-Mobilfunk-Stufe (21.12.2026): Stufen-Name und Roaming-Wert aus der Grundlinie.
+            "stufe", "roaming",
         )
 
         /** Freie Kern-Texte bzw. Namen: über die Erzeuger-Proben geprüft. */

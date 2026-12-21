@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -17,6 +19,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import de.ble1st.vigil.kern.ereignis.Meldeziel
 import de.ble1st.vigil.ui.Oberflaeche
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmen
+import de.ble1st.vigil.ui.ausnahmen.AusnahmenSeite
+import de.ble1st.vigil.ui.ausnahmen.AusnahmenViewModel
 import de.ble1st.vigil.ui.einstellungen.Anzeige
 import de.ble1st.vigil.ui.einstellungen.AnzeigeSeite
 import de.ble1st.vigil.ui.einstellungen.ChecklisteViewModel
@@ -33,6 +38,9 @@ import de.ble1st.vigil.ui.einstellungen.GeraetPruefenSeite
 import de.ble1st.vigil.ui.einstellungen.Info
 import de.ble1st.vigil.ui.einstellungen.InfoSeite
 import de.ble1st.vigil.ui.einstellungen.InfoViewModel
+import de.ble1st.vigil.ui.einstellungen.Ioc
+import de.ble1st.vigil.ui.einstellungen.IocSeite
+import de.ble1st.vigil.ui.einstellungen.IocViewModel
 import de.ble1st.vigil.ui.einstellungen.Leihnutzer
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerSeite
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerViewModel
@@ -71,6 +79,7 @@ import de.ble1st.vigil.ui.protokoll.NetzverkehrSeite
 import de.ble1st.vigil.ui.protokoll.NetzverkehrViewModel
 import de.ble1st.vigil.ui.protokoll.Protokoll
 import de.ble1st.vigil.ui.protokoll.ProtokollSeite
+import de.ble1st.vigil.ui.protokoll.ProtokollTrefferRoute
 import de.ble1st.vigil.ui.protokoll.ProtokollViewModel
 import de.ble1st.vigil.ui.protokoll.Sicherheitsprotokoll
 import de.ble1st.vigil.ui.protokoll.SicherheitsprotokollSeite
@@ -78,6 +87,7 @@ import de.ble1st.vigil.ui.protokoll.SicherheitsprotokollViewModel
 import de.ble1st.vigil.ui.protokoll.Wochenbericht
 import de.ble1st.vigil.ui.protokoll.WochenberichtSeite
 import de.ble1st.vigil.ui.protokoll.WochenberichtViewModel
+import de.ble1st.vigil.ui.schutz.AppDetailRoute
 import de.ble1st.vigil.ui.schutz.Apps
 import de.ble1st.vigil.ui.schutz.AppsSeite
 import de.ble1st.vigil.ui.schutz.AppsViewModel
@@ -99,6 +109,12 @@ import de.ble1st.vigil.ui.start.NichtVerwaltetSeite
 import de.ble1st.vigil.ui.start.Start
 import de.ble1st.vigil.ui.start.StartSeite
 import de.ble1st.vigil.ui.start.StartViewModel
+import de.ble1st.vigil.ui.suche.GlobaleKategorie
+import de.ble1st.vigil.ui.suche.GlobaleSuche
+import de.ble1st.vigil.ui.suche.GlobaleSucheIndex
+import de.ble1st.vigil.ui.suche.GlobaleSucheSeite
+import de.ble1st.vigil.ui.suche.GlobaleSucheViewModel
+import de.ble1st.vigil.ui.suche.GlobalerTreffer
 import de.ble1st.vigil.ui.waechter.Automatik
 import de.ble1st.vigil.ui.waechter.AutomatikSeite
 import de.ble1st.vigil.ui.waechter.AutomatikViewModel
@@ -175,6 +191,23 @@ internal fun meldezielRoute(z: String): Any? {
     }
 }
 
+internal fun globaleSucheRoute(treffer: GlobalerTreffer): Any? {
+    val eintrag = treffer.eintrag
+    return when (eintrag.kategorie) {
+        GlobaleKategorie.SEITEN -> Seite.entries.firstOrNull { it.name == eintrag.id }?.route ?: when (eintrag.id) {
+            GlobaleSucheIndex.GERAET_PRUEFEN -> GeraetPruefen
+            GlobaleSucheIndex.LEIHNUTZER -> Leihnutzer
+            GlobaleSucheIndex.NETZVERKEHR -> NetzverkehrRoute
+            GlobaleSucheIndex.ENTSPERRCHRONIK -> EntsperrchronikRoute
+            else -> null
+        }
+        GlobaleKategorie.RICHTLINIEN -> Richtlinie(eintrag.id)
+        GlobaleKategorie.APPS -> AppDetailRoute(eintrag.id)
+        GlobaleKategorie.WAECHTER -> WaechterDetail(eintrag.id)
+        GlobaleKategorie.PROTOKOLL -> eintrag.id.toLongOrNull()?.let(::ProtokollTrefferRoute)
+    }
+}
+
 /**
  * **O-4 (Feature-Test 5, 1.1.5): ein Meldeziel ersetzt alles über der Startseite.** Bis 1.1.4 legte sich jede per
  * Mitteilung (bzw. `am start … ZIEL`) geöffnete Seite auf den Rückstapel – nach 31 Zielen brauchte es über 20 × Zurück
@@ -217,6 +250,22 @@ private fun Ziele(
 ) {
     NavHost(navController = nav, startDestination = Start, modifier = modifier) {
         composable<Start> { StartSeite(viewModel { StartViewModel(abh) }, onOeffnen = oeffnen) }
+        composable<GlobaleSuche> {
+            val app = LocalContext.current.applicationContext
+            val konfiguration = LocalConfiguration.current
+            val statisch = remember(konfiguration) { GlobaleSucheIndex.bauen(app) }
+            GlobaleSucheSeite(
+                viewModel { GlobaleSucheViewModel(abh, statisch, app) },
+                zurueck,
+            ) { treffer -> globaleSucheRoute(treffer)?.let { nav.navigate(it) } }
+        }
+        composable<Ausnahmen> {
+            AusnahmenSeite(
+                viewModel { AusnahmenViewModel(abh) },
+                viewModel { FristViewModel(abh) },
+                zurueck,
+            )
+        }
         composable<Einfuehrung> {
             EinfuehrungSeite(viewModel { EinfuehrungViewModel(abh) }) {
                 nav.navigate(Start) { popUpTo<Start> { inclusive = true } }
@@ -251,6 +300,12 @@ private fun Ziele(
             )
         }
         composable<Apps> { AppsSeite(viewModel { AppsViewModel(abh) }, zurueck) }
+        composable<AppDetailRoute> {
+            val vm = viewModel { AppsViewModel(abh) }
+            val paket = it.toRoute<AppDetailRoute>().paket
+            LaunchedEffect(vm, paket) { vm.detail(paket) }
+            AppsSeite(vm, zurueck)
+        }
         composable<Eingabe> { EingabeSeite(viewModel { EinstellungenViewModel(abh, abh) }, zurueck) }
         composable<Waechter> {
             WaechterSeite(
@@ -281,6 +336,20 @@ private fun Ziele(
         composable<Protokoll> {
             ProtokollSeite(
                 viewModel { ProtokollViewModel(abh) },
+                zurueck,
+                export = { nav.navigate(Export) },
+                sicherheitsprotokoll = { nav.navigate(Sicherheitsprotokoll) },
+                wochenbericht = { nav.navigate(Wochenbericht) },
+                netzverkehr = { nav.navigate(NetzverkehrRoute) },
+                entsperrchronik = { nav.navigate(EntsperrchronikRoute) },
+            )
+        }
+        composable<ProtokollTrefferRoute> {
+            val vm = viewModel { ProtokollViewModel(abh) }
+            val nummer = it.toRoute<ProtokollTrefferRoute>().nummer
+            LaunchedEffect(vm, nummer) { vm.detailNummer(nummer) }
+            ProtokollSeite(
+                vm,
                 zurueck,
                 export = { nav.navigate(Export) },
                 sicherheitsprotokoll = { nav.navigate(Sicherheitsprotokoll) },
@@ -334,6 +403,7 @@ private fun Ziele(
                 geraetPruefen = { nav.navigate(GeraetPruefen) },
                 info = { nav.navigate(Info) },
                 update = { nav.navigate(Update) },
+                ioc = { nav.navigate(Ioc) },
                 pinPruefen = { nav.navigate(Nachweis) },
                 export = { nav.navigate(Export) },
                 zusatz = zusatz.mapIndexed { i, z -> z.titel to { nav.navigate(Zusatzseite.route(i)) } },
@@ -350,6 +420,7 @@ private fun Ziele(
         composable<Anzeige> { AnzeigeSeite(viewModel { EinstellungenViewModel(abh) }, zurueck) }
         composable<GeraetPruefen> { GeraetPruefenSeite(viewModel { ChecklisteViewModel(abh) }, zurueck) }
         composable<Update> { UpdateSeite(viewModel { UpdateViewModel(abh) }, zurueck) }
+        composable<Ioc> { IocSeite(viewModel { IocViewModel(abh) }, zurueck) }
         composable<Info> { InfoSeite(viewModel { InfoViewModel(abh) }, zurueck) }
         composable<Lizenzen> { LizenzSeite(zurueck) }
         composable<Nachweis> { NachweisSeite(viewModel { NachweisViewModel(abh) }, zurueck) }

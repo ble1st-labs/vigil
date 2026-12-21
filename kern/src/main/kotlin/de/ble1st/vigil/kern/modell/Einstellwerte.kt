@@ -23,6 +23,7 @@ enum class Wertmangel {
     PAKET,
     INAKTIVITAET,
     NEUSTARTZEIT,
+    VERSCHAERFUNG_ZEIT,
     FEHLVERSUCHE,
     OFFLINE,
     FUNK_AUS,
@@ -85,6 +86,7 @@ data class Einstellwerte(
     val eingabeFreigabe: Set<String> = emptySet(),
     val inaktivitaetMinuten: Int = INAKTIVITAET_STANDARD,
     val neustartMinute: Int = NEUSTART_STANDARD,
+    val verschaerfungMinute: Int? = null,
     val usbHardware: Boolean = false,
     val fehlversuchSchwelle: Int = FEHLVERSUCHE_STANDARD,
     val simNotschalter: Boolean = false,
@@ -121,6 +123,7 @@ data class Einstellwerte(
     private fun automatikMangel(): Wertmangel? = when {
         inaktivitaetMinuten !in INAKTIVITAET_MINUTEN -> Wertmangel.INAKTIVITAET
         neustartMinute !in NEUSTART_MINUTEN -> Wertmangel.NEUSTARTZEIT
+        verschaerfungMinute != null && verschaerfungMinute !in NEUSTART_MINUTEN -> Wertmangel.VERSCHAERFUNG_ZEIT
         fehlversuchSchwelle !in FEHLVERSUCHE -> Wertmangel.FEHLVERSUCHE
         !OFFLINE_MINUTEN.containsAll(offlineSchwellen) -> Wertmangel.OFFLINE
         funkAusMinuten !in FUNK_AUS_MINUTEN -> Wertmangel.FUNK_AUS
@@ -154,6 +157,7 @@ data class Einstellwerte(
         eingabeFreigabe = wahl(basis.eingabeFreigabe, neu.eingabeFreigabe, eingabeFreigabe),
         inaktivitaetMinuten = wahl(basis.inaktivitaetMinuten, neu.inaktivitaetMinuten, inaktivitaetMinuten),
         neustartMinute = wahl(basis.neustartMinute, neu.neustartMinute, neustartMinute),
+        verschaerfungMinute = wahl(basis.verschaerfungMinute, neu.verschaerfungMinute, verschaerfungMinute),
         usbHardware = wahl(basis.usbHardware, neu.usbHardware, usbHardware),
         fehlversuchSchwelle = wahl(basis.fehlversuchSchwelle, neu.fehlversuchSchwelle, fehlversuchSchwelle),
         simNotschalter = wahl(basis.simNotschalter, neu.simNotschalter, simNotschalter),
@@ -200,7 +204,8 @@ data class Einstellwerte(
     override fun toString(): String = "Einstellwerte(starkeAuthStunden=$starkeAuthStunden, " +
         "sperrzeitSekunden=$sperrzeitSekunden, komplexitaet=$komplexitaet, updatefenster=$updatefenster, " +
         "dnsHost=$dnsHost, eingabeFreigabe=$eingabeFreigabe, inaktivitaetMinuten=$inaktivitaetMinuten, " +
-        "neustartMinute=$neustartMinute, usbHardware=$usbHardware, fehlversuchSchwelle=$fehlversuchSchwelle, " +
+        "neustartMinute=$neustartMinute, verschaerfungMinute=$verschaerfungMinute, " +
+        "usbHardware=$usbHardware, fehlversuchSchwelle=$fehlversuchSchwelle, " +
         "simNotschalter=$simNotschalter, offlineSchwellen=$offlineSchwellen, funkAusWlan=$funkAusWlan, " +
         "funkAusBt=$funkAusBt, funkAusMinuten=$funkAusMinuten, hotspotBeiSperre=$hotspotBeiSperre, " +
         "mikrofonBeiSperre=$mikrofonBeiSperre, kameraBeiSperre=$kameraBeiSperre, frpKonten=${frpKonten.size} Konten, " +

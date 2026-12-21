@@ -10,6 +10,9 @@ import de.ble1st.vigil.kern.ereignis.Meldeziel
 import de.ble1st.vigil.kern.ereignis.Mitteilung
 import de.ble1st.vigil.kern.ereignis.NAME
 import de.ble1st.vigil.kern.ereignis.PAKET
+import de.ble1st.vigil.kern.ioc.IocArt
+import de.ble1st.vigil.kern.ioc.IocBestand
+import de.ble1st.vigil.kern.ioc.IocEintrag
 import de.ble1st.vigil.kern.modell.Pruefcode
 import de.ble1st.vigil.kern.ports.Appstand
 
@@ -85,6 +88,12 @@ enum class Appbefund(val text: String, val kurz: String) {
     ADMIN("bringt einen Geräteadministrator mit", "Geräteadministrator"),
     INSTALLIEREN("fordert „Unbekannte Apps installieren“ an", "Unbekannte Apps installieren"),
     NEUE_RECHTE("fordert nach einem Update neue gefährliche Rechte an", "neue gefährliche Rechte"),
+    KAMERA_MIKROFON("fordert Kamera und Mikrofon gemeinsam an", "Kamera + Mikrofon"),
+    STANDORT_BLUETOOTH("fordert Standort und Bluetooth gemeinsam an", "Standort + Bluetooth"),
+    SMS_KONTAKTE("fordert SMS und Kontakte gemeinsam an", "SMS + Kontakte"),
+    OVERLAY_BEDIENUNGSHILFE("kombiniert Overlay mit einer Bedienungshilfe", "Overlay + Bedienungshilfe"),
+    IOC_PAKET("steht als Paket in einer importierten IOC-Liste", "IOC: Paket"),
+    IOC_SIGNATUR("hat ein in einer importierten IOC-Liste geführtes Signaturzertifikat", "IOC: Signatur"),
 }
 
 /**
@@ -148,6 +157,19 @@ object AppBewerter {
             if (a.admin) add(Appbefund.ADMIN)
             if (a.installieren) add(Appbefund.INSTALLIEREN)
             if (vorher != null && neueRechte(a, vorher).isNotEmpty()) add(Appbefund.NEUE_RECHTE)
+            addAll(rechteKombinationen(a))
+        }
+    }
+
+    fun rechteKombinationen(a: App): Set<Appbefund> {
+        if (a.system) return emptySet()
+        return buildSet {
+            if (a.angefordert.containsAll(KAMERA_UND_MIKROFON)) add(Appbefund.KAMERA_MIKROFON)
+            if (a.angefordert.any { it in STANDORT } && a.angefordert.any { it in BLUETOOTH }) {
+                add(Appbefund.STANDORT_BLUETOOTH)
+            }
+            if (a.angefordert.any { it in SMS } && KONTAKTE in a.angefordert) add(Appbefund.SMS_KONTAKTE)
+            if (a.overlay && a.bedienungshilfe) add(Appbefund.OVERLAY_BEDIENUNGSHILFE)
         }
     }
 
@@ -158,6 +180,34 @@ object AppBewerter {
 
     /** Kurzname eines Rechts für Texte: `android.permission.CAMERA` → `CAMERA`. */
     fun kurz(recht: String): String = recht.substringAfterLast('.')
+
+    private val KAMERA_UND_MIKROFON = setOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO")
+    private val STANDORT = setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION")
+    private val BLUETOOTH = setOf("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT")
+    private val SMS = setOf(
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.RECEIVE_MMS",
+        "android.permission.RECEIVE_WAP_PUSH",
+        "android.permission.SEND_SMS",
+    )
+    private const val KONTAKTE = "android.permission.READ_CONTACTS"
+}
+
+object IocAppAbgleich {
+    fun befunde(a: App, indikatoren: List<IocEintrag>): Set<Appbefund> {
+        if (a.system) return emptySet()
+        return buildSet {
+            if (indikatoren.any { it.art == IocArt.PAKET && it.wert == a.paket }) add(Appbefund.IOC_PAKET)
+            val signatur = a.signatur?.lowercase()
+            if (signatur != null && indikatoren.any {
+                    it.art == IocArt.SIGNATUR_SHA256 && it.wert.lowercase() == signatur
+                }
+            ) {
+                add(Appbefund.IOC_SIGNATUR)
+            }
+        }
+    }
 }
 
 /** Was die App-Wächter außer Leser und Umgebung brauchen (verdrahtet in `:app/Dienste`). */
@@ -166,6 +216,7 @@ class Appquellen(
     val stand: () -> Appstand,
     val eigenesPaket: String,
     val mitteilen: (Mitteilung) -> Unit,
+    val ioc: () -> IocBestand = { IocBestand() },
     /** W-10: gespeicherten Appstand lesen-ändern-schreiben (auf dem Strang); Standard: nichts speichern. */
     val aendern: ((Appstand) -> Appstand) -> Unit = {},
 ) {
@@ -317,22 +368,31 @@ class AppPruefungWaechter(
         val apps = runCatching { q.leser.lesen() }.getOrNull()
         val alle = runCatching { u.ablage.lesen() }.getOrNull()
         val stand = runCatching { q.stand() }.getOrNull()?.let { s -> apps?.let { q.gepflegt(s, it) } }
+        val iocStand = runCatching { q.ioc() }.getOrNull()
+        val jetzt = u.uhr.wandMs()
         return when {
             apps == null -> u.ausfall(waechter, "Apps nicht lesbar")
             alle == null -> u.ausfall(waechter, "Grundlinie nicht lesbar")
             stand == null -> u.ausfall(waechter, "App-Listen nicht lesbar")
-            else -> pruefen(apps, alle, stand)
+            iocStand == null -> u.ausfall(waechter, "IOC-Liste nicht lesbar")
+            iocStand.abgelaufen(jetzt) -> u.ausfall(waechter, "IOC-Liste abgelaufen")
+            else -> pruefen(apps, alle, stand, iocStand.aktiveIndikatoren(jetzt))
         }
     }
 
-    private fun pruefen(apps: List<App>, alle: Grundlinien, stand: Appstand): Laufbericht {
+    private fun pruefen(
+        apps: List<App>,
+        alle: Grundlinien,
+        stand: Appstand,
+        indikatoren: List<IocEintrag>,
+    ): Laufbericht {
         val vertraut = stand.vertraut
         val alt = alle.von(waechter)
         val dritt = apps.filter { !it.system && it.paket != q.eigenesPaket }.sortedBy { it.paket }
         val zuMelden = mutableListOf<Pair<App, Set<Appbefund>>>()
         val merkmale = dritt.associate { a ->
             val m = alt?.namen?.get(a.paket)?.let(Appmerkmal::lesen)
-            val befunde = AppBewerter.befunde(a, m?.rechte)
+            val befunde = AppBewerter.befunde(a, m?.rechte) + IocAppAbgleich.befunde(a, indikatoren)
             val melden = alt != null && a.paket !in vertraut && befunde.isNotEmpty() &&
                 !(m?.gemeldet.orEmpty()).containsAll(befunde)
             if (melden) zuMelden += a to befunde
@@ -341,7 +401,7 @@ class AppPruefungWaechter(
         val neu = Grundlinie(merkmale.keys, namen = merkmale, gesetztWandMs = alt?.gesetztWandMs ?: u.uhr.wandMs())
         val gespeichert = u.ablage.schreiben(alle.mit(waechter, neu)).isSuccess
         if (alt == null) {
-            val auffaellig = dritt.count { AppBewerter.verdaechtig(it) }
+            val auffaellig = dritt.count { auffaellig(it, indikatoren) }
             u.zustand(waechter, "Grundlinie gesetzt: ${dritt.size} Dritt-Apps, davon $auffaellig auffällig")
         }
         zuMelden.forEach { (a, b) -> u.ereignis(ereignis(a, b, alt?.namen?.get(a.paket))) }
@@ -354,6 +414,9 @@ class AppPruefungWaechter(
         val text = "${dritt.size} Dritt-Apps, neu gemeldet ${zuMelden.size}" + (ab?.let { ", ${it.text}" } ?: "")
         return Laufbericht(waechter, text, zuMelden.size)
     }
+
+    private fun auffaellig(a: App, indikatoren: List<IocEintrag>): Boolean =
+        AppBewerter.verdaechtig(a) || IocAppAbgleich.befunde(a, indikatoren).isNotEmpty()
 
     private fun abgleichFehler(e: Throwable) = Appabgleichsbericht(ausfall = "Abgleich: ${e.javaClass.simpleName}")
 

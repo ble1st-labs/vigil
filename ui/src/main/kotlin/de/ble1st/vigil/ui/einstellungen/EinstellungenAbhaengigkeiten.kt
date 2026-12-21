@@ -9,6 +9,21 @@ import de.ble1st.vigil.kern.sicherheit.PinNeuMitCode
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
 import de.ble1st.vigil.ui.R
 import de.ble1st.vigil.ui.nachweis.NachweisAbhaengigkeiten
+import java.util.Locale
+
+enum class AppSprache(val tag: String?, @param:StringRes val text: Int) {
+    SYSTEM(null, R.string.einst_sprache_system),
+    DEUTSCH("de", R.string.einst_sprache_deutsch),
+    ENGLISCH("en", R.string.einst_sprache_englisch);
+
+    companion object {
+        fun aus(tags: String): AppSprache = when (Locale.forLanguageTag(tags.substringBefore(',')).language) {
+            "de" -> DEUTSCH
+            "en" -> ENGLISCH
+            else -> SYSTEM
+        }
+    }
+}
 
 /**
  * Stand für die Einstellungen (Plan §3.4 `Einstellungen`, `Codes`). `null` = nicht lesbar.
@@ -44,6 +59,7 @@ data class Einstellungslage(
      * ihn still verschwinden zu lassen.
      */
     val anzeigeVerworfen: Boolean = false,
+    val sprache: AppSprache = AppSprache.SYSTEM,
 )
 
 /** Welcher Wert gerade bearbeitet wird. */
@@ -80,7 +96,11 @@ class Codeserneuerung(val antwort: Pinantwort, val codes: List<String>?) {
  * verlangt die **frische PIN im selben Vorgang** (E-49, `Nachweisstelle.mitPin`) – nie Biometrie, nie ein offenes
  * 30-s-Fenster. Eingaben (`CharArray`) werden in der Implementierung überschrieben.
  */
-interface EinstellungenAbhaengigkeiten : NachweisAbhaengigkeiten {
+fun interface SprachAbhaengigkeiten {
+    suspend fun spracheSetzen(sprache: AppSprache): Boolean
+}
+
+interface EinstellungenAbhaengigkeiten : NachweisAbhaengigkeiten, SprachAbhaengigkeiten {
     suspend fun einstellungslage(): Einstellungslage
 
     /** Hinweise (Erklärtexte) an/aus – ohne Sicherheitswirkung, ohne PIN. */

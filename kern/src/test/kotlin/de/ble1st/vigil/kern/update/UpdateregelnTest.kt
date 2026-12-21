@@ -111,6 +111,29 @@ class UpdateregelnTest {
     }
 
     @Test
+    fun `Paketdiff trennt neue und entfernte Rechte sowie Komponenten`() {
+        val installiert = Paketstand(
+            paket, 7, "0.7.0", setOf(alt),
+            rechte = setOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO"),
+            komponenten = setOf("de.ble1st.vigil/.AltActivity"),
+        )
+        val kandidat = Paketstand(
+            paket, 8, "0.8.0", setOf(alt),
+            rechte = setOf("android.permission.RECORD_AUDIO", "android.permission.ACCESS_FINE_LOCATION"),
+            komponenten = setOf("de.ble1st.vigil/.NeuActivity"),
+        )
+        val p = Updateregeln.pruefen(lage(kandidat).copy(installiert = installiert))
+        val diff = checkNotNull(p.diff)
+        assertEquals(setOf("android.permission.ACCESS_FINE_LOCATION"), diff.rechteNeu)
+        assertEquals(setOf("android.permission.CAMERA"), diff.rechteEntfernt)
+        assertEquals(setOf("de.ble1st.vigil/.NeuActivity"), diff.komponentenNeu)
+        assertEquals(setOf("de.ble1st.vigil/.AltActivity"), diff.komponentenEntfernt)
+        assertFalse(diff.leer)
+        assertTrue(checkNotNull(Paketdiff.zwischen(installiert, installiert)).leer)
+        assertEquals(null, Paketdiff.zwischen(null, kandidat))
+    }
+
+    @Test
     fun `Rotation hebt die anderen Regeln nicht aus - Downgrade mit passender History wird verweigert`() {
         val p = Updateregeln.pruefen(lage(rotiert(setOf(alt, neu)).copy(versionCode = 7)))
         assertEquals(Regelstand.ERFUELLT, zertifikat(p).stand)

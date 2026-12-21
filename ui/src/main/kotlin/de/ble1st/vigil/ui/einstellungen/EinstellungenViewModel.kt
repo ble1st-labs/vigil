@@ -10,6 +10,7 @@ import de.ble1st.vigil.kern.modell.Einstellwerte
 import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.modell.KatalogId
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
+import de.ble1st.vigil.kern.sicherheit.Wiederherstellungscodes
 import de.ble1st.vigil.ui.R
 import de.ble1st.vigil.ui.gemeinsam.Schrittzaehlung
 import de.ble1st.vigil.ui.nachweis.Nachweisfluss
@@ -18,6 +19,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class CodesDrillZustand(
+    val laeuft: Boolean = false,
+    @param:StringRes val meldung: Int? = null,
+    val meldungZahl: Long = 0,
+    val erfolg: Boolean? = null,
+)
 
 /**
  * Zustand der Einstellungsseiten (Einstellungen, Codes, Maßnahmenwerte).
@@ -34,6 +42,7 @@ data class EinstellungenZustand(
     val eingabe: Eingabelage? = null,
     /** N20: offene Punkte der Checkliste „Gerät prüfen“ für die Einstellungen-Zeile; `null` = nicht gelesen. */
     val checklisteOffen: Int? = null,
+    val drill: CodesDrillZustand = CodesDrillZustand(),
 )
 
 /**
@@ -64,6 +73,48 @@ class EinstellungenViewModel(
 
     val fluss = Nachweisfluss(abh, viewModelScope) { e -> fertig(e) }
     val bildschirmschutz: Boolean get() = abh.bildschirmschutz
+
+    val sprache: (AppSprache) -> Unit = { neu ->
+        if (!zustand.value.laeuft && zustand.value.lage?.sprache != neu) {
+            zustand.update { it.copy(laeuft = true, meldung = null) }
+            viewModelScope.launch {
+                val ok = abh.spracheSetzen(neu)
+                neuLesen()
+                zustand.update {
+                    it.copy(
+                        laeuft = false,
+                        meldung = if (ok) R.string.einst_sprache_ok else R.string.einst_sprache_fehler,
+                    )
+                }
+            }
+        }
+    }
+
+    val codeDrill: (String) -> Unit = { eingabe ->
+        val roh = eingabe.toCharArray()
+        val code = try {
+            Wiederherstellungscodes.normalisieren(roh)
+        } finally {
+            roh.fill('\u0000')
+        }
+        if (zustand.value.laeuft) {
+            code.fill('\u0000')
+        } else if (!Wiederherstellungscodes.wohlgeformt(code)) {
+            code.fill('\u0000')
+            zustand.update {
+                it.copy(drill = CodesDrillZustand(meldung = R.string.pin_code_ungueltig, erfolg = false))
+            }
+        } else {
+            zustand.update {
+                it.copy(laeuft = true, drill = CodesDrillZustand(laeuft = true))
+            }
+            viewModelScope.launch {
+                val antwort = abh.codeVorpruefen(code)
+                neuLesen()
+                zustand.update { it.copy(laeuft = false, drill = drillErgebnis(antwort)) }
+            }
+        }
+    }
 
     private var mitEingabe = false
 
@@ -102,11 +153,13 @@ class EinstellungenViewModel(
     /** Neue Codes (alte ungültig); Anzeige einmal bis „notiert“. */
     fun codesNeu() = geschuetzt(Phase.CODES) { pin ->
         val r = abh.codesNeu(pin)
-        zustand.update { it.copy(codes = r.codes) }
+        zustand.update { it.copy(codes = r.codes, drill = CodesDrillZustand()) }
         r.antwort
     }
 
-    fun codesNotiert() = zustand.update { it.copy(codes = null, meldung = R.string.codes_fertig) }
+    fun codesNotiert() = zustand.update {
+        it.copy(codes = null, meldung = R.string.codes_fertig, drill = CodesDrillZustand())
+    }
 
     /** Einen Maßnahmenwert ändern: frische PIN, speichern, bei aktiver ID Auftrag über den Pfad. */
     fun wert(neu: Einstellwerte) {
@@ -214,3 +267,21 @@ class EinstellungenViewModel(
         zustand.update { it.copy(lage = l, eingabe = e, checklisteOffen = offen) }
     }
 }
+
+private fun drillErgebnis(antwort: Pinantwort): CodesDrillZustand = when (antwort) {
+    Pinantwort.Bestanden -> CodesDrillZustand(meldung = R.string.codes_drill_ok, erfolg = true)
+    is Pinantwort.Falsch -> CodesDrillZustand(
+        meldung = R.string.pin_code_falsch,
+        meldungZahl = antwort.fehlversuche.toLong(),
+        erfolg = false,
+    )
+    is Pinantwort.Gesperrt -> CodesDrillZustand(
+        meldung = R.string.nachweis_gesperrt,
+        meldungZahl = (antwort.restMs + MS_PRO_SEKUNDE - 1) / MS_PRO_SEKUNDE,
+        erfolg = false,
+    )
+    Pinantwort.NichtPruefbar -> CodesDrillZustand(meldung = R.string.nachweis_nicht_pruefbar, erfolg = false)
+    Pinantwort.KeinePin -> CodesDrillZustand(meldung = R.string.pin_code_keine, erfolg = false)
+}
+
+private const val MS_PRO_SEKUNDE = 1_000L

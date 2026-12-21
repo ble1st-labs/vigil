@@ -109,6 +109,10 @@ object Reaktionstexte {
         Ereignisart.NETZ_NEUE_ZIELE -> R.string.ea_netz_neue_ziele
         Ereignisart.NETZ_BEI_SPERRE -> R.string.ea_netz_bei_sperre
         Ereignisart.NETZ_DNS_UMGEHUNG -> R.string.ea_netz_dns_umgehung
+        Ereignisart.PROFIL_GEAENDERT -> R.string.ea_profil_geaendert
+        Ereignisart.VPN_GEAENDERT -> R.string.ea_vpn
+        Ereignisart.SIM_ABO_GEAENDERT -> R.string.ea_sim_abo
+        Ereignisart.FUNK_HERABSTUFUNG -> R.string.ea_funkstufe
     }
 
     @StringRes

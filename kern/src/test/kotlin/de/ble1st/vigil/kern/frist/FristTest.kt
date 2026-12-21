@@ -2,6 +2,7 @@ package de.ble1st.vigil.kern.frist
 
 import de.ble1st.vigil.kern.aenderung.Aenderungen
 import de.ble1st.vigil.kern.aenderung.Ergebnis
+import de.ble1st.vigil.kern.aenderung.Paketumgebung
 import de.ble1st.vigil.kern.aenderung.Pfadumgebung
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.modell.Auftrag
@@ -17,7 +18,9 @@ import de.ble1st.vigil.kern.ports.FaktenQuelle
 import de.ble1st.vigil.kern.profil.Profile
 import de.ble1st.vigil.kern.sicherheit.FrischePin
 import de.ble1st.vigil.testing.Beispiele
+import de.ble1st.vigil.testing.FakeAppablage
 import de.ble1st.vigil.testing.FakeGeraet
+import de.ble1st.vigil.testing.FakePaketgeraet
 import de.ble1st.vigil.testing.FakeProtokoll
 import de.ble1st.vigil.testing.FakeReaktionsSpeicher
 import de.ble1st.vigil.testing.FakeSollSpeicher
@@ -70,6 +73,8 @@ private class FristWelt(
     val speicher = FakeSollSpeicher(soll)
     val protokoll = FakeProtokoll(protokollFehlerAb)
     val pin = FrischePin(uhr)
+    val pakete = FakePaketgeraet()
+    val apps = FakeAppablage()
     val ablage = FakeFristablage()
     val meldung = FakeFristmeldung()
     var boot: Long? = 7L
@@ -86,6 +91,7 @@ private class FristWelt(
         uhr,
         pin,
         Pfadumgebung(FakeReaktionsSpeicher()) { true },
+        pakete = Paketumgebung(pakete, apps),
         frist = umgebung,
     )
     val fristen: Fristpfad get() = pfad.fristen
@@ -99,6 +105,14 @@ private class FristWelt(
     fun lockern(id: String, frist: Frist = Frist.STD_1): Ergebnis {
         val a = Auftrag.Einzeln(KatalogId(id), false, Herkunft.OBERFLAECHE)
         return fristen.lockern(a, Freigabe(nachweis(ids(id), a)), fakten, frist)
+    }
+
+    fun appLockern(auftrag: Auftrag.Appauftrag, frist: Frist = Frist.STD_1): Ergebnis =
+        fristen.lockern(auftrag, Freigabe(nachweis(emptySet(), auftrag)), fakten, frist)
+
+    fun pausiert(paket: String) {
+        pakete.pausiert += paket
+        apps.stand = apps.stand.copy(pausiert = apps.stand.pausiert + paket)
     }
 
     fun faellige(): Fristbericht = fristen.zuruecknehmenFaellige(fakten)
@@ -427,6 +441,123 @@ class FristTest {
         val b = w.fristen.jetztZuruecknehmen(1L, w.fakten)
         assertEquals(listOf(1L), b.zurueckgenommen)
         assertTrue(credentials in w.speicher.soll.ids)
+    }
+
+    // --- Befristete App-Ausnahmen ------------------------------------------------------------------------------
+
+    @Test
+    fun `befristete App-Freigabe pausiert nach Ablauf wieder und liest Geraet und Listen bestaetigt`() {
+        val w = FristWelt()
+        val paket = "org.a"
+        w.pausiert(paket)
+        val a = Auftrag.Pakete(setOf(paket), pausieren = false, Herkunft.OBERFLAECHE)
+        assertInstanceOf(Ergebnis.Ausgefuehrt::class.java, w.appLockern(a))
+        assertFalse(paket in w.pakete.pausiert)
+        assertEquals(setOf(paket), w.apps.stand.freigegeben)
+        assertEquals(AppFrist(AppFristart.FREIGABE, paket), w.ablage.eintraege.single().app)
+
+        w.uhr.weiter(Frist.STD_1.ms)
+        val b = w.faellige()
+        assertTrue(b.ok) { "$b" }
+        assertEquals(listOf(1L), b.zurueckgenommen)
+        assertTrue(paket in w.pakete.pausiert)
+        assertEquals(setOf(paket), w.apps.stand.pausiert)
+        assertTrue(w.apps.stand.freigegeben.isEmpty())
+        assertTrue(w.ablage.eintraege.isEmpty())
+    }
+
+    @Test
+    fun `befristetes Vertrauen wird nach Ablauf ohne PIN zurueckgenommen`() {
+        val w = FristWelt()
+        val a = Auftrag.Vertrauen("org.a", vertraut = true, Herkunft.OBERFLAECHE)
+        assertInstanceOf(Ergebnis.Ausgefuehrt::class.java, w.appLockern(a))
+        assertEquals(setOf("org.a"), w.apps.stand.vertraut)
+        w.uhr.weiter(Frist.STD_1.ms)
+        assertTrue(w.faellige().ok)
+        assertTrue(w.apps.stand.vertraut.isEmpty())
+        assertTrue(w.ablage.eintraege.isEmpty())
+    }
+
+    @Test
+    fun `Rechte Mobilfunk und Browser sind keine befristeten App-Ausnahmen`() {
+        val w = FristWelt()
+        val auftraege = listOf(
+            Auftrag.Rechte("org.a", null, entziehen = false, Herkunft.OBERFLAECHE),
+            Auftrag.Mobildaten("org.a", sperren = false, Herkunft.OBERFLAECHE),
+            Auftrag.Browser("org.a", haerten = false, Herkunft.OBERFLAECHE),
+        )
+        auftraege.forEach { assertInstanceOf(Ergebnis.Verweigert::class.java, w.appLockern(it)) }
+        assertTrue(w.ablage.eintraege.isEmpty())
+        assertTrue(w.pakete.aufrufe.isEmpty())
+        assertTrue(w.apps.stand.vertraut.isEmpty())
+    }
+
+    @Test
+    fun `unlesbarer App-Zustand faellt nie auf eine unbefristete Freigabe zurueck`() {
+        val w = FristWelt()
+        w.pausiert("org.a")
+        w.apps.kaputt = true
+        val a = Auftrag.Pakete(setOf("org.a"), pausieren = false, Herkunft.OBERFLAECHE)
+        assertInstanceOf(Ergebnis.Abgebrochen::class.java, w.appLockern(a))
+        assertTrue("org.a" in w.pakete.pausiert)
+        assertTrue(w.ablage.eintraege.isEmpty())
+    }
+
+    @Test
+    fun `gescheiterte App-Ruecknahme behaelt den Merker und wiederholt spaeter`() {
+        val w = FristWelt()
+        val paket = "org.a"
+        w.pausiert(paket)
+        val a = Auftrag.Pakete(setOf(paket), pausieren = false, Herkunft.OBERFLAECHE)
+        w.appLockern(a)
+        w.pakete.nichtPausierbar = setOf(paket)
+        w.uhr.weiter(Frist.STD_1.ms)
+        val fehlgeschlagen = w.faellige()
+        assertFalse(fehlgeschlagen.ok)
+        assertEquals(1, w.ablage.eintraege.single().versuche)
+        assertFalse(paket in w.pakete.pausiert)
+
+        w.pakete.nichtPausierbar = emptySet()
+        w.uhr.weiter(Fristpfad.WIEDERHOLUNG_MS)
+        assertTrue(w.faellige().ok)
+        assertTrue(paket in w.pakete.pausiert)
+        assertTrue(w.ablage.eintraege.isEmpty())
+    }
+
+    @Test
+    fun `Abbruch einer App-Frist bindet die PIN an den urspruenglichen App-Auftrag`() {
+        val w = FristWelt()
+        val a = Auftrag.Vertrauen("org.a", vertraut = true, Herkunft.OBERFLAECHE)
+        w.appLockern(a)
+        val nr = w.ablage.eintraege.single().nr
+        assertEquals(a, w.fristen.bindung(nr))
+        assertEquals(Fristantwort.BrauchtFrischePin(emptySet()), w.fristen.abbrechen(nr, Freigabe.KEINE))
+        val falsch = Auftrag.Vertrauen("org.andere", vertraut = true, Herkunft.OBERFLAECHE)
+        val falscherNachweis = w.nachweis(emptySet(), falsch)
+        assertInstanceOf(
+            Fristantwort.BrauchtFrischePin::class.java,
+            w.fristen.abbrechen(nr, Freigabe(falscherNachweis)),
+        )
+        val nachweis = w.nachweis(w.fristen.umfang(nr), w.fristen.bindung(nr))
+        assertEquals(Fristantwort.Erledigt, w.fristen.abbrechen(nr, Freigabe(nachweis)))
+        assertEquals(setOf("org.a"), w.apps.stand.vertraut)
+        assertTrue(w.ablage.eintraege.isEmpty())
+    }
+
+    @Test
+    fun `spaetere dauerhafte App-Entscheidung loest den alten Merker ab`() {
+        val w = FristWelt()
+        val a = Auftrag.Vertrauen("org.a", vertraut = true, Herkunft.OBERFLAECHE)
+        w.appLockern(a)
+        val nachweis = w.nachweis(emptySet(), a)
+        assertInstanceOf(
+            Ergebnis.Ausgefuehrt::class.java,
+            w.pfad.ausfuehren(a, Freigabe(nachweis), w.fakten),
+        )
+        assertTrue(w.ablage.eintraege.isEmpty())
+        w.uhr.weiter(Frist.STD_24.ms)
+        assertTrue(w.faellige().zurueckgenommen.isEmpty())
+        assertEquals(setOf("org.a"), w.apps.stand.vertraut)
     }
 
     // --- Protokoll --------------------------------------------------------------------------------------------

@@ -8,6 +8,9 @@ import de.ble1st.vigil.kern.ereignis.Ereignisart
 import de.ble1st.vigil.kern.ereignis.Meldetexte
 import de.ble1st.vigil.kern.ereignis.Meldeziel
 import de.ble1st.vigil.kern.ereignis.Mitteilung
+import de.ble1st.vigil.kern.ioc.IocArt
+import de.ble1st.vigil.kern.ioc.IocBestand
+import de.ble1st.vigil.kern.ioc.IocEintrag
 import de.ble1st.vigil.kern.modell.Auftrag
 import de.ble1st.vigil.kern.modell.Freigabe
 import de.ble1st.vigil.kern.modell.Herkunft
@@ -40,7 +43,15 @@ class AppWaechterTest {
         val mitteilungen = mutableListOf<Mitteilung>()
         var zeroTrustAn = true
         var guardAn = true
-        val quellen = Appquellen({ apps }, { pfad.apps.lesen() }, Beispiele.VIGIL, { mitteilungen += it })
+        var iocStand = IocBestand()
+        var iocLesbar = true
+        val quellen = Appquellen(
+            { apps },
+            { pfad.apps.lesen() },
+            Beispiele.VIGIL,
+            { mitteilungen += it },
+            ioc = { if (iocLesbar) iocStand else error("IOC unlesbar") },
+        )
         val zeroTrust = ZeroTrustWaechter(quellen, w.umgebung, { zeroTrustAn }, { setOf(SMS) }) { p ->
             pfad.ausfuehren(Auftrag.Pakete(setOf(p), pausieren = true, herkunft = Herkunft.REAKTION))
         }
@@ -475,6 +486,74 @@ class AppWaechterTest {
         assertEquals("CAMERA", AppBewerter.kurz(KAMERA))
     }
 
+    @Test
+    fun `Gefährliche Rechtekombinationen werden erkannt, Einzelrechte und System-Apps nicht`() {
+        val av = app("av", angefordert = setOf(KAMERA, MIKRO))
+        assertEquals(setOf(Appbefund.KAMERA_MIKROFON), AppBewerter.befunde(av, null))
+        assertTrue(AppBewerter.verdaechtig(av))
+
+        val funk = app(
+            "funk",
+            angefordert = setOf(STANDORT, "android.permission.BLUETOOTH_SCAN"),
+        )
+        assertEquals(setOf(Appbefund.STANDORT_BLUETOOTH), AppBewerter.befunde(funk, null))
+        val nurHintergrund = app(
+            "hintergrund",
+            angefordert = setOf("android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.BLUETOOTH_SCAN"),
+        )
+        assertTrue(AppBewerter.befunde(nurHintergrund, null).isEmpty())
+
+        val nachrichten = app(
+            "nachrichten",
+            angefordert = setOf("android.permission.READ_SMS", "android.permission.READ_CONTACTS"),
+        )
+        assertEquals(setOf(Appbefund.SMS_KONTAKTE), AppBewerter.befunde(nachrichten, null))
+
+        val eingriff = app("eingriff", overlay = true, bedienungshilfe = true)
+        assertEquals(
+            setOf(Appbefund.OVERLAY, Appbefund.BEDIENUNGSHILFE, Appbefund.OVERLAY_BEDIENUNGSHILFE),
+            AppBewerter.befunde(eingriff, null),
+        )
+        assertTrue(AppBewerter.befunde(app("einzeln", angefordert = setOf(KAMERA)), null).isEmpty())
+        assertTrue(
+            AppBewerter.rechteKombinationen(app("system", system = true, angefordert = setOf(KAMERA, MIKRO)))
+                .isEmpty(),
+        )
+    }
+
+    @Test
+    fun `IOC Treffer werden nach der Grundlinie genau einmal gemeldet`() {
+        val signatur = "AA".repeat(32)
+        val welt = Welt(listOf(app("org.ioc").copy(signatur = signatur)))
+        welt.pruefung.laufen()
+        assertTrue(welt.w.ereignisse.isEmpty())
+        welt.iocStand = IocBestand(
+            serie = 1L,
+            gueltigBisWandMs = Long.MAX_VALUE,
+            indikatoren = listOf(
+                IocEintrag(IocArt.PAKET, "org.ioc"),
+                IocEintrag(IocArt.SIGNATUR_SHA256, signatur.lowercase()),
+            ),
+        )
+        welt.pruefung.laufen()
+        val ereignis = welt.w.ereignisse.single()
+        assertTrue(ereignis.nutzlast.getValue(BEFUND).contains(Appbefund.IOC_PAKET.text))
+        assertTrue(ereignis.nutzlast.getValue(BEFUND).contains(Appbefund.IOC_SIGNATUR.text))
+        welt.pruefung.laufen()
+        assertEquals(1, welt.w.ereignisse.size)
+    }
+
+    @Test
+    fun `IOC System-Apps bleiben ausgenommen und abgelaufene oder unlesbare Listen sind ein Ausfall`() {
+        val indikatoren = listOf(IocEintrag(IocArt.PAKET, "org.ioc"))
+        assertTrue(IocAppAbgleich.befunde(app("org.ioc", system = true), indikatoren).isEmpty())
+        val welt = Welt(listOf(app("org.ioc")))
+        welt.iocStand = IocBestand(serie = 1L, gueltigBisWandMs = 0L, indikatoren = indikatoren)
+        assertTrue(welt.pruefung.laufen().ausfall.orEmpty().contains("abgelaufen"))
+        welt.iocLesbar = false
+        assertTrue(welt.pruefung.laufen().ausfall.orEmpty().contains("nicht lesbar"))
+    }
+
     private companion object {
         const val SMS = "com.sms.app"
         const val KAMERA = "android.permission.CAMERA"
@@ -507,6 +586,7 @@ class AppWaechterTest {
             quelle: Appquelle = Appquelle.STORE,
             startsymbol: Boolean = true,
             overlay: Boolean = false,
+            bedienungshilfe: Boolean = false,
             angefordert: Set<String> = emptySet(),
             gewaehrt: Set<String> = emptySet(),
         ) = App(
@@ -516,6 +596,7 @@ class AppWaechterTest {
             quelle = quelle,
             startsymbol = startsymbol,
             overlay = overlay,
+            bedienungshilfe = bedienungshilfe,
             angefordert = angefordert,
             gewaehrt = gewaehrt,
         )

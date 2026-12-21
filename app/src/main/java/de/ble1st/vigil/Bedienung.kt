@@ -1,8 +1,10 @@
 package de.ble1st.vigil
 
 import android.app.KeyguardManager
+import android.app.LocaleManager
 import android.content.Context
 import android.net.Uri
+import android.os.LocaleList
 import android.util.Log
 import de.ble1st.vigil.daten.export.Exportleser
 import de.ble1st.vigil.daten.schluessel.Biometriebereitschaft
@@ -20,6 +22,8 @@ import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.frist.Fristantwort
 import de.ble1st.vigil.kern.frist.Fristanzeige
 import de.ble1st.vigil.kern.frist.Fristbericht
+import de.ble1st.vigil.kern.ioc.IocFormat
+import de.ble1st.vigil.kern.ioc.IocPruefung
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.modell.Anfrage
 import de.ble1st.vigil.kern.modell.Auftrag
@@ -49,14 +53,21 @@ import de.ble1st.vigil.kern.sicherheit.PinSetzung
 import de.ble1st.vigil.kern.sicherheit.Pinantwort
 import de.ble1st.vigil.kern.update.Updatepruefung
 import de.ble1st.vigil.kern.update.Updateregeln
+import de.ble1st.vigil.kern.waechter.Grundlinie
+import de.ble1st.vigil.kern.waechter.Vertrauensruecknahme
 import de.ble1st.vigil.kern.waechter.Waechter
 import de.ble1st.vigil.laufzeit.takt.Fristtakte
 import de.ble1st.vigil.ui.Oberflaeche
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensart
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
+import de.ble1st.vigil.ui.einstellungen.AppSprache
 import de.ble1st.vigil.ui.einstellungen.Betriebsbild
 import de.ble1st.vigil.ui.einstellungen.Checklistenlage
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
 import de.ble1st.vigil.ui.einstellungen.Einstellungslage
+import de.ble1st.vigil.ui.einstellungen.IocBild
 import de.ble1st.vigil.ui.einstellungen.Leihnutzerantwort
 import de.ble1st.vigil.ui.einstellungen.Updatebild
 import de.ble1st.vigil.ui.nachweis.Biometriezugang
@@ -99,6 +110,8 @@ class Bedienung(
     private val gesamtlauf: Gesamtlauf = Gesamtlauf(d::gesamtlaufEinreihen),
 ) : Oberflaeche {
     override val bildschirmschutz: Boolean get() = Fensterregeln.bildschirmschutz(app)
+
+    private val iocDienst = IocDienst(d)
 
     /** M6-D2 Befund 2: jede Protokollzeile zählt hoch – die Startseite liest im Vordergrund neu. */
     private val lageZaehler = kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -209,6 +222,49 @@ class Bedienung(
             d.aenderungen.ausfuehren(auftrag, freigabe, d.fakten)
         }.also { gesamtlauf.nachAuftrag(auftrag, it) }
 
+    override suspend fun ausnahmenlage(): Ausnahmenlage? = strang(null) { lagen.ausnahmen() }
+
+    override suspend fun vertrauenEntziehen(schluessel: Vertrauensschluessel): Boolean = strang(false) {
+        val id = schluessel.id
+        val ok = when (schluessel.art) {
+            Vertrauensart.APP -> {
+                val auftrag = Auftrag.Vertrauen(id, false, Herkunft.OBERFLAECHE)
+                val ergebnis = d.aenderungen.ausfuehren(auftrag, Freigabe.KEINE, d.fakten)
+                gesamtlauf.nachAuftrag(auftrag, ergebnis)
+                ergebnis is Ergebnis.Ausgefuehrt
+            }
+            Vertrauensart.NETZ -> {
+                val alt = d.daten.netzverkehr.lesen().getOrThrow()
+                val neu = Vertrauensruecknahme.netz(alt, id) ?: return@strang false
+                d.daten.netzverkehr.aendern(d.uhr.wandMs()) { neu }.isSuccess
+            }
+            Vertrauensart.WLAN -> grundlinieEntziehen(Waechter.WLAN_SICHERHEIT, id, Vertrauensruecknahme::wlan)
+            Vertrauensart.DISPLAY -> grundlinieEntziehen(
+                Waechter.BILDSCHIRM_UEBERTRAGUNG,
+                id,
+                Vertrauensruecknahme::display,
+            )
+            Vertrauensart.WERKZEUG -> grundlinieEntziehen(
+                Waechter.EINGRIFFSWERKZEUGE,
+                id,
+                Vertrauensruecknahme::werkzeug,
+            )
+            Vertrauensart.ZUBEHOER -> d.daten.zubehoer.vertrauen(id, false).getOrDefault(false)
+        }
+        if (ok) d.nachweis.notieren("Vertrauen entzogen (${schluessel.art.name}): $id")
+        ok
+    }
+
+    private fun grundlinieEntziehen(
+        waechter: Waechter,
+        id: String,
+        entziehen: (Grundlinie, String) -> Grundlinie?,
+    ): Boolean {
+        val alle = d.daten.grundlinien.lesen()
+        val neu = alle.von(waechter)?.let { entziehen(it, id) }
+        return neu?.let { d.daten.grundlinien.schreiben(alle.mit(waechter, it)).isSuccess } == true
+    }
+
     // --- F1: befristete Lockerung ---
 
     /** Wie [ausfuehren], aber vorgemerkt mit [frist]; danach plant der Takt die Rücknahme (`Fristtakte`). */
@@ -226,7 +282,7 @@ class Bedienung(
     override suspend fun fristNachweisbedarf(nr: Long): Pair<Set<KatalogId>, Auftrag>? = strang(null) {
         val umfang = d.aenderungen.fristen.umfang(nr)
         val bindung = d.aenderungen.fristen.bindung(nr)
-        if (umfang.isEmpty() || bindung == null) null else umfang to bindung
+        if (bindung == null) null else umfang to bindung
     }
 
     override suspend fun fristAbbrechen(nr: Long, freigabe: Freigabe): Fristantwort =
@@ -246,8 +302,12 @@ class Bedienung(
 
     /** Nach einer neuen oder verlängerten Frist die verzögerte Einmal-Arbeit auf den nächsten Termin setzen. */
     private suspend fun fristTerminPlanen() {
-        val ms = strang<Long?>(null) { d.fristlauf.naechsterTerminMs() } ?: return
-        Fristtakte.planen(app, ms)
+        val ms = strang<Long?>(null) { d.fristlauf.naechsterTerminMs() }
+        if (ms == null) {
+            Fristtakte.abbrechen(app)
+        } else {
+            Fristtakte.planen(app, ms)
+        }
     }
 
     // --- Einführung ---
@@ -370,11 +430,21 @@ class Bedienung(
             anzeigeIst = Einstellwerte.ANZEIGE_IDS.associateWith { id -> runCatching { d.geraet.ist(id) }.getOrNull() },
             // B-01: nach dem Lesen der Werte (oben) – ein ungültiger Anzeigetext gilt als leer, die Seite sagt es.
             anzeigeVerworfen = d.daten.werte.anzeigeVerworfen,
+            sprache = AppSprache.aus(
+                app.getSystemService(LocaleManager::class.java)?.applicationLocales?.toLanguageTags().orEmpty(),
+            ),
         )
     }
 
     override suspend fun hinweiseSetzen(an: Boolean): Boolean =
         strang(false) { d.daten.oberflaeche.hinweiseSetzen(an).isSuccess }
+
+    override suspend fun spracheSetzen(sprache: AppSprache): Boolean = strang(false) {
+        val manager = app.getSystemService(LocaleManager::class.java) ?: return@strang false
+        val gewuenscht = sprache.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
+        manager.applicationLocales = gewuenscht
+        manager.applicationLocales.toLanguageTags() == gewuenscht.toLanguageTags()
+    }
 
     override suspend fun pinAendern(alt: CharArray, neu: CharArray, wiederholung: CharArray): PinAenderung =
         strang<PinAenderung>(PinAenderung.NichtSpeicherbar) { d.nachweis.pinAendern(alt, neu, wiederholung) }
@@ -600,7 +670,7 @@ class Bedienung(
                     Log.i(TAKT, "Automatik-Einstellungen: $plan")
                 }
             }
-        }
+        }.also { if (it == Pinantwort.Bestanden) fristTerminPlanen() }
 
     /** D1-3: nur AOA-Zubehör wird vertraut; frische PIN im selben Vorgang. */
     override suspend fun zubehoerVertrauen(pin: CharArray, schluessel: String): Pinantwort =
@@ -756,6 +826,25 @@ class Bedienung(
         strang<Pinantwort>(Pinantwort.NichtPruefbar) { d.update.installierenMitPin(pin) }
 
     override suspend fun updateVerwerfen() = strang(Unit) { d.update.verwerfen() }
+
+    override suspend fun iocBild(): IocBild? = strang(null) { iocDienst.bild() }
+
+    override suspend fun iocPruefen(quelle: Uri): IocPruefung? =
+        Dateieingang.kopie(eingang, "ioc-", IocFormat.MAX_BYTES, {
+            app.contentResolver.openInputStream(quelle)
+        }).let { kopie -> strang(null) { iocDienst.pruefenDatei(kopie) } }
+
+    override suspend fun iocImportierenMitPin(pin: CharArray): Pinantwort =
+        strang(Pinantwort.NichtPruefbar) { iocDienst.importierenMitPin(pin) }
+
+    override suspend fun iocSchluesselPruefen(text: String): String? = strang(null) {
+        iocDienst.schluesselFingerabdruck(text)
+    }
+
+    override suspend fun iocSchluesselMitPin(pin: CharArray, text: String): Pinantwort =
+        strang(Pinantwort.NichtPruefbar) { iocDienst.schluesselMitPin(pin, text) }
+
+    override suspend fun iocVerwerfen() = strang(Unit) { iocDienst.verwerfen() }
 
     // --- Info (M7, #59/#60, Backup, #62) ---
 

@@ -24,7 +24,8 @@ class MeldetexteTest {
         Ereignisart.TRACKER_NEU, Ereignisart.EINGRIFFSWERKZEUG, Ereignisart.EINGRIFF_INDIZ,
         Ereignisart.KAMERA_BEI_SPERRE, Ereignisart.MIKROFON_BEI_SPERRE, Ereignisart.BILDSCHIRM_UEBERTRAGUNG,
         Ereignisart.WLAN_UNSICHER, Ereignisart.WLAN_ZWILLING, Ereignisart.NETZ_NEUE_ZIELE, Ereignisart.NETZ_BEI_SPERRE,
-        Ereignisart.NETZ_DNS_UMGEHUNG,
+        Ereignisart.NETZ_DNS_UMGEHUNG, Ereignisart.PROFIL_GEAENDERT,
+        Ereignisart.VPN_GEAENDERT, Ereignisart.SIM_ABO_GEAENDERT, Ereignisart.FUNK_HERABSTUFUNG,
     )
 
     /** M5-D3-Befund 4: jede der 33 Arten hat einen echten Klartext – nie leer, nie aus dem Enum-Namen gebaut. */

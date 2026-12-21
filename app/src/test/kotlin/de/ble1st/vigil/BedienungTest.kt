@@ -1,9 +1,11 @@
 package de.ble1st.vigil
 
+import android.app.LocaleManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.protokoll.Lesemarke
+import de.ble1st.vigil.ui.einstellungen.AppSprache
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +51,25 @@ class BedienungTest {
             assertFalse(checkNotNull(b.schutzlage()).hinweise)
             assertTrue(b.hinweiseSetzen(true))
             assertTrue(b.einstellungslage().hinweise)
+        }
+    }
+
+    @Test
+    fun `App-Sprache ueber LocaleManager setzen und zuruecklesen`() {
+        runBlocking {
+            val manager = app.getSystemService(LocaleManager::class.java)
+            try {
+                assertTrue(b.spracheSetzen(AppSprache.DEUTSCH))
+                assertEquals("de", manager.applicationLocales.toLanguageTags())
+                assertEquals(AppSprache.DEUTSCH, b.einstellungslage().sprache)
+                assertTrue(b.spracheSetzen(AppSprache.ENGLISCH))
+                assertEquals("en", manager.applicationLocales.toLanguageTags())
+                assertEquals(AppSprache.ENGLISCH, b.einstellungslage().sprache)
+            } finally {
+                assertTrue(b.spracheSetzen(AppSprache.SYSTEM))
+            }
+            assertTrue(manager.applicationLocales.isEmpty)
+            assertEquals(AppSprache.SYSTEM, b.einstellungslage().sprache)
         }
     }
 

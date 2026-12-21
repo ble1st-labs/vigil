@@ -1,5 +1,17 @@
 # Änderungen
 
+## Unveröffentlicht (Entwicklungsstand devel, 21.12.2026)
+
+- **#21 VPN-/Proxy-Wächter:** meldet ein neu aktiviertes VPN, Always-on-VPN oder einen System-Proxy – nur Zustands-
+  wechsel, nie Verkehrs- oder Zielinhalte; Always-on-VPN einer fremden App bleibt unsichtbar (öffentliche API).
+  Neue Ereignisart `VPN_GEAENDERT`, neuer Wächter „VPN und Proxy“.
+- **#22 SIM-/eSIM-Abo-Wächter:** meldet neue, entfernte und aktivierte Abos je SIM-Slot; gespeichert wird nur die
+  Slot-Nummer, nie Rufnummer, IMEI oder ICCID. Neue Ereignisart `SIM_ABO_GEAENDERT`, neuer Wächter „SIM-Abos“.
+- **#23 Mobilfunk-Herabstufungs-Wächter:** meldet herabgestufte Mobilfunk-Generationen und unerwartetes Roaming;
+  keine Funkzellen, Standorte oder Zell-IDs. Neue Ereignisart `FUNK_HERABSTUFUNG`, neuer Wächter „Mobilfunk-Stufe“.
+- **CI-Fix:** Lint-Fehler `MissingPermission` bei `UserManager.userCount` im Profil-Leser unterdrückt und begründet
+  (`Systemleser.kt`), der Prüflauf von PR #117 war daran gescheitert.
+
 ## 1.2.11 – CI/CD-Auto-Build (versionCode 60) – 17.12.2026
 
 **Version 1.2.11 (versionCode 60).** Automatisch von der CI/CD-Pipeline erzeugt.

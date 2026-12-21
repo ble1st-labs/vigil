@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import de.ble1st.vigil.design.VigilTheme
+import de.ble1st.vigil.kern.frist.AppFristart
+import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.waechter.Appregel
 import de.ble1st.vigil.kern.waechter.Appzustand
 import de.ble1st.vigil.ui.schutz.AppsInhalt
@@ -95,6 +97,32 @@ class AppsRegelnComposeTest {
         regel.onNodeWithTag("geschuetzt").performScrollTo().assertExists()
         regel.onNodeWithTag("pausieren").assertDoesNotExist()
         regel.onNodeWithTag("regel_RECHT_CAMERA_VERBOTEN").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Detail - Fristchips rufen nur Freigabe und Vertrauen mit gewaehlter Dauer auf`() {
+        val gesehen = mutableListOf<Triple<String, AppFristart, Frist>>()
+        val app = normal.copy(pausiert = true, vonVigilPausiert = true)
+        detail(app, Appsaktionen(befristet = { zeile, art, frist ->
+            gesehen += Triple(zeile.paket, art, frist)
+        }))
+        regel.onNodeWithTag("app_frist_freigabe_STD_1").performScrollTo().performClick()
+        regel.onNodeWithTag("app_frist_vertrauen_MIN_15").performScrollTo().performClick()
+        assertEquals(
+            listOf(
+                Triple(app.paket, AppFristart.FREIGABE, Frist.STD_1),
+                Triple(app.paket, AppFristart.VERTRAUEN, Frist.MIN_15),
+            ),
+            gesehen,
+        )
+    }
+
+    @Test
+    fun `Detail - ohne zulässige Ausnahme gibt es keine Fristchips`() {
+        detail(normal.copy(vertraut = true))
+        regel.onNodeWithTag("app_frist_hinweis").assertDoesNotExist()
+        regel.onNodeWithTag("app_frist_freigabe_STD_1").assertDoesNotExist()
+        regel.onNodeWithTag("app_frist_vertrauen_STD_1").assertDoesNotExist()
     }
 
     @Test

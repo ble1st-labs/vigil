@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.ble1st.vigil.design.VigilAbstand
 import de.ble1st.vigil.design.komponenten.VigilKarte
+import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.frist.Fristanzeige
 import de.ble1st.vigil.kern.modell.KatalogId
@@ -59,7 +60,12 @@ fun FristListeInhalt(z: FristZustand, a: Fristaktionen, nurIds: Set<KatalogId>? 
 private fun Fristkarte(f: Fristanzeige, laeuft: Boolean, a: Fristaktionen) {
     VigilKarte(modifier = Modifier.testTag("frist_${f.nr}")) {
         Text(
-            f.ids.sortedBy { it.wert }.map { richtlinienName(it) }.joinToString(", "),
+            f.app?.let {
+                stringResource(
+                    if (it.art == AppFristart.FREIGABE) R.string.frist_app_freigabe else R.string.frist_app_vertrauen,
+                    it.paket,
+                )
+            } ?: f.ids.sortedBy { it.wert }.map { richtlinienName(it) }.joinToString(", "),
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(restText(f), style = MaterialTheme.typography.bodyMedium)
@@ -67,7 +73,17 @@ private fun Fristkarte(f: Fristanzeige, laeuft: Boolean, a: Fristaktionen) {
             onClick = { a.jetzt(f.nr) },
             enabled = !laeuft,
             modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("frist_jetzt_${f.nr}"),
-        ) { Text(stringResource(R.string.frist_jetzt)) }
+        ) {
+            Text(
+                stringResource(
+                    when (f.app?.art) {
+                        AppFristart.FREIGABE -> R.string.frist_jetzt_app_freigabe
+                        AppFristart.VERTRAUEN -> R.string.frist_jetzt_app_vertrauen
+                        null -> R.string.frist_jetzt
+                    },
+                ),
+            )
+        }
         OutlinedButton(
             onClick = { a.abbrechen(f.nr) },
             enabled = !laeuft,
@@ -90,8 +106,11 @@ private fun Fristkarte(f: Fristanzeige, laeuft: Boolean, a: Fristaktionen) {
 
 @Composable
 private fun restText(f: Fristanzeige): String = when {
+    f.versuche > 0 && f.restMs == 0L && f.app != null -> stringResource(R.string.frist_wiederholung_app)
     f.versuche > 0 && f.restMs == 0L -> stringResource(R.string.frist_wiederholung)
+    f.restMs == 0L && f.app != null -> stringResource(R.string.frist_faellig_app)
     f.restMs == 0L -> stringResource(R.string.frist_faellig)
+    f.app != null -> stringResource(R.string.frist_rest_app, Fristrest.text(f.restMs))
     else -> stringResource(R.string.frist_rest, Fristrest.text(f.restMs))
 }
 

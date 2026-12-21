@@ -53,6 +53,8 @@
     <string name="zweck_codes">Codes für den Rückweg ohne PIN.</string>
     <string name="seite_update">Update</string>
     <string name="zweck_update">Vigil aus einer Datei aktualisieren.</string>
+    <string name="seite_ioc">IOC-Import</string>
+    <string name="zweck_ioc">Signierte Offline-Indikatoren für die App-Prüfung importieren.</string>
     <string name="seite_info">Info</string>
     <string name="zweck_info">Version, Integrität und Geräteeigentümer-Status.</string>
     <string name="seite_lizenzen">Lizenzen</string>

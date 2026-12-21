@@ -1,6 +1,7 @@
 package de.ble1st.vigil.kern.frist
 
 import de.ble1st.vigil.kern.aenderung.Ergebnis
+import de.ble1st.vigil.kern.aenderung.Paketumgebung
 import de.ble1st.vigil.kern.katalog.Katalog
 import de.ble1st.vigil.kern.modell.Auftrag
 import de.ble1st.vigil.kern.modell.Freigabe
@@ -34,6 +35,7 @@ internal sealed interface Ruecknahmestand {
 internal class Ruecknahme(
     private val geraet: Geraet,
     private val soll: SollSpeicher,
+    private val pakete: Paketumgebung,
     private val ausfuehren: (Auftrag, Freigabe, FaktenQuelle) -> Ergebnis,
 ) {
     fun zuruecknehmen(e: Fristeintrag, fakten: FaktenQuelle): Ruecknahmestand =
@@ -42,6 +44,7 @@ internal class Ruecknahme(
         }
 
     private fun lauf(e: Fristeintrag, fakten: FaktenQuelle): Ruecknahmestand {
+        e.app?.let { return appLauf(e, it, fakten) }
         val ergebnisse = mutableListOf<Ergebnis>()
         val frp = runCatching { fakten.fakten().frpKonten }.getOrNull()
         var rest = verbleibend(e.ids)
@@ -58,6 +61,29 @@ internal class Ruecknahme(
         } else {
             Ruecknahmestand.Offen(e.copy(ids = rest, versuche = e.versuche + 1), grund(ergebnisse))
         }
+    }
+
+    private fun appLauf(e: Fristeintrag, app: AppFrist, fakten: FaktenQuelle): Ruecknahmestand {
+        val ergebnis = ausfuehren(app.ruecknahme(), Freigabe.KEINE, fakten)
+        val bestaetigt = when (app.art) {
+            AppFristart.FREIGABE -> runCatching {
+                val stand = pakete.apps.lesen()
+                pakete.geraet.pausiert(app.paket) == true &&
+                    app.paket in stand.pausiert && app.paket !in stand.freigegeben
+            }.getOrDefault(false)
+            AppFristart.VERTRAUEN -> runCatching {
+                app.paket !in pakete.apps.lesen().vertraut
+            }.getOrDefault(false)
+        }
+        val erledigt = ergebnis is Ergebnis.Ausgefuehrt && ergebnis.abbruch == null &&
+            ergebnis.sollBestaetigt && bestaetigt
+        if (erledigt) return Ruecknahmestand.Fertig
+        val grund = if (ergebnis is Ergebnis.Ausgefuehrt && !bestaetigt) {
+            ergebnis.abbruch ?: "Rücklesen nicht bestätigt"
+        } else {
+            grund(listOf(ergebnis))
+        }
+        return Ruecknahmestand.Offen(e.copy(versuche = e.versuche + 1), grund)
     }
 
     private fun einzel(id: KatalogId) = Auftrag.Einzeln(id, an = true, herkunft = Herkunft.REAKTION)

@@ -17,4 +17,11 @@
     <string name="frist_verlaengern">Verlängern (mit PIN)</string>
     <string name="frist_nicht_moeglich">Die Frist ließ sich nicht vormerken. Es wurde nichts gelockert.</string>
     <string name="frist_ausfall">Eine befristete Lockerung konnte nicht zurückgenommen werden. Vigil versucht es erneut.</string>
+    <string name="frist_app_freigabe">App-Freigabe: %1$s</string>
+    <string name="frist_app_vertrauen">App-Vertrauen: %1$s</string>
+    <string name="frist_rest_app">Endet in %1$s</string>
+    <string name="frist_faellig_app">Wird jetzt zurückgenommen</string>
+    <string name="frist_wiederholung_app">Die Rücknahme ist gescheitert. Vigil versucht es erneut.</string>
+    <string name="frist_jetzt_app_freigabe">Jetzt wieder pausieren</string>
+    <string name="frist_jetzt_app_vertrauen">Vertrauen jetzt entziehen</string>
 </resources>

@@ -83,6 +83,10 @@ object Kerntexte {
         Waechter.BILDSCHIRM_UEBERTRAGUNG -> R.string.kt_w_bildschirm_uebertragung
         Waechter.WLAN_SICHERHEIT -> R.string.kt_w_wlan_sicherheit
         Waechter.NETZ_AUSWERTUNG -> R.string.kt_w_netz_auswertung
+        Waechter.PROFILE -> R.string.kt_w_profile
+        Waechter.VPN_PROXYS -> R.string.kt_w_vpn
+        Waechter.SIM_ABOS -> R.string.kt_w_sim_abos
+        Waechter.FUNKSTUFE -> R.string.kt_w_funkstufe
     }
 
     /** Wächter zu seinem Anzeigenamen (die „Quelle“ in Protokoll und Meldung); `null` = keiner dieser Namen. */
@@ -106,6 +110,12 @@ object Kerntexte {
         Appbefund.ADMIN -> R.string.kt_ab_admin
         Appbefund.INSTALLIEREN -> R.string.kt_ab_installieren
         Appbefund.NEUE_RECHTE -> R.string.kt_ab_neue_rechte
+        Appbefund.KAMERA_MIKROFON -> R.string.kt_ab_kamera_mikrofon
+        Appbefund.STANDORT_BLUETOOTH -> R.string.kt_ab_standort_bluetooth
+        Appbefund.SMS_KONTAKTE -> R.string.kt_ab_sms_kontakte
+        Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_ab_overlay_bedienungshilfe
+        Appbefund.IOC_PAKET -> R.string.kt_ab_ioc_paket
+        Appbefund.IOC_SIGNATUR -> R.string.kt_ab_ioc_signatur
     }
 
     @StringRes
@@ -149,7 +159,7 @@ object Kerntexte {
      * Titel einer Meldung je Ereignisart. `null` = kein fester Titel (Text kommt vom Erzeuger, etwa
      * `SICHERHEITSPROTOKOLL`) bzw. Name fehlt – dann gilt der Kern-Titel. Der Text darunter bleibt Kern-Text.
      */
-    @Suppress("CyclomaticComplexMethod") // flache Zuordnungstabelle (exhaustives `when` über Ereignisart)
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // flache Zuordnungstabelle (exhaustives `when` über Ereignisart)
     fun meldetitel(e: Ereignis): Lokaltext? = when (e.art) {
         Ereignisart.APP_AUFFAELLIG -> e.nutzlast[NAME]?.let { Lokaltext(R.string.kt_mt_app_auffaellig, it) }
         // C-3: der Name der Kennung ist selbst ein deutscher Kern-Text („Bluetooth-Name“) – mit übersetzen.
@@ -215,6 +225,10 @@ object Kerntexte {
         Ereignisart.NETZ_NEUE_ZIELE -> Lokaltext(R.string.kt_mt_netz_neue_ziele)
         Ereignisart.NETZ_BEI_SPERRE -> Lokaltext(R.string.kt_mt_netz_bei_sperre)
         Ereignisart.NETZ_DNS_UMGEHUNG -> Lokaltext(R.string.kt_mt_netz_dns_umgehung)
+        Ereignisart.PROFIL_GEAENDERT -> Lokaltext(R.string.kt_mt_profil_geaendert)
+        Ereignisart.VPN_GEAENDERT -> Lokaltext(R.string.kt_mt_vpn)
+        Ereignisart.SIM_ABO_GEAENDERT -> Lokaltext(R.string.kt_mt_sim_abo)
+        Ereignisart.FUNK_HERABSTUFUNG -> Lokaltext(R.string.kt_mt_funkstufe)
     }
 
     /** B-7: Titel eines Sicherheitsprotokoll-Tags; deutsch = `Sicherheitstag.titel`. */
@@ -326,6 +340,12 @@ object Appdetailtexte {
         Appbefund.ADMIN -> R.string.kt_abk_admin
         Appbefund.INSTALLIEREN -> R.string.kt_abk_installieren
         Appbefund.NEUE_RECHTE -> R.string.kt_abk_neue_rechte
+        Appbefund.KAMERA_MIKROFON -> R.string.kt_abk_kamera_mikrofon
+        Appbefund.STANDORT_BLUETOOTH -> R.string.kt_abk_standort_bluetooth
+        Appbefund.SMS_KONTAKTE -> R.string.kt_abk_sms_kontakte
+        Appbefund.OVERLAY_BEDIENUNGSHILFE -> R.string.kt_abk_overlay_bedienungshilfe
+        Appbefund.IOC_PAKET -> R.string.kt_abk_ioc_paket
+        Appbefund.IOC_SIGNATUR -> R.string.kt_abk_ioc_signatur
     }
 
     /** E-1: Quelle einer App ([Appquelle.text]) – dieselben Texte wie die Seite Apps. */

@@ -1,6 +1,7 @@
 package de.ble1st.vigil.kern.frist
 
 import de.ble1st.vigil.kern.aenderung.Ergebnis
+import de.ble1st.vigil.kern.aenderung.Paketumgebung
 import de.ble1st.vigil.kern.aenderung.Pfadprotokoll
 import de.ble1st.vigil.kern.aenderung.Vorgangskennung
 import de.ble1st.vigil.kern.modell.Auftrag
@@ -32,7 +33,13 @@ sealed interface Fristantwort {
 }
 
 /** Anzeige eines offenen Merkers: [restMs] bis zur Rücknahme (0 = fällig bzw. in Wiederholung). */
-data class Fristanzeige(val nr: Long, val ids: Set<KatalogId>, val restMs: Long, val versuche: Int)
+data class Fristanzeige(
+    val nr: Long,
+    val ids: Set<KatalogId>,
+    val restMs: Long,
+    val versuche: Int,
+    val app: AppFrist? = null,
+)
 
 /**
  * Ergebnis eines Rücknahme-Laufs.
@@ -79,17 +86,23 @@ class Fristpfad internal constructor(
     private val uhr: Uhr,
     private val frischePin: FrischePin,
     private val umgebung: Fristumgebung,
+    private val pakete: Paketumgebung,
     private val kennung: Vorgangskennung,
     ausfuehren: (Auftrag, Freigabe, FaktenQuelle) -> Ergebnis,
 ) {
     private val pfad: (Auftrag, Freigabe, FaktenQuelle) -> Ergebnis = ausfuehren
-    private val ruecknahme = Ruecknahme(geraet, soll, ausfuehren)
+    private val ruecknahme = Ruecknahme(geraet, soll, pakete, ausfuehren)
 
     /** Läuft gerade der Auftrag einer befristeten Lockerung (der Merker gehört dann zu ihm). */
     private var eigenerAuftrag = false
 
     /** Vorbereitete Lockerung: die zu lockernden IDs und die Wahl davor/danach. */
-    private class Vorbereitung(val ids: Set<KatalogId>, val vorher: Richtlinienwahl, val nachher: Richtlinienwahl)
+    private class Vorbereitung(
+        val ids: Set<KatalogId>,
+        val vorher: Richtlinienwahl,
+        val nachher: Richtlinienwahl,
+        val app: AppFrist? = null,
+    )
 
     /** Gelesener Merkerstand samt Neustartzähler. */
     private class Stand(val liste: List<Fristeintrag>, val boot: Long)
@@ -103,9 +116,12 @@ class Fristpfad internal constructor(
     fun lockern(auftrag: Auftrag, freigabe: Freigabe, fakten: FaktenQuelle, frist: Frist): Ergebnis {
         val vorgang = kennung.naechste()
         val richtlinie = auftrag is Auftrag.Einzeln || auftrag is Auftrag.Wahl
+        val app = auftrag as? Auftrag.Appauftrag
+        val appFrist = app?.lockert == true &&
+            (app is Auftrag.Pakete && !app.pausieren || app is Auftrag.Vertrauen && app.vertraut)
         return when {
-            !richtlinie || auftrag.herkunft != Herkunft.OBERFLAECHE ->
-                ablehnen(vorgang, auftrag, "Befristen nur für Richtlinien-Aufträge der Oberfläche")
+            !(richtlinie || appFrist) || auftrag.herkunft != Herkunft.OBERFLAECHE ->
+                ablehnen(vorgang, auftrag, "Befristen nur für Richtlinien sowie App-Freigabe und Vertrauen")
             // Ohne Nachweis gibt es keine Lockerung: der Pfad antwortet BrauchtFrischePin, nichts wird vorgemerkt.
             freigabe.nachweis == null -> pfad(auftrag, freigabe, fakten)
             else -> befristen(vorgang, auftrag, freigabe, fakten, frist)
@@ -115,7 +131,7 @@ class Fristpfad internal constructor(
     private fun befristen(vorgang: Long, auftrag: Auftrag, freigabe: Freigabe, fakten: FaktenQuelle, frist: Frist) =
         runCatching { vorbereiten(auftrag, fakten) }.fold(
             onSuccess = { v ->
-                if (v.ids.isEmpty()) {
+                if (v.ids.isEmpty() && v.app == null) {
                     pfad(auftrag, freigabe, fakten)
                 } else {
                     vormerken(vorgang, auftrag, freigabe, fakten, frist, v)
@@ -125,6 +141,7 @@ class Fristpfad internal constructor(
         )
 
     private fun vorbereiten(auftrag: Auftrag, fakten: FaktenQuelle): Vorbereitung {
+        if (auftrag is Auftrag.Appauftrag) return appVorbereiten(auftrag)
         val s = soll.lesen()
         val frp = runCatching { fakten.fakten().frpKonten }.getOrNull()
         val plan = Planung.planen(
@@ -135,6 +152,25 @@ class Fristpfad internal constructor(
             frp,
         )
         return Vorbereitung(plan.aus, s.wahl, plan.sollNeu.wahl)
+    }
+
+    private fun appVorbereiten(auftrag: Auftrag.Appauftrag): Vorbereitung {
+        val wahl = soll.lesen().wahl
+        val stand = pakete.apps.lesen()
+        val app = when (auftrag) {
+            is Auftrag.Pakete -> {
+                require(!auftrag.pausieren && auftrag.pakete.size == 1)
+                val paket = auftrag.pakete.single()
+                check(paket in stand.pausiert && pakete.geraet.pausiert(paket) == true)
+                AppFrist(AppFristart.FREIGABE, paket)
+            }
+            is Auftrag.Vertrauen -> {
+                require(auftrag.vertraut)
+                AppFrist(AppFristart.VERTRAUEN, auftrag.paket).takeUnless { auftrag.paket in stand.vertraut }
+            }
+            else -> throw IllegalArgumentException("App-Auftrag nicht befristbar")
+        }
+        return Vorbereitung(emptySet(), wahl, wahl, app)
     }
 
     private fun merkerstand(): Stand? {
@@ -162,6 +198,7 @@ class Fristpfad internal constructor(
                 laufMs = uhr.laufMs(),
                 wandMs = uhr.wandMs(),
                 boot = it.boot,
+                app = v.app,
             )
         }
         return when {
@@ -207,7 +244,9 @@ class Fristpfad internal constructor(
     /** Die offenen Merker (nach Nummer); `failure` = Merker nicht lesbar. */
     fun offene(): Result<List<Fristanzeige>> = umgebung.ablage.lesen().map { liste ->
         val jetzt = zeit()
-        liste.sortedBy { it.nr }.map { Fristanzeige(it.nr, it.ids, Fristzeit.restMs(it, jetzt), it.versuche) }
+        liste.sortedBy { it.nr }.map {
+            Fristanzeige(it.nr, it.ids, Fristzeit.restMs(it, jetzt), it.versuche, it.app)
+        }
     }
 
     /** Der Umfang, für den Abbruch und Verlängerung des Merkers [nr] einen Nachweis brauchen (leer = unbekannt). */
@@ -219,8 +258,8 @@ class Fristpfad internal constructor(
      */
     fun bindung(nr: Long): Auftrag? = eintrag(nr)?.let { bindung(it) }
 
-    private fun bindung(e: Fristeintrag): Auftrag? =
-        e.ids.firstOrNull()?.let { Auftrag.Einzeln(it, an = false, herkunft = Herkunft.OBERFLAECHE) }
+    private fun bindung(e: Fristeintrag): Auftrag? = e.app?.lockerung()
+        ?: e.ids.firstOrNull()?.let { Auftrag.Einzeln(it, an = false, herkunft = Herkunft.OBERFLAECHE) }
 
     private fun eintrag(nr: Long): Fristeintrag? =
         umgebung.ablage.lesen().getOrNull()?.firstOrNull { it.nr == nr }
@@ -264,15 +303,17 @@ class Fristpfad internal constructor(
         val liste = umgebung.ablage.lesen().getOrNull()
         val e = liste?.firstOrNull { it.nr == nr }
         val n = freigabe.nachweis
+        val gebunden = e?.let { bindung(it) }
+        val falscheAppBindung = e?.app != null && n?.auftrag != gebunden
         val vorgang = kennung.naechste()
         return when {
             liste == null -> Fristantwort.Fehler("Merker nicht lesbar")
             e == null -> Fristantwort.Unbekannt
-            n == null || !frischePin.pruefen(n, e.ids, bindung(e)) -> brauchtPin(vorgang, e)
+            n == null || falscheAppBindung || !frischePin.pruefen(n, e.ids, gebunden) -> brauchtPin(vorgang, e)
             // Kopfzeile vor der Wirkung; erst danach wird der Nachweis verbraucht (wie im Änderungspfad).
             log.kopf(vorgang, Herkunft.OBERFLAECHE, Vorgangsentscheidung.AUSFUEHREN.name, "$text: ${merkertext(e)}")
                 .isFailure -> Fristantwort.Fehler("Protokoll nicht schreibbar")
-            !frischePin.einloesen(n, e.ids, bindung(e)) -> brauchtPin(vorgang, e)
+            !frischePin.einloesen(n, e.ids, gebunden) -> brauchtPin(vorgang, e)
             else -> speichern(liste.mapNotNull { if (it.nr == nr) neu(it) else it })
         }
     }
@@ -282,7 +323,7 @@ class Fristpfad internal constructor(
             vorgang,
             Herkunft.OBERFLAECHE,
             Vorgangsentscheidung.BRAUCHT_FRISCHE_PIN.name,
-            "frischer Nachweis fehlt für ${e.ids.sorted()} (Frist Nr ${e.nr})",
+            "frischer Nachweis fehlt für ${merkertext(e)}",
         )
         return Fristantwort.BrauchtFrischePin(e.ids)
     }
@@ -305,11 +346,34 @@ class Fristpfad internal constructor(
      * die sichere Richtung.
      */
     fun unbefristetGelockert(auftrag: Auftrag, e: Ergebnis.Ausgefuehrt) {
+        if (eigenerAuftrag || auftrag.herkunft != Herkunft.OBERFLAECHE) return
+        val app = auftrag as? Auftrag.Appauftrag
+        if (app != null) {
+            if (e.abbruch == null && e.sollBestaetigt) runCatching { appAbloesen(app) }
+            return
+        }
         val gelockert = e.schritte
             .filter { !it.schritt.an && it.ergebnis !in NICHT_GELOCKERT }
             .mapTo(sortedSetOf()) { it.schritt.id }
-        if (!eigenerAuftrag && auftrag.herkunft == Herkunft.OBERFLAECHE && gelockert.isNotEmpty()) {
-            runCatching { ersetzen(gelockert) }
+        if (gelockert.isNotEmpty()) runCatching { ersetzen(gelockert) }
+    }
+
+    private fun appAbloesen(auftrag: Auftrag.Appauftrag) {
+        val passt: (AppFrist) -> Boolean = when (auftrag) {
+            is Auftrag.Pakete -> ({ it.art == AppFristart.FREIGABE && it.paket in auftrag.pakete })
+            is Auftrag.Vertrauen -> ({ it.art == AppFristart.VERTRAUEN && it.paket == auftrag.paket })
+            else -> ({ false })
+        }
+        val liste = umgebung.ablage.lesen().getOrThrow()
+        val neu = liste.filterNot { it.app?.let(passt) == true }
+        if (neu != liste) {
+            umgebung.ablage.schreiben(neu).getOrThrow()
+            log.kopf(
+                kennung.naechste(),
+                Herkunft.OBERFLAECHE,
+                Vorgangsentscheidung.AUSFUEHREN.name,
+                "App-Frist abgelöst durch Entscheidung ohne Frist: Nr ${(liste - neu).map { it.nr }}",
+            )
         }
     }
 
@@ -412,8 +476,9 @@ class Fristpfad internal constructor(
 
     // --- Protokolltexte (nur IDs und Fristen) -------------------------------------------------------------------
 
-    private fun merkertext(e: Fristeintrag): String =
-        "Nr ${e.nr}, ${e.fristMs / Frist.MS_JE_MINUTE} min, ids ${e.ids.sorted()}"
+    private fun merkertext(e: Fristeintrag): String = e.app?.let {
+        "Nr ${e.nr}, ${e.fristMs / Frist.MS_JE_MINUTE} min, ${it.art.name} ${it.paket}"
+    } ?: "Nr ${e.nr}, ${e.fristMs / Frist.MS_JE_MINUTE} min, ids ${e.ids.sorted()}"
 
     private fun vormerkText(e: Fristeintrag): String = "Frist vorgemerkt: ${merkertext(e)}"
 

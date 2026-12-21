@@ -180,6 +180,37 @@ class EinstellungenTest {
     }
 
     @Test
+    fun `Recovery-Drill prueft denselben Code zweimal ohne ihn zu verbrauchen`() {
+        val ui = ui()
+        val code = checkNotNull(ui.nachweis.codesErzeugen(ersetzen = true)).first()
+        val vorher = ui.ablage.stand.codes
+        val vm = EinstellungenViewModel(ui).also { it.laden() }
+        vm.codeDrill(code)
+        assertEquals(true, vm.stand.value.drill.erfolg)
+        assertEquals(R.string.codes_drill_ok, vm.stand.value.drill.meldung)
+        assertTrue(vorher === ui.ablage.stand.codes)
+        assertEquals(5, vm.stand.value.lage?.codesUebrig)
+        vm.codeDrill(code.lowercase())
+        assertEquals(true, vm.stand.value.drill.erfolg)
+        assertTrue(vorher === ui.ablage.stand.codes)
+        assertEquals(5, ui.ablage.stand.codes?.uebrig)
+    }
+
+    @Test
+    fun `Recovery-Drill - falscher Code zaehlt, ungueltige Form nicht`() {
+        val ui = ui()
+        val vm = EinstellungenViewModel(ui).also { it.laden() }
+        vm.codeDrill("x")
+        assertEquals(R.string.pin_code_ungueltig, vm.stand.value.drill.meldung)
+        assertEquals(0, ui.bremse.stand.fehlversuche)
+        vm.codeDrill("AAAA-AAAA")
+        assertEquals(R.string.pin_code_falsch, vm.stand.value.drill.meldung)
+        assertEquals(1, vm.stand.value.drill.meldungZahl)
+        assertEquals(1, ui.bremse.stand.fehlversuche)
+        assertEquals(5, ui.ablage.stand.codes?.uebrig)
+    }
+
+    @Test
     fun `Biometrie zulassen fragt die PIN ohne Biometrie-Knopf`() {
         val ui = ui()
         val vm = EinstellungenViewModel(ui).also { it.laden() }

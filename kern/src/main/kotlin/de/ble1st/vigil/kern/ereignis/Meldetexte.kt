@@ -270,6 +270,38 @@ object Meldetexte {
                 Meldetext("Netzverkehr bei gesperrtem Gerät", netztext(n, app), NETZ_TUN_SPERRE, detail)
             Ereignisart.NETZ_DNS_UMGEHUNG ->
                 Meldetext("DNS am Systemresolver vorbei", netztext(n, app), NETZ_TUN_DNS, detail)
+            Ereignisart.VPN_GEAENDERT -> Meldetext(
+                "VPN oder Proxy aktiv",
+                n[TEXT]?.let { "$it." } ?: "Ein VPN, Always-on-VPN oder Proxy wurde neu aktiviert.",
+                "Warst du das nicht: Einstellungen → Netz und Internet → VPN prüfen und ein fremdes Profil löschen. " +
+                    "Vigil wertet keinen Verkehr aus.",
+                n[DETAIL],
+            )
+            Ereignisart.SIM_ABO_GEAENDERT -> Meldetext(
+                "SIM-Abo geändert",
+                n[TEXT]?.let { "$it." } ?: "Der SIM-Bestand hat sich geändert (neu, entfernt oder aktiviert).",
+                "Warst du das nicht: Einstellungen → Netz und Internet → SIMs prüfen. Vigil speichert nur " +
+                    "Slot-Nummern, nie Rufnummer, IMEI oder ICCID.",
+                null,
+            )
+            Ereignisart.FUNK_HERABSTUFUNG -> Meldetext(
+                "Mobilfunk herabgestuft",
+                n[TEXT]?.let { "$it." }
+                    ?: "Der Datendienst meldet eine niedrigere Generation oder unerwartetes Roaming.",
+                "Prüfe, ob du dich in einem fremden oder abgelegten Gebiet befindest; ein Aufcatch-Netz " +
+                    "(IMSI-Catcher) drückt die Generation oft sichtbar herab. Vigil speichert keine Funkzellen " +
+                    "oder Standorte.",
+                n[BEFUND],
+            )
+            Ereignisart.PROFIL_GEAENDERT -> Meldetext(
+                "Profil oder Profilsperre geändert",
+                n[TEXT]?.let { "$it." } ?: "Ein Profil oder eine Profilsperre wurde geändert.",
+                "Warst du das nicht: Einstellungen → Nutzer und Profile prüfen. " +
+                    "Vigil kann den Typ fremder Profile öffentlich nicht zuverlässig unterscheiden; " +
+                    "die Richtlinie „Weitere Nutzer sperren“ sperrt das Anlegen zusätzlicher " +
+                    "Nutzer und Profile.",
+                n[DETAIL] ?: n[KENNUNG],
+            )
         }
     }
 

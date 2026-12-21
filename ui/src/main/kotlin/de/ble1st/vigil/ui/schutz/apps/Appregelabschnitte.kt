@@ -40,7 +40,12 @@ typealias Regelsetzer = (regel: Appregel, parameter: String?, ziel: Appzustand) 
  * Pro-App-Menü auch **Mobilfunkdaten** (jede App) und **Browser härten** (nur Chromium-Browser).
  */
 @Composable
-fun Regelabschnitte(app: Appzeile, laeuft: Boolean, setzen: Regelsetzer) {
+fun Regelabschnitte(
+    app: Appzeile,
+    laeuft: Boolean,
+    mobilfunklage: ((Boolean) -> Unit)?,
+    setzen: Regelsetzer,
+) {
     val zeilen = Appregister.zeilen(app.alsSicht())
     ListenAbschnitt(titel = stringResource(R.string.apps_aktivitaet)) {
         zeilen.filter { it.regel == Appregel.AUSFUEHREN }.forEach { z ->
@@ -75,15 +80,39 @@ fun Regelabschnitte(app: Appzeile, laeuft: Boolean, setzen: Regelsetzer) {
         }
         Hinweis(R.string.apps_regel_vertrauen_hinweis)
     }
-    ProAppAbschnitte(zeilen, laeuft, setzen)
+    ProAppAbschnitte(app, zeilen, laeuft, mobilfunklage, setzen)
 }
 
 /** Pro-App-Menü: Mobilfunkdaten (jede App) und „Browser härten“ (nur wenn das Register eine Browser-Zeile liefert). */
 @Composable
-private fun ProAppAbschnitte(zeilen: List<Appregelzeile>, laeuft: Boolean, setzen: Regelsetzer) {
+private fun ProAppAbschnitte(
+    app: Appzeile,
+    zeilen: List<Appregelzeile>,
+    laeuft: Boolean,
+    mobilfunklage: ((Boolean) -> Unit)?,
+    setzen: Regelsetzer,
+) {
     ListenAbschnitt(titel = stringResource(R.string.proapp_mobildaten)) {
         zeilen.filter { it.regel == Appregel.MOBILDATEN }.forEach { z ->
-            Regelzeile(z, stringResource(R.string.proapp_mobildaten_regel), laeuft, setzen)
+            val titel = if (z.parameter == Appregister.NUR_UNTERWEGS) {
+                R.string.proapp_mobildaten_nur_unterwegs
+            } else {
+                R.string.proapp_mobildaten_regel
+            }
+            Regelzeile(z, stringResource(titel), laeuft, setzen)
+        }
+        if (!app.geschuetzt && !app.mobildatenGesperrt && !app.mobildatenNurUnterwegs) {
+            mobilfunklage?.let { lage ->
+                OutlinedButton(
+                    onClick = { lage(true) },
+                    enabled = !laeuft,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin)
+                        .testTag("mobildaten_nur_unterwegs_an"),
+                ) { Text(stringResource(R.string.proapp_mobildaten_nur_unterwegs_an)) }
+            }
+        }
+        if (app.mobildatenNurUnterwegs) {
+            Hinweis(R.string.proapp_mobildaten_nur_unterwegs_hinweis, "mobildaten_lage_hinweis")
         }
         Hinweis(R.string.proapp_mobildaten_hinweis, "mobildaten_hinweis")
     }

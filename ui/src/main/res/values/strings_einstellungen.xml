@@ -12,7 +12,12 @@
     <string name="einst_darstellung">Darstellung</string>
     <string name="einst_darstellung_wert">folgt dem System (hell oder dunkel)</string>
     <string name="einst_sprache">Sprache</string>
-    <string name="einst_sprache_wert">folgt dem System (Deutsch)</string>
+    <string name="einst_sprache_text">Gilt nur für Vigil. „System“ folgt der Sprache des Geräts.</string>
+    <string name="einst_sprache_system">System</string>
+    <string name="einst_sprache_deutsch">Deutsch</string>
+    <string name="einst_sprache_englisch">Englisch</string>
+    <string name="einst_sprache_ok">Sprache geändert.</string>
+    <string name="einst_sprache_fehler">Die Sprache konnte nicht geändert werden.</string>
     <string name="einst_hinweise">Hinweise anzeigen</string>
     <string name="einst_hinweise_text">Erklärtexte unter Schaltern und im Katalog.</string>
     <string name="einst_sicherheit">Sicherheit</string>
@@ -51,6 +56,10 @@
     <string name="codes_fertig_knopf">Fertig</string>
     <string name="codes_fertig">Neue Codes gelten. Die alten sind ungültig.</string>
     <string name="codes_fehler">Die Codes konnten nicht gespeichert werden. Die alten gelten weiter.</string>
+    <string name="codes_drill_titel">Recovery-Drill</string>
+    <string name="codes_drill_text">Prüfe einen vorhandenen Code, ohne ihn zu verbrauchen. Fehlversuche zählen wie bei einer echten Anmeldung.</string>
+    <string name="codes_drill_knopf">Code prüfen (ohne Verbrauch)</string>
+    <string name="codes_drill_ok">Code gültig – er wurde nicht verbraucht.</string>
 
     <!-- Maßnahmenwerte -->
     <string name="werte_text">Jeder Wert gilt, sobald die zugehörige Richtlinie an ist; Vigil liest genau diesen Wert vom Gerät zurück. Ändern braucht deine PIN; ist die Richtlinie an, setzt Vigil den neuen Wert sofort als Schutzänderung.</string>

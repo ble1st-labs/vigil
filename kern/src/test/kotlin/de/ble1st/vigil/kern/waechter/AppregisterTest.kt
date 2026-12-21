@@ -10,6 +10,7 @@ import io.kotest.property.arbitrary.list
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -184,6 +185,37 @@ class AppregisterTest {
         assertEquals(Appstand(mobildatenGesperrt = setOf("org.a")), Appregister.anwenden(stand, e.map {
             it.copy(zustand = Appzustand.STANDARD, quelle = Regelquelle.GLOBAL)
         }))
+    }
+
+    @Test
+    fun `Bedingte Mobilfunkregel - Register Rundweg und PIN-Auftrag`() {
+        val stand = Appstand(mobildatenNurUnterwegs = setOf("org.a"))
+        val eintraege = Appregister.eintraege(stand, "org.a")
+        val mobil = eintraege.single { it.regel == Appregel.MOBILDATEN }
+        assertEquals(Appregister.NUR_UNTERWEGS, mobil.parameter)
+        assertEquals(stand, Appregister.anwenden(stand, eintraege))
+
+        val zeile = sicht().copy(mobildatenNurUnterwegs = true, mobildatenIst = true)
+            .zeile(Appregel.MOBILDATEN, Appregister.NUR_UNTERWEGS)
+        assertEquals(setOf(Appzustand.STANDARD), zeile.waehlbar)
+        val auftrag = Appregister.auftrag(
+            "org.a",
+            Appregel.MOBILDATEN,
+            Appregister.NUR_UNTERWEGS,
+            Appzustand.STANDARD,
+        )
+        assertEquals(
+            Auftrag.Mobildaten("org.a", false, Herkunft.OBERFLAECHE, nurUnterwegs = true),
+            auftrag,
+        )
+        assertTrue(auftrag!!.lockert)
+    }
+
+    @Test
+    fun `Mobilfunkregel je Paket nur in einer Lage`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            Appstand(mobildatenGesperrt = setOf("org.a"), mobildatenNurUnterwegs = setOf("org.a"))
+        }
     }
 
     @Test

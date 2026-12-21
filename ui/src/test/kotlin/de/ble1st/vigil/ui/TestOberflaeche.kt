@@ -41,6 +41,9 @@ import de.ble1st.vigil.testing.FakePfeffer
 import de.ble1st.vigil.testing.FakePinAblage
 import de.ble1st.vigil.testing.FakeUhr
 import de.ble1st.vigil.testing.FakeZufall
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
+import de.ble1st.vigil.ui.einstellungen.AppSprache
 import de.ble1st.vigil.ui.einstellungen.Codeserneuerung
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
 import de.ble1st.vigil.ui.einstellungen.Einstellungslage
@@ -203,6 +206,8 @@ class TestOberflaeche(
 
     var werte: Einstellwerte? = Einstellwerte()
     var hinweise = true
+    var sprache = AppSprache.SYSTEM
+    var spracheSetzenOk = true
     private var vorherige: Einstellwerte? = null
 
     override suspend fun einstellungslage() = Einstellungslage(
@@ -215,9 +220,14 @@ class TestOberflaeche(
         letzterExportWandMs = if (exportiert) uhr.wand else null,
         version = "0.3.0 (3)",
         commit = "abcdef1234",
+        sprache = sprache,
     )
 
     override suspend fun hinweiseSetzen(an: Boolean) = true.also { hinweise = an }
+
+    override suspend fun spracheSetzen(sprache: AppSprache): Boolean = spracheSetzenOk.also {
+        if (it) this.sprache = sprache
+    }
 
     override suspend fun pinAendern(alt: CharArray, neu: CharArray, wiederholung: CharArray): PinAenderung =
         nachweis.pinAendern(alt, neu, wiederholung)
@@ -308,6 +318,9 @@ class TestOberflaeche(
     /** Laufnummern der gelesenen Marken (Tests). */
     val gelesenNr: Set<Long> get() = marken.map { it.n }.toSet()
     var apps: Appslage? = Appslage(emptyList(), zeroTrustAn = false)
+    var ausnahmen: Ausnahmenlage? = Ausnahmenlage()
+    var entziehenErgebnis = true
+    val entzogene = mutableListOf<Vertrauensschluessel>()
     var eingabe: Eingabelage? = Eingabelage(emptyList(), null, idAktiv = false)
     var sicherheit: Sicherheitsprotokolllage? = Sicherheitsprotokolllage(imSoll = false, zeilen = emptyList())
 
@@ -370,6 +383,18 @@ class TestOberflaeche(
     override suspend fun mitteilungenEntfernen(sachen: Set<String>?): Int = 0.also { entfernt += sachen }
 
     override suspend fun appslage(): Appslage? = apps
+
+    override suspend fun ausnahmenlage(): Ausnahmenlage? = ausnahmen
+
+    override suspend fun vertrauenEntziehen(schluessel: Vertrauensschluessel): Boolean {
+        entzogene += schluessel
+        if (entziehenErgebnis) {
+            ausnahmen = ausnahmen?.copy(
+                eintraege = ausnahmen?.eintraege.orEmpty().filterNot { it.schluessel == schluessel },
+            )
+        }
+        return entziehenErgebnis
+    }
 
     override suspend fun eingabelage(): Eingabelage? = eingabe
 
@@ -499,7 +524,8 @@ class TestOberflaeche(
 
     override suspend fun fristNachweisbedarf(nr: Long): Pair<Set<KatalogId>, Auftrag>? =
         offeneFristen?.firstOrNull { it.nr == nr }?.let { f ->
-            f.ids to Auftrag.Einzeln(f.ids.first(), an = false, herkunft = Herkunft.OBERFLAECHE)
+            f.ids to (f.app?.lockerung()
+                ?: Auftrag.Einzeln(f.ids.first(), an = false, herkunft = Herkunft.OBERFLAECHE))
         }
 
     override suspend fun fristAbbrechen(nr: Long, freigabe: Freigabe): Fristantwort {

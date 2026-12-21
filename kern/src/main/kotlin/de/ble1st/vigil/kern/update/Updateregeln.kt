@@ -12,6 +12,8 @@ import de.ble1st.vigil.kern.betrieb.Integritaet
  *   aktuelle Signer (SA-10), leer = keine History (mehrere Signer, unlesbar ⇒ keine Rotation erkennbar, E-103).
  * @property testOnly Manifest `android:testOnly`; Android installiert so eine Datei ohne Sonderrecht nicht.
  * @property debuggable Manifest `android:debuggable`.
+ * @property rechte alle im Manifest angefragten Android-Rechte (vollständige Namen).
+ * @property komponenten deklarierte Activities, Receiver, Services und Provider als `Paket/Klasse`.
  */
 data class Paketstand(
     val paket: String,
@@ -21,7 +23,32 @@ data class Paketstand(
     val testOnly: Boolean = false,
     val debuggable: Boolean = false,
     val zertifikatshistorie: Set<String> = emptySet(),
+    val rechte: Set<String> = emptySet(),
+    val komponenten: Set<String> = emptySet(),
 )
+
+data class Paketdiff(
+    val rechteNeu: Set<String>,
+    val rechteEntfernt: Set<String>,
+    val komponentenNeu: Set<String>,
+    val komponentenEntfernt: Set<String>,
+) {
+    val leer: Boolean
+        get() = rechteNeu.isEmpty() && rechteEntfernt.isEmpty() &&
+            komponentenNeu.isEmpty() && komponentenEntfernt.isEmpty()
+
+    companion object {
+        fun zwischen(alt: Paketstand?, neu: Paketstand?): Paketdiff? {
+            if (alt == null || neu == null) return null
+            return Paketdiff(
+                rechteNeu = (neu.rechte - alt.rechte).toSortedSet(),
+                rechteEntfernt = (alt.rechte - neu.rechte).toSortedSet(),
+                komponentenNeu = (neu.komponenten - alt.komponenten).toSortedSet(),
+                komponentenEntfernt = (alt.komponenten - neu.komponenten).toSortedSet(),
+            )
+        }
+    }
+}
 
 /** Die Regeln des Selbstupdates in Prüfreihenfolge; [titel] steht auf der Seite `Update` (Klartext je Regel). */
 enum class Updateregel(val titel: String) {
@@ -53,6 +80,8 @@ data class Updatepruefung(
     val groesse: Long,
     val sha256: String?,
 ) {
+    val diff: Paketdiff? get() = Paketdiff.zwischen(installiert, kandidat)
+
     val erlaubt: Boolean get() = regeln.isNotEmpty() && regeln.all { it.stand == Regelstand.ERFUELLT }
 
     /** Erste verletzte Regel (Grund der Verweigerung), sonst `null`. */

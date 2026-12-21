@@ -7,6 +7,9 @@ import kotlinx.serialization.Serializable
 data object Protokoll
 
 @Serializable
+data class ProtokollTrefferRoute(val nummer: Long)
+
+@Serializable
 data object Sicherheitsprotokoll
 
 @Serializable

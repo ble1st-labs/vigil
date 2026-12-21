@@ -2,7 +2,7 @@
 
 Vigil – Device-Owner-Härtung für Android 15+, Neuentwurf mit Warden als Referenz.
 Plan: `docs/PLAN-VIGIL-2026-10-07.md` (inkl. Entscheidungsstand 07.10.2026), Konzept: `docs/KONZEPT-VIGIL-2026-10-07.md`,
-Stand: `docs/STAND.md`, Änderungen: `CHANGELOG.md`.
+Stand: `docs/STAND.md`, Änderungen: `CHANGELOG.md`, Arbeitsliste: `TODO.md`.
 
 - Android 15+ (`minSdk 35`), `compileSdk`/`targetSdk 37`, Paket `de.ble1st.vigil`
 - Reines Kotlin, Jetpack Compose (Material 3), Navigation Compose mit typsicheren Routen
@@ -186,6 +186,10 @@ Pflicht-Build, Update-Probe, `r8test` + `pruefeR8test` (apkanalyzer) in einem La
 `git config core.hooksPath tools/hooks` (Hook-Skript `tools/hooks/pre-commit`).
 **Formatierung (V-12):** Spotless mit ktlint für `.kt`/`.kts` (Stilregeln im `.editorconfig`) –
 `./gradlew spotlessApply` formatiert, `spotlessCheck` läuft im Pflichtlauf `tools/pruefen.sh` mit.
+
+## Signierte IOCs offline importieren
+
+**Einstellungen → IOC-Import** übernimmt ausschließlich signierte Paket- und Signaturzertifikats-IOCs in die App-Prüfung; Konfiguration, Richtlinien und die feste Tracker-Liste bleiben unverändert. Ein separater öffentlicher ECDSA-P-256-Schlüssel wird mit PIN hinterlegt. Format, Grenzen und das JDK-only-Werkzeug `tools/IocSignieren.java` stehen in [docs/IOC-IMPORT.md](docs/IOC-IMPORT.md).
 
 ## Protokoll offline prüfen (V-03)
 

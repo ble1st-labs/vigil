@@ -26,7 +26,11 @@ import de.ble1st.vigil.kern.waechter.Browserhaertung
  * Die Ports für Aufträge an Apps (M4 Dl. 3): das Gerät (Pausieren, Rechte, Mobilfunkdaten, Browser-Härtung) und die
  * App-Listen.
  */
-data class Paketumgebung(val geraet: Paketgeraet, val apps: Appablage) {
+data class Paketumgebung(
+    val geraet: Paketgeraet,
+    val apps: Appablage,
+    val unterwegs: () -> Boolean = { false },
+) {
     companion object {
         /** Nicht verdrahtet: jede Wirkung scheitert ehrlich, die Listen sind leer und nicht schreibbar. */
         val KEINE: Paketumgebung = Paketumgebung(
@@ -99,7 +103,8 @@ internal class Paketpfad(
             // Vertrauen entziehen) – sie wirkt, der Ausfall steht im Ergebnis. Nur Lockerungen brauchen die Kopfzeile.
             kopf.isFailure && a.lockert -> Ergebnis.Abgebrochen("Protokoll nicht schreibbar", protokollAusfall = true)
             // Erst nach der Kopfzeile verbrauchen (bis hier nur geprüft); verfallen ⇒ keine Lockerung.
-            a.lockert && freigabe.nachweis?.let { frischePin.einloesen(it, emptySet(), a) } != true -> {
+            a.lockert && !lagenabgleich(a) &&
+                freigabe.nachweis?.let { frischePin.einloesen(it, emptySet(), a) } != true -> {
                 val fehlt = nachweisFehlt()
                 log.kopf(vorgang, a.herkunft, fehlt.entscheidung.name, fehlt.grund)
                     .let { fehlt.ergebnis.mitProtokollausfall(it.isFailure) }
@@ -108,16 +113,36 @@ internal class Paketpfad(
         }
     }
 
-    /** Stufen 1 und 2 vor der Kopfzeile: die Ablehnung oder `null`, wenn der Auftrag ausgeführt werden darf. */
-    private fun vorpruefung(a: Auftrag.Appauftrag, freigabe: Freigabe, fakten: FaktenQuelle): Ablehnung? = when {
+    private fun basisAblehnung(a: Auftrag.Appauftrag): Ablehnung? = when {
         a.pakete.isEmpty() || a.pakete.any { it.isBlank() } -> Ablehnung("keine gültigen Pakete")
         a is Auftrag.Browser && !Browserhaertung.unterstuetzt(a.paket) ->
             Ablehnung("kein unterstützter Chromium-Browser: ${a.paket}")
-        a.lockert -> nachweis(a, freigabe)
-        a is Auftrag.Vertrauen -> null
-        // E-73: einer vertrauten App entzieht Vigil nichts (auch keine Reaktion).
-        a is Auftrag.Rechte && vertraut(a.paket) -> Ablehnung("vertraute App – Rechte bleiben (E-73): ${a.paket}")
-        else -> verschaerfung(a, fakten)
+        else -> null
+    }
+
+    /** Stufen 1 und 2 vor der Kopfzeile: die Ablehnung oder `null`, wenn der Auftrag ausgeführt werden darf. */
+    private fun vorpruefung(a: Auftrag.Appauftrag, freigabe: Freigabe, fakten: FaktenQuelle): Ablehnung? {
+        basisAblehnung(a)?.let { return it }
+        val lagenauftrag = a is Auftrag.Mobildaten && a.lagenabgleich
+        val gueltigerLagenabgleich = lagenauftrag && lagenabgleich(a)
+        return when {
+            lagenauftrag && !gueltigerLagenabgleich -> Ablehnung("Lageabgleich ohne bedingte Mobilfunkregel")
+            a.lockert && gueltigerLagenabgleich -> null
+            a.lockert -> nachweis(a, freigabe)
+            a is Auftrag.Vertrauen -> null
+            // E-73: einer vertrauten App entzieht Vigil nichts (auch keine Reaktion).
+            a is Auftrag.Rechte && vertraut(a.paket) ->
+                Ablehnung("vertraute App – Rechte bleiben (E-73): ${a.paket}")
+            else -> verschaerfung(a, fakten)
+        }
+    }
+
+    private fun lagenabgleich(a: Auftrag.Appauftrag): Boolean = when {
+        a !is Auftrag.Mobildaten -> false
+        !a.lagenabgleich -> false
+        !a.nurUnterwegs -> false
+        a.herkunft != Herkunft.REAKTION -> false
+        else -> runCatching { a.paket in u.apps.lesen().mobildatenNurUnterwegs }.getOrDefault(false)
     }
 
     /** Vertraut laut App-Liste; unlesbar ⇒ nicht vertraut (Verschärfen bleibt möglich). */
@@ -262,6 +287,34 @@ internal class Paketpfad(
         )
     }
 
+    private class Mobilwurf(val wirkung: Boolean, val bedingterAuftrag: Boolean, val unterwegs: Boolean?)
+
+    private class MobilSchreibstand(val nicht: Set<String>?, val fehler: Schrittergebnis? = null)
+
+    private fun mobilWirkung(a: Auftrag.Mobildaten): Mobilwurf? {
+        val bedingterAuftrag = a.nurUnterwegs && !a.lagenabgleich
+        val unterwegs = if (bedingterAuftrag) runCatching { u.unterwegs() }.getOrNull() else null
+        if (bedingterAuftrag && unterwegs == null) return null
+        val wirkung = when {
+            a.lagenabgleich -> a.sperren
+            bedingterAuftrag -> a.sperren && unterwegs == true
+            else -> a.sperren
+        }
+        return Mobilwurf(wirkung, bedingterAuftrag, unterwegs)
+    }
+
+    private fun mobilSchreiben(a: Auftrag.Mobildaten, w: Mobilwurf, alt: Set<String>): MobilSchreibstand {
+        if (a.sperren && w.bedingterAuftrag && a.paket in alt) {
+            if (w.unterwegs == false) return MobilSchreibstand(null, Schrittergebnis.ABWEICHUNG)
+        }
+        val neu = (if (w.wirkung) alt + a.paket else alt - a.paket).toSortedSet()
+        if (w.wirkung && a.erneuern && a.paket in alt) {
+            runCatching { u.geraet.mobildatenSchreiben(neu - a.paket) }
+        }
+        val r = runCatching { u.geraet.mobildatenSchreiben(neu) }.getOrElse { Result.failure(it) }
+        return MobilSchreibstand(r.getOrNull(), if (r.isSuccess) null else Schrittergebnis.FEHLER)
+    }
+
     /**
      * Mobilfunkdaten sperren bzw. freigeben: Liste lesen, Paket hinzufügen bzw. entfernen, **vollständig**
      * schreiben, zurücklesen. Andere Einträge der Liste bleiben (Vigil ist zwar der einzige Admin, aber ein älterer
@@ -275,19 +328,21 @@ internal class Paketpfad(
      * trotzdem die volle Liste geschrieben (nie eine Lücke stehen lassen).
      */
     private fun mobildaten(a: Auftrag.Mobildaten): Schrittergebnis {
-        val p = a.paket
-        // Ohne gelesene Liste kein Schreiben (FEHLER): Android ersetzt die ganze Liste.
-        val nicht = runCatching { u.geraet.mobildatenListe() }.getOrNull()?.let { alt ->
-            val neu = (if (a.sperren) alt + p else alt - p).toSortedSet()
-            if (a.sperren && a.erneuern && p in alt) runCatching { u.geraet.mobildatenSchreiben(neu - p) }
-            runCatching { u.geraet.mobildatenSchreiben(neu) }.getOrElse { Result.failure(it) }.getOrNull()
+        val w = mobilWirkung(a)
+        val alt = if (w != null) runCatching { u.geraet.mobildatenListe() }.getOrNull() else null
+        val schreib = if (w != null && alt != null) {
+            mobilSchreiben(a, w, alt)
+        } else {
+            MobilSchreibstand(null, Schrittergebnis.FEHLER)
         }
-        val ist = if (nicht == null) null else runCatching { u.geraet.mobildatenListe() }.getOrNull()
+        val nicht = schreib.nicht
+        val ist = if (nicht != null) runCatching { u.geraet.mobildatenListe() }.getOrNull() else null
+        val wirkung = w?.wirkung == true
         return when {
-            nicht == null -> Schrittergebnis.FEHLER
-            a.sperren && p in nicht -> Schrittergebnis.ABWEICHUNG
+            schreib.fehler != null -> schreib.fehler
             ist == null -> Schrittergebnis.UNLESBAR
-            (p in ist) == a.sperren -> Schrittergebnis.GESETZT
+            wirkung && a.paket in nicht.orEmpty() -> Schrittergebnis.ABWEICHUNG
+            (a.paket in ist) == wirkung -> Schrittergebnis.GESETZT
             else -> Schrittergebnis.ABWEICHUNG
         }
     }
@@ -351,6 +406,22 @@ internal class Paketpfad(
     /** Gewählte Rechte, deren Rücklesen nach dem letzten [rechte] den Zielzustand belegt (Merker, Liste). */
     private val belegteRechte = mutableMapOf<String, Set<String>>()
 
+    private fun mobilListen(s: Appstand, a: Auftrag.Mobildaten, ok: Set<String>): Appstand = when {
+        a.lagenabgleich -> s
+        a.sperren && a.nurUnterwegs -> s.copy(
+            mobildatenGesperrt = s.mobildatenGesperrt - ok,
+            mobildatenNurUnterwegs = s.mobildatenNurUnterwegs + ok,
+        )
+        a.sperren -> s.copy(
+            mobildatenGesperrt = s.mobildatenGesperrt + ok,
+            mobildatenNurUnterwegs = s.mobildatenNurUnterwegs - ok,
+        )
+        else -> s.copy(
+            mobildatenGesperrt = s.mobildatenGesperrt - ok,
+            mobildatenNurUnterwegs = s.mobildatenNurUnterwegs - ok,
+        )
+    }
+
     private fun listen(s: Appstand, a: Auftrag.Appauftrag, ok: Set<String>): Appstand = when (a) {
         is Auftrag.Pakete -> if (a.pausieren) {
             s.copy(pausiert = s.pausiert + ok, freigegeben = s.freigegeben - ok)
@@ -373,9 +444,7 @@ internal class Paketpfad(
         }
         is Auftrag.Vertrauen ->
             s.copy(vertraut = if (a.vertraut) s.vertraut + a.paket else s.vertraut - a.paket)
-        is Auftrag.Mobildaten -> s.copy(
-            mobildatenGesperrt = if (a.sperren) s.mobildatenGesperrt + ok else s.mobildatenGesperrt - ok,
-        )
+        is Auftrag.Mobildaten -> mobilListen(s, a, ok)
         is Auftrag.Browser -> s.copy(
             browserGehaertet = if (a.haerten) s.browserGehaertet + ok else s.browserGehaertet - ok,
         )
@@ -421,6 +490,16 @@ internal class Paketpfad(
 
         /** B-1: das Neuschreiben nach einer Neuinstallation steht als solches im Protokoll. */
         private fun mobilText(a: Auftrag.Mobildaten): String = when {
+            a.lagenabgleich -> if (a.sperren) {
+                "Mobilfunkdaten sperren (Unterwegs an)"
+            } else {
+                "Mobilfunkdaten freigeben (Unterwegs aus)"
+            }
+            a.nurUnterwegs -> if (a.sperren) {
+                "Mobilfunkdaten nur bei Unterwegs sperren"
+            } else {
+                "Bedingte Mobilfunkregel entfernen"
+            }
             !a.sperren -> "Mobilfunkdaten freigeben"
             a.erneuern -> "Mobilfunkdaten sperren (neu installiert)"
             else -> "Mobilfunkdaten sperren"

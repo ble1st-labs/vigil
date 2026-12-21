@@ -12,8 +12,16 @@ import de.ble1st.vigil.kern.modell.Urteil
 import de.ble1st.vigil.kern.pruefstelle.Pruefstelle
 import de.ble1st.vigil.kern.waechter.AppBewerter
 import de.ble1st.vigil.kern.waechter.Browserhaertung
+import de.ble1st.vigil.kern.waechter.Eingriffsbilanz
+import de.ble1st.vigil.kern.waechter.Grundlinien
 import de.ble1st.vigil.kern.waechter.SicherheitslogBewerter
+import de.ble1st.vigil.kern.waechter.Vertrauensmerkmal
 import de.ble1st.vigil.kern.waechter.Waechter
+import de.ble1st.vigil.kern.waechter.Wlanvertrauen
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmenlage
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensart
+import de.ble1st.vigil.ui.ausnahmen.Vertrauenseintrag
+import de.ble1st.vigil.ui.ausnahmen.Vertrauensschluessel
 import de.ble1st.vigil.ui.einstellungen.Eingabeart
 import de.ble1st.vigil.ui.einstellungen.Eingabeeintrag
 import de.ble1st.vigil.ui.einstellungen.Eingabelage
@@ -106,6 +114,7 @@ internal class Seitenlagen(private val d: Dienste, private val app: Context) {
                     Pruefstelle.bewerten(Anfrage.PaketeSperren(setOf(a.paket)), f) !is Urteil.Erlaubt,
                 mobildatenGesperrt = a.paket in stand.mobildatenGesperrt,
                 mobildatenIst = mobil?.let { a.paket in it },
+                mobildatenNurUnterwegs = a.paket in stand.mobildatenNurUnterwegs,
                 browserGehaertet = a.paket in stand.browserGehaertet,
                 browserIst = browserIst(a.paket),
                 system = a.system,
@@ -120,6 +129,95 @@ internal class Seitenlagen(private val d: Dienste, private val app: Context) {
         d.pakete.browserRestriktionen(paket)?.let { Browserhaertung.gehaertet(paket, it) }
     } else {
         null
+    }
+
+    fun ausnahmen(): Ausnahmenlage {
+        val teile = listOf(appAusnahmen(), netzAusnahmen(), grundAusnahmen(), zubehoerAusnahmen())
+        return Ausnahmenlage(
+            eintraege = teile.flatMap { it.eintraege }.sortedWith(
+                compareBy<Vertrauenseintrag> { it.schluessel.art.ordinal }.thenBy { it.titel },
+            ),
+            unvollstaendig = teile.any { it.unvollstaendig },
+        )
+    }
+
+    private fun appAusnahmen(): Ausnahmenlage {
+        val lage = runCatching { apps() }.getOrNull() ?: return Ausnahmenlage(unvollstaendig = true)
+        return Ausnahmenlage(
+            lage.apps.filter { it.vertraut }.map { app ->
+                Vertrauenseintrag(Vertrauensschluessel(Vertrauensart.APP, app.paket), app.name, app.paket)
+            },
+        )
+    }
+
+    private fun netzAusnahmen(): Ausnahmenlage {
+        val lage = runCatching { d.netz.verkehr.auswertungslage() }.getOrNull()
+        val bilanz = lage?.bilanz ?: return Ausnahmenlage(unvollstaendig = true)
+        return Ausnahmenlage(
+            bilanz.vertraut.map { (paket, erkennungen) ->
+                Vertrauenseintrag(
+                    Vertrauensschluessel(Vertrauensart.NETZ, paket),
+                    checkNotNull(lage).namen[paket] ?: paket,
+                    "$paket · ${erkennungen.size}",
+                )
+            },
+        )
+    }
+
+    private fun grundAusnahmen(): Ausnahmenlage {
+        val grundlinien = runCatching { d.daten.grundlinien.lesen() }.getOrNull()
+            ?: return Ausnahmenlage(unvollstaendig = true)
+        return Ausnahmenlage(
+            wlanEintraege(grundlinien) + displayEintraege(grundlinien) + werkzeugEintraege(grundlinien),
+        )
+    }
+
+    private fun wlanEintraege(grundlinien: Grundlinien): List<Vertrauenseintrag> =
+        Wlanvertrauen.alle(grundlinien.von(Waechter.WLAN_SICHERHEIT)).map { (schluessel, vertrauen) ->
+            Vertrauenseintrag(
+                Vertrauensschluessel(Vertrauensart.WLAN, schluessel),
+                "‹${schluessel.substringBeforeLast('-')}›",
+                schluessel.substringAfterLast('-'),
+                vertrauen.wandMs,
+            )
+        }
+
+    private fun displayEintraege(grundlinien: Grundlinien): List<Vertrauenseintrag> =
+        Vertrauensmerkmal.alle(grundlinien.von(Waechter.BILDSCHIRM_UEBERTRAGUNG)).map { (schluessel, vertrauen) ->
+            Vertrauenseintrag(
+                Vertrauensschluessel(Vertrauensart.DISPLAY, schluessel),
+                vertrauen.name,
+                vertrauen.art.kuerzel,
+                vertrauen.wandMs,
+            )
+        }
+
+    private fun werkzeugEintraege(grundlinien: Grundlinien): List<Vertrauenseintrag> =
+        grundlinien.von(Waechter.EINGRIFFSWERKZEUGE)
+            ?.let(Eingriffsbilanz::aus)
+            ?.vertraut
+            .orEmpty()
+            .map { (paket, befunde) ->
+                Vertrauenseintrag(
+                    Vertrauensschluessel(Vertrauensart.WERKZEUG, paket),
+                    paket,
+                    befunde.size.toString(),
+                )
+            }
+
+    private fun zubehoerAusnahmen(): Ausnahmenlage {
+        val zubehoer = runCatching { d.daten.zubehoer.lesen() }.getOrNull()
+            ?: return Ausnahmenlage(unvollstaendig = true)
+        return Ausnahmenlage(
+            zubehoer.filter { it.vertraut }.map { z ->
+                Vertrauenseintrag(
+                    Vertrauensschluessel(Vertrauensart.ZUBEHOER, z.schluessel),
+                    z.name,
+                    z.schluessel,
+                    z.gesehenWandMs,
+                )
+            },
+        )
     }
 
     /** Installierte Tastaturen und Bedienungshilfen mit `FLAG_SYSTEM`, aktive Tastatur, ID im Soll. */

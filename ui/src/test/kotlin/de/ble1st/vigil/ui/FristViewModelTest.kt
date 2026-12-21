@@ -1,5 +1,7 @@
 package de.ble1st.vigil.ui
 
+import de.ble1st.vigil.kern.frist.AppFrist
+import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.frist.Fristanzeige
 import de.ble1st.vigil.kern.modell.Herkunft
@@ -74,6 +76,28 @@ class FristViewModelTest {
         vm.abbrechen(3L)
         assertTrue(vm.fluss.dialog.value is Dialogzustand.Pin)
         assertTrue(ui.fristAktionen.isEmpty())
+        pin.forEach(vm.fluss::ziffer)
+        vm.fluss.pinBestaetigen()
+        assertEquals(listOf("abbrechen 3 nachweis=true"), ui.fristAktionen)
+    }
+
+    @Test
+    fun `App-Frist ohne Katalog-IDs kann mit PIN abgebrochen werden`() {
+        val ui = ui().apply {
+            offeneFristen = listOf(
+                Fristanzeige(
+                    nr = 3L,
+                    ids = emptySet(),
+                    restMs = 600_000L,
+                    versuche = 0,
+                    app = AppFrist(AppFristart.VERTRAUEN, "org.example.app"),
+                ),
+            )
+        }
+        val vm = FristViewModel(ui)
+        vm.laden()
+        vm.abbrechen(3L)
+        assertTrue(vm.fluss.dialog.value is Dialogzustand.Pin)
         pin.forEach(vm.fluss::ziffer)
         vm.fluss.pinBestaetigen()
         assertEquals(listOf("abbrechen 3 nachweis=true"), ui.fristAktionen)

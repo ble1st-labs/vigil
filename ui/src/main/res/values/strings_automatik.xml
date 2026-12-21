@@ -122,4 +122,8 @@
     <string name="w_abschnitt_automaten">Automaten</string>
     <string name="w_zustand_aus_einstellung">aus (Automatik-Einstellung)</string>
     <string name="w_zustand_ausgesetzt">WLAN-Sperre ausgesetzt – kein Mobilfunk-Datenweg</string>
+
+    <string name="au_verschaerfung">Zeitgesteuerte Verschärfung</string>
+    <string name="au_verschaerfung_schalter">Täglich zur Festung wechseln</string>
+    <string name="au_verschaerfung_text">Wählt jeden Tag zur eingestellten Uhrzeit die Stufe Festung. Die Änderung läuft über die normale Prüfstelle; eine bereits erfolgte Ausführung wird nicht wiederholt.</string>
 </resources>

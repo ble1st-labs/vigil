@@ -1,6 +1,8 @@
 package de.ble1st.vigil.daten.speicher
 
 import de.ble1st.vigil.daten.datei.AtomareDatei
+import de.ble1st.vigil.kern.frist.AppFrist
+import de.ble1st.vigil.kern.frist.AppFristart
 import de.ble1st.vigil.kern.frist.Fristablage
 import de.ble1st.vigil.kern.frist.Fristeintrag
 import de.ble1st.vigil.kern.modell.KatalogId
@@ -12,8 +14,8 @@ import java.io.File
 
 /**
  * Port [Fristablage] (F1, befristete Lockerung): `zustand/fristen.json` – je Merker die gelockerten IDs, die Wahl
- * davor und danach, die Frist und die drei Uhren (Laufuhr, Wanduhr, `BOOT_COUNT`). **Nur IDs, Namen von Stufe und
- * Zusatz und Zahlen** – keine Texte.
+ * davor und danach, die Frist und die drei Uhren (Laufuhr, Wanduhr, `BOOT_COUNT`). Bei App-Fristen kommen Art und
+ * Paketname hinzu; andernfalls bleiben es IDs, Namen von Stufe und Zusatz und Zahlen.
  *
  * Fehlt die Datei ⇒ keine Merker. **Unlesbar, zu neu oder mit unbekanntem Namen ⇒ Fehler** (nie „leer“ geraten:
  * sonst würde eine beschädigte Datei alle offenen Lockerungen vergessen; der Fristlauf meldet den Ausfall).
@@ -65,18 +67,33 @@ class Fristspeicher(datei: File) : Fristablage {
         val wandMs: Long,
         val boot: Long,
         val versuche: Int = 0,
+        val appArt: String? = null,
+        val paket: String? = null,
     ) {
-        fun alsEintrag(): Fristeintrag = Fristeintrag(
-            nr = nr,
-            ids = ids.mapTo(sortedSetOf()) { KatalogId(it) },
-            vorher = vorher.alsWahl(),
-            nachher = nachher.alsWahl(),
-            fristMs = fristMs,
-            laufMs = laufMs,
-            wandMs = wandMs,
-            boot = boot,
-            versuche = versuche,
-        )
+        fun alsEintrag(): Fristeintrag {
+            val app = when {
+                appArt == null && paket == null -> null
+                appArt == null || paket.isNullOrBlank() -> throw IllegalArgumentException("App-Frist unvollständig")
+                else -> AppFrist(AppFristart.valueOf(appArt), paket)
+            }
+            if (app == null) {
+                require(ids.isNotEmpty()) { "Richtlinien-Frist ohne ID" }
+            } else {
+                require(ids.isEmpty()) { "App-Frist mit zusätzlichem Richtlinien-Ziel" }
+            }
+            return Fristeintrag(
+                nr = nr,
+                ids = ids.mapTo(sortedSetOf()) { KatalogId(it) },
+                vorher = vorher.alsWahl(),
+                nachher = nachher.alsWahl(),
+                fristMs = fristMs,
+                laufMs = laufMs,
+                wandMs = wandMs,
+                boot = boot,
+                versuche = versuche,
+                app = app,
+            )
+        }
 
         companion object {
             fun aus(e: Fristeintrag) = EintragForm(
@@ -89,6 +106,8 @@ class Fristspeicher(datei: File) : Fristablage {
                 wandMs = e.wandMs,
                 boot = e.boot,
                 versuche = e.versuche,
+                appArt = e.app?.art?.name,
+                paket = e.app?.paket,
             )
         }
     }

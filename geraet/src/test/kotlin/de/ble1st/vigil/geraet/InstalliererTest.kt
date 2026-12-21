@@ -42,9 +42,12 @@ class InstalliererTest {
     }
 
     @Test
-    fun `installierte App lesbar, Archiv ohne Datei unlesbar`() {
+    fun `installierte App mit Rechten und Komponenten lesbar, Archiv ohne Datei unlesbar`() {
         val i = installierer()
-        assertEquals(app.packageName, i.installiert()?.paket)
+        val stand = checkNotNull(i.installiert())
+        assertEquals(app.packageName, stand.paket)
+        assertTrue("$stand", stand.rechte.contains("android.permission.ACCESS_NETWORK_STATE"))
+        assertTrue("$stand", stand.komponenten.any { it.substringAfter('/').endsWith("BootstrapActivity") })
         assertNull(i.archiv(File(app.filesDir, "gibt-es-nicht.apk")))
     }
 

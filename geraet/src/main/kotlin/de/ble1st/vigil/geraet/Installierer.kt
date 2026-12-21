@@ -6,6 +6,7 @@ import android.content.IntentSender
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageItemInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.os.Bundle
@@ -20,7 +21,8 @@ import java.security.MessageDigest
 
 /**
  * **Die einzige `PackageInstaller`-Stelle von Vigil** (#63, Konsist): liest die installierte App und die APK-Kopie
- * (`getPackageArchiveInfo` mit `GET_SIGNING_CERTIFICATES` – eine ungültige Signatur macht die Datei unlesbar),
+ * (`getPackageArchiveInfo` mit Signatur-, Rechte- und Komponenten-Flags – eine ungültige Signatur macht die Datei
+ * unlesbar),
  * legt die Session an (`MODE_FULL_INSTALL`, `setAppPackageName` als zweite Schicht, `INSTALL_REASON_POLICY`,
  * **`setRequireUserAction(USER_ACTION_NOT_REQUIRED)`** – als Device Owner ohne Dialog), schreibt die Kopie und liefert
  * den SHA-256 der **geschriebenen** Bytes (Hash 2). `commit` ruft nur `kern/update/Selbstupdate` – nach dem
@@ -128,15 +130,33 @@ class Installierer(context: Context, private val ruecksender: (Int, Paketstand) 
             zertifikatshistorie = history.mapTo(sortedSetOf(), ::sha256),
             testOnly = flags and ApplicationInfo.FLAG_TEST_ONLY != 0,
             debuggable = flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
+            rechte = info.requestedPermissions.orEmpty().toSortedSet(),
+            komponenten = komponenten(info),
         )
     }
+
+    private fun komponenten(info: PackageInfo): Set<String> = buildSet {
+        info.activities?.forEach { add(component(it)) }
+        info.receivers?.forEach { add(component(it)) }
+        info.services?.forEach { add(component(it)) }
+        info.providers?.forEach { add(component(it)) }
+    }.toSortedSet()
+
+    private fun component(info: PackageItemInfo): String = "${info.packageName}/${info.name}"
 
     /** SHA-256 (Hex, groß) einer Signatur – gleiches Fingerabdruck-Format wie in `kern/update`. */
     private fun sha256(s: Signature): String =
         MessageDigest.getInstance(SHA256).digest(s.toByteArray()).joinToString("") { "%02X".format(it) }
 
     companion object {
-        private val FLAGS = PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
+        private val FLAGS = PackageManager.PackageInfoFlags.of(
+            PackageManager.GET_SIGNING_CERTIFICATES.toLong() or
+                PackageManager.GET_PERMISSIONS.toLong() or
+                PackageManager.GET_ACTIVITIES.toLong() or
+                PackageManager.GET_RECEIVERS.toLong() or
+                PackageManager.GET_SERVICES.toLong() or
+                PackageManager.GET_PROVIDERS.toLong(),
+        )
         private const val SHA256 = "SHA-256"
         private const val SCHREIBNAME = "vigil.apk"
 

@@ -32,6 +32,7 @@ data class Appsicht(
     val geschuetzt: Boolean = false,
     val mobildatenSoll: Boolean = false,
     val mobildatenIst: Boolean? = null,
+    val mobildatenNurUnterwegs: Boolean = false,
     val browserSoll: Boolean = false,
     val browserIst: Boolean? = null,
     val system: Boolean = false,
@@ -66,6 +67,8 @@ data class Appregelzeile(
  * Nachweis, nur Oberfläche). Die Reaktionstabelle wählt keine neuen Regeln.
  */
 object Appregister {
+    const val NUR_UNTERWEGS = "NUR_UNTERWEGS"
+
     /**
      * Sensorrechte (Plan §4.1): Vigil **erteilt** sie nie (`GRANTED` verbietet Android einem Device Owner ab targetSdk
      * 35 ohnehin). Zurückgeben (`DEFAULT`) ist dagegen erlaubt wie bei jedem anderen Recht: es hebt nur Vigils
@@ -112,7 +115,7 @@ object Appregister {
                 )
             }
             add(Appeintrag(paket, Appregel.VERTRAUEN, null, vertrauen.first, vertrauen.second))
-            add(einschraenkung(paket, Appregel.MOBILDATEN, paket in stand.mobildatenGesperrt))
+            add(mobilfunkEintrag(stand, paket))
             if (Browserhaertung.unterstuetzt(paket)) {
                 add(einschraenkung(paket, Appregel.BROWSER, paket in stand.browserGehaertet))
             }
@@ -124,6 +127,16 @@ object Appregister {
         Appeintrag(paket, regel, null, Appzustand.VERBOTEN, Regelquelle.APP)
     } else {
         Appeintrag(paket, regel, null, Appzustand.STANDARD, Regelquelle.GLOBAL)
+    }
+
+    private fun mobilfunkEintrag(stand: Appstand, paket: String): Appeintrag {
+        val bedingt = paket in stand.mobildatenNurUnterwegs
+        val eintrag = einschraenkung(
+            paket,
+            Appregel.MOBILDATEN,
+            bedingt || paket in stand.mobildatenGesperrt,
+        )
+        return if (bedingt) eintrag.copy(parameter = NUR_UNTERWEGS) else eintrag
     }
 
     /**
@@ -138,6 +151,7 @@ object Appregister {
             vertraut = stand.vertraut - pakete,
             entzogen = stand.entzogen - pakete,
             mobildatenGesperrt = stand.mobildatenGesperrt - pakete,
+            mobildatenNurUnterwegs = stand.mobildatenNurUnterwegs - pakete,
             browserGehaertet = stand.browserGehaertet - pakete,
         )
         eintraege.filter { it.quelle == Regelquelle.APP }.forEach { e -> neu = einzeln(neu, e) }
@@ -157,7 +171,11 @@ object Appregister {
 
     /** Mobilfunkdaten/Browser: VERBOTEN ⇒ Paket in die passende Soll-Menge. */
     private fun einschraenkungAnwenden(s: Appstand, e: Appeintrag): Appstand = when (e.regel) {
-        Appregel.MOBILDATEN -> s.copy(mobildatenGesperrt = s.mobildatenGesperrt + e.paket)
+        Appregel.MOBILDATEN -> if (e.parameter == NUR_UNTERWEGS) {
+            s.copy(mobildatenNurUnterwegs = s.mobildatenNurUnterwegs + e.paket)
+        } else {
+            s.copy(mobildatenGesperrt = s.mobildatenGesperrt + e.paket)
+        }
         Appregel.BROWSER -> s.copy(browserGehaertet = s.browserGehaertet + e.paket)
         else -> s
     }
@@ -241,8 +259,18 @@ object Appregister {
      * Mobilfunkdaten: Soll gesperrt ⇒ VERBOTEN (aufheben mit PIN); ein Eintrag nur am Gerät (halber Vorgang, fremd)
      * zeigt VERBOTEN geerbt ohne Aktion – der Abgleich zieht ihn mit Merker nach, Vigil hebt nur eigene Sperren auf.
      */
-    private fun mobildaten(s: Appsicht): Appregelzeile =
-        jaNein(Appregel.MOBILDATEN, s.mobildatenSoll, s.mobildatenIst, s.geschuetzt)
+    private fun mobildaten(s: Appsicht): Appregelzeile {
+        val zeile = jaNein(Appregel.MOBILDATEN, s.mobildatenSoll, s.mobildatenIst, s.geschuetzt)
+        return if (s.mobildatenNurUnterwegs) {
+            zeile.copy(
+                parameter = NUR_UNTERWEGS,
+                quelle = Regelquelle.APP,
+                waehlbar = setOf(Appzustand.STANDARD),
+            )
+        } else {
+            zeile
+        }
+    }
 
     /** Browser härten, nur für `Browserhaertung.PAKETE`; Ist = volles Profil gelesen. */
     private fun browser(s: Appsicht): Appregelzeile? = if (Browserhaertung.unterstuetzt(s.paket)) {
@@ -283,7 +311,12 @@ object Appregister {
         ziel !in regel.waehlbar -> null
         regel == Appregel.AUSFUEHREN -> Auftrag.Pakete(setOf(paket), ziel == Appzustand.VERBOTEN, herkunft)
         regel == Appregel.VERTRAUEN -> Auftrag.Vertrauen(paket, ziel == Appzustand.ERLAUBT, herkunft)
-        regel == Appregel.MOBILDATEN -> Auftrag.Mobildaten(paket, ziel == Appzustand.VERBOTEN, herkunft)
+        regel == Appregel.MOBILDATEN -> Auftrag.Mobildaten(
+            paket,
+            ziel == Appzustand.VERBOTEN,
+            herkunft,
+            nurUnterwegs = parameter == NUR_UNTERWEGS,
+        )
         regel == Appregel.BROWSER ->
             Auftrag.Browser(paket, ziel == Appzustand.VERBOTEN, herkunft).takeIf { Browserhaertung.unterstuetzt(paket) }
         parameter == null -> null

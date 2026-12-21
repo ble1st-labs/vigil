@@ -7,6 +7,10 @@
     <string name="proapp_mobildaten_sperren">Block mobile data</string>
     <string name="proapp_mobildaten_freigeben">Allow mobile data (with PIN)</string>
     <string name="proapp_zustand_gesperrt">Blocked</string>
+    <string name="proapp_mobildaten_nur_unterwegs">Only with the On the go add-on</string>
+    <string name="proapp_mobildaten_nur_unterwegs_an">Block only while on the go</string>
+    <string name="proapp_mobildaten_bedingt_entfernen">Remove conditional rule (with PIN)</string>
+    <string name="proapp_mobildaten_nur_unterwegs_hinweis">This rule applies only while the On the go add-on is enabled in the target profile. Vigil adds and removes exactly this DPM entry when it changes. It affects mobile data and metered Wi-Fi, not an unmetered home Wi-Fi; no VPN.</string>
     <string name="proapp_browser">Harden browser</string>
     <string name="proapp_browser_regel">Hardening profile</string>
     <string name="proapp_browser_hinweis">Vigil sets a fixed profile: no password manager, no autofill for addresses and cards, no sign-in and sync in the browser, no usage statistics, no search suggestions, HTTPS only, third-party cookies blocked, notifications blocked, location only on request, no developer tools. Incognito, Safe Browsing and translation stay your choice.</string>

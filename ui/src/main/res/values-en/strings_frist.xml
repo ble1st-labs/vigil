@@ -17,4 +17,11 @@
     <string name="frist_verlaengern">Extend (with PIN)</string>
     <string name="frist_nicht_moeglich">The time limit could not be recorded. Nothing was loosened.</string>
     <string name="frist_ausfall">A time-limited loosening could not be rolled back. Vigil will try again.</string>
+    <string name="frist_app_freigabe">App release: %1$s</string>
+    <string name="frist_app_vertrauen">App trust: %1$s</string>
+    <string name="frist_rest_app">Ends in %1$s</string>
+    <string name="frist_faellig_app">Being rolled back now</string>
+    <string name="frist_wiederholung_app">Rollback failed. Vigil will try again.</string>
+    <string name="frist_jetzt_app_freigabe">Pause again now</string>
+    <string name="frist_jetzt_app_vertrauen">Remove trust now</string>
 </resources>

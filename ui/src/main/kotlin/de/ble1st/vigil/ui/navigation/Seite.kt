@@ -2,11 +2,13 @@ package de.ble1st.vigil.ui.navigation
 
 import androidx.annotation.StringRes
 import de.ble1st.vigil.ui.R
+import de.ble1st.vigil.ui.ausnahmen.Ausnahmen
 import de.ble1st.vigil.ui.einstellungen.Anzeige
 import de.ble1st.vigil.ui.einstellungen.Codes
 import de.ble1st.vigil.ui.einstellungen.Einstellungen
 import de.ble1st.vigil.ui.einstellungen.FrpKonten
 import de.ble1st.vigil.ui.einstellungen.Info
+import de.ble1st.vigil.ui.einstellungen.Ioc
 import de.ble1st.vigil.ui.einstellungen.Lizenzen
 import de.ble1st.vigil.ui.einstellungen.Massnahmenwerte
 import de.ble1st.vigil.ui.einstellungen.PinAendern
@@ -27,6 +29,7 @@ import de.ble1st.vigil.ui.schutz.Vorschau
 import de.ble1st.vigil.ui.start.Einfuehrung
 import de.ble1st.vigil.ui.start.NichtVerwaltet
 import de.ble1st.vigil.ui.start.Start
+import de.ble1st.vigil.ui.suche.GlobaleSuche
 import de.ble1st.vigil.ui.waechter.Automatik
 import de.ble1st.vigil.ui.waechter.Kiosk
 import de.ble1st.vigil.ui.waechter.Meldungen
@@ -48,6 +51,8 @@ enum class Seite(
     val meilenstein: Int,
 ) {
     START(Start, R.string.seite_start, R.string.zweck_start, 3),
+    SUCHE(GlobaleSuche, R.string.seite_globale_suche, R.string.zweck_globale_suche, 9),
+    AUSNAHMEN(Ausnahmen, R.string.seite_ausnahmen, R.string.zweck_ausnahmen, 9),
     EINFUEHRUNG(Einfuehrung, R.string.seite_einfuehrung, R.string.zweck_einfuehrung, 3),
     NICHT_VERWALTET(NichtVerwaltet, R.string.seite_nicht_verwaltet, R.string.zweck_nicht_verwaltet, 3),
     SCHUTZ(Schutz, R.string.seite_schutz, R.string.zweck_schutz, 3),
@@ -80,6 +85,7 @@ enum class Seite(
     FRP_KONTEN(FrpKonten, R.string.seite_frp_konten, R.string.zweck_frp_konten, 7),
     ANZEIGE(Anzeige, R.string.seite_anzeige, R.string.zweck_anzeige, 8),
     UPDATE(Update, R.string.seite_update, R.string.zweck_update, 7),
+    IOC(Ioc, R.string.seite_ioc, R.string.zweck_ioc, 9),
     INFO(Info, R.string.seite_info, R.string.zweck_info, 3),
     LIZENZEN(Lizenzen, R.string.seite_lizenzen, R.string.zweck_lizenzen, 8),
     NACHWEIS(Nachweis, R.string.seite_nachweis, R.string.zweck_nachweis, 3),
@@ -88,16 +94,16 @@ enum class Seite(
     /** Folgeseiten laut Spalte „Navigation“ bzw. Bereichszugehörigkeit. */
     val verweise: List<Seite>
         get() = when (this) {
-            START -> listOf(SCHUTZ, WAECHTER, PROTOKOLL, EINSTELLUNGEN, EINFUEHRUNG, NICHT_VERWALTET)
+            START -> listOf(SUCHE, AUSNAHMEN, SCHUTZ, WAECHTER, PROTOKOLL, EINSTELLUNGEN, EINFUEHRUNG, NICHT_VERWALTET)
             SCHUTZ -> listOf(VORSCHAU, KATALOG, APPS, EINGABE)
             VORSCHAU -> listOf(NACHWEIS)
             KATALOG -> listOf(RICHTLINIE)
-            RICHTLINIE, APPS, EINGABE, REAKTIONEN, AUTOMATIK, CODES, UPDATE, WERTE, FRP_KONTEN,
+            RICHTLINIE, APPS, EINGABE, REAKTIONEN, AUTOMATIK, CODES, UPDATE, IOC, WERTE, FRP_KONTEN,
             ANZEIGE,
             -> listOf(NACHWEIS)
             WAECHTER -> listOf(WAECHTER_DETAIL, MELDUNGEN, REAKTIONEN, AUTOMATIK, KIOSK)
             PROTOKOLL -> listOf(SICHERHEITSPROTOKOLL, WOCHENBERICHT, EXPORT, EXPORT_PRUEFEN)
-            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, INFO, LIZENZEN)
+            EINSTELLUNGEN -> listOf(PIN_AENDERN, CODES, WERTE, FRP_KONTEN, ANZEIGE, UPDATE, IOC, INFO, LIZENZEN)
             PIN_AENDERN, NACHWEIS -> listOf(PIN_VERGESSEN)
             else -> emptyList()
         }

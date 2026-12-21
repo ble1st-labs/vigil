@@ -4,15 +4,21 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.ble1st.vigil.kern.aenderung.Ergebnis
+import de.ble1st.vigil.kern.frist.AppFrist
+import de.ble1st.vigil.kern.frist.AppFristart
+import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.modell.Auftrag
+import de.ble1st.vigil.kern.modell.Freigabe
 import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.waechter.Appbefund
 import de.ble1st.vigil.kern.waechter.Appquelle
 import de.ble1st.vigil.kern.waechter.Appregel
+import de.ble1st.vigil.kern.waechter.Appregelzeile
 import de.ble1st.vigil.kern.waechter.Appregister
 import de.ble1st.vigil.kern.waechter.Appzustand
+import de.ble1st.vigil.kern.waechter.Regelquelle
 import de.ble1st.vigil.ui.R
-import de.ble1st.vigil.ui.nachweis.NachweisAbhaengigkeiten
+import de.ble1st.vigil.ui.frist.FristAbhaengigkeiten
 import de.ble1st.vigil.ui.nachweis.Nachweisfluss
 import de.ble1st.vigil.ui.schutz.apps.Appsfilter
 import de.ble1st.vigil.ui.schutz.apps.Appsliste
@@ -58,6 +64,7 @@ data class Appzeile(
     val geschuetzt: Boolean = false,
     val mobildatenGesperrt: Boolean = false,
     val mobildatenIst: Boolean? = null,
+    val mobildatenNurUnterwegs: Boolean = false,
     val browserGehaertet: Boolean = false,
     val browserIst: Boolean? = null,
     val system: Boolean = false,
@@ -68,7 +75,7 @@ data class Appzeile(
 data class Appslage(val apps: List<Appzeile>, val zeroTrustAn: Boolean)
 
 /** Was `ui.schutz` für die Apps-Seite braucht; `:app` implementiert es. Aufträge nur über den Pfad. */
-interface AppsAbhaengigkeiten : NachweisAbhaengigkeiten {
+interface AppsAbhaengigkeiten : FristAbhaengigkeiten {
     /** `null` = Apps oder App-Listen nicht lesbar. */
     suspend fun appslage(): Appslage?
 }
@@ -108,6 +115,29 @@ object Appslogik {
 
     fun freigebbar(a: Appzeile): Boolean = a.pausiert == true && a.vonVigilPausiert
 
+    fun mobilfunkLagenzeile(
+        a: Appzeile,
+        regel: Appregel,
+        parameter: String?,
+        ziel: Appzustand,
+    ): Appregelzeile? = when {
+        regel != Appregel.MOBILDATEN -> null
+        parameter != Appregister.NUR_UNTERWEGS -> null
+        ziel != Appzustand.VERBOTEN -> null
+        a.geschuetzt -> null
+        a.mobildatenGesperrt -> null
+        a.mobildatenNurUnterwegs -> null
+        else -> Appregelzeile(
+            regel = regel,
+            parameter = parameter,
+            zustand = Appzustand.STANDARD,
+            quelle = Regelquelle.GLOBAL,
+            waehlbar = setOf(Appzustand.VERBOTEN),
+            zuruecksetzen = null,
+            abweichend = false,
+        )
+    }
+
     /** Erwartete Lage nach einem ausgeführten Auftrag der Seite (sofort angezeigt, bis neu gelesen ist). */
     fun nach(l: Appslage, a: Auftrag): Appslage = Appslage(l.apps.map { nach(it, a) }, l.zeroTrustAn)
 
@@ -130,8 +160,23 @@ object Appslogik {
 
     /** Mobilfunkdaten und Browser-Härtung (Pro-App-Menü). */
     private fun nachProApp(z: Appzeile, a: Auftrag): Appzeile = when {
-        a is Auftrag.Mobildaten && z.paket == a.paket ->
-            z.copy(mobildatenGesperrt = a.sperren, mobildatenIst = a.sperren)
+        a is Auftrag.Mobildaten && z.paket == a.paket -> when {
+            a.lagenabgleich -> z.copy(mobildatenIst = a.sperren)
+            a.sperren && a.nurUnterwegs -> z.copy(
+                mobildatenGesperrt = false,
+                mobildatenNurUnterwegs = true,
+            )
+            a.sperren -> z.copy(
+                mobildatenGesperrt = true,
+                mobildatenNurUnterwegs = false,
+                mobildatenIst = true,
+            )
+            else -> z.copy(
+                mobildatenGesperrt = false,
+                mobildatenNurUnterwegs = false,
+                mobildatenIst = false,
+            )
+        }
         a is Auftrag.Browser && z.paket == a.paket -> z.copy(browserGehaertet = a.haerten, browserIst = a.haerten)
         else -> z
     }
@@ -190,6 +235,17 @@ class AppsViewModel(private val abh: AppsAbhaengigkeiten) : ViewModel() {
 
     fun vertrauen(a: Appzeile, vertraut: Boolean) = start(Auftrag.Vertrauen(a.paket, vertraut, Herkunft.OBERFLAECHE))
 
+    fun befristet(a: Appzeile, art: AppFristart, frist: Frist) {
+        val zulaessig = when (art) {
+            AppFristart.FREIGABE -> Appslogik.freigebbar(a)
+            AppFristart.VERTRAUEN -> !a.vertraut
+        }
+        if (!zulaessig) return
+        start(AppFrist(art, a.paket).lockerung()) { auftrag, freigabe ->
+            abh.befristetLockern(auftrag, freigabe, frist)
+        }
+    }
+
     /** Pausieren durch den Nutzer: eine Verschärfung, der Pfad verlangt keine PIN (Prüfstelle L3 gilt). */
     fun pausieren(a: Appzeile) = regel(a, Appregel.AUSFUEHREN, null, Appzustand.VERBOTEN)
 
@@ -199,6 +255,7 @@ class AppsViewModel(private val abh: AppsAbhaengigkeiten) : ViewModel() {
      */
     fun regel(a: Appzeile, regel: Appregel, parameter: String?, ziel: Appzustand) {
         val zeile = Appregister.zeilen(a.alsSicht()).firstOrNull { it.regel == regel && it.parameter == parameter }
+            ?: Appslogik.mobilfunkLagenzeile(a, regel, parameter, ziel)
         if (zeile == null || ziel !in zeile.waehlbar) return
         Appregister.auftrag(a.paket, regel, parameter, ziel)?.let { start(it) }
     }
@@ -217,11 +274,11 @@ class AppsViewModel(private val abh: AppsAbhaengigkeiten) : ViewModel() {
     /** Der laufende Auftrag (für die sofortige Anzeige nach „Ausgeführt“, M4-Gesamttest Befund 5). */
     private var auftrag: Auftrag? = null
 
-    private fun start(a: Auftrag) {
+    private fun start(a: Auftrag, ausfuehrer: (suspend (Auftrag, Freigabe) -> Ergebnis)? = null) {
         if (zustand.value.laeuft) return
         auftrag = a
         zustand.update { it.copy(laeuft = true, ergebnis = null, abgebrochen = false) }
-        fluss.ausfuehren(a)
+        fluss.ausfuehren(a, ausfuehrer = ausfuehrer)
     }
 
     /**
@@ -259,4 +316,5 @@ class Appsaktionen(
     val regel: (Appzeile, Appregel, String?, Appzustand) -> Unit = { _, _, _, _ -> },
     val filter: (Appsfilter) -> Unit = {},
     val suche: (String) -> Unit = {},
+    val befristet: (Appzeile, AppFristart, Frist) -> Unit = { _, _, _ -> },
 )

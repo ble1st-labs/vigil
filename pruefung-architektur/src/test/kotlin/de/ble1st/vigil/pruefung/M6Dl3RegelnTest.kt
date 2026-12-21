@@ -48,8 +48,9 @@ class M6Dl3RegelnTest {
 
     /**
      * **M6-D1 Befund 1:** Jede in der Navigation registrierte Route (`composable<X>`) außer dem Start und den
-     * Platzhaltern ist von irgendwo erreichbar – ein `navigate(X…)` in `:ui` oder ein `Seite.ENUM`, dessen Route X
-     * ist, in einem Aufruf außerhalb der Seitentabelle.
+     * Platzhaltern ist von irgendwo erreichbar – ein `navigate(X…)` in `:ui`, ein `Seite.ENUM`, dessen Route X
+     * ist, in einem Aufruf außerhalb der Seitentabelle oder eine Route-Fabrik in `VigilNavigation` (dynamische
+     * Ziele der globalen Suche und von Mitteilungen).
      */
     @Test
     fun `jede registrierte Route ist erreichbar`() {
@@ -63,7 +64,8 @@ class M6Dl3RegelnTest {
         val ueberSeite = SEITE_AUFRUF.findAll(code).mapNotNull { enumRoute[it.groupValues[1]] }.toSet()
         val unerreichbar = routen.filterNot { r ->
             val direkt = Regex("""navigate\(\s*$r\b""").containsMatchIn(code)
-            r == START || r in OHNE_EINSTIEG || r in platzhalter || r in ueberSeite || direkt
+            val dynamischesZiel = Regex("""\b$r\s*\(|::$r\b""").containsMatchIn(navigation)
+            r == START || r in OHNE_EINSTIEG || r in platzhalter || r in ueberSeite || direkt || dynamischesZiel
         }
         erwarteLeer("Routen ohne navigate(...) bzw. Seite-Aufruf", unerreichbar.sorted())
     }

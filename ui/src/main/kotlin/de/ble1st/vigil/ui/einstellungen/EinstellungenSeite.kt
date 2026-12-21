@@ -1,14 +1,19 @@
 package de.ble1st.vigil.ui.einstellungen
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,10 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -50,7 +57,7 @@ fun EinstellungenSeite(vm: EinstellungenViewModel, zurueck: () -> Unit, wege: Ei
     }
     val z by vm.stand.collectAsStateWithLifecycle()
     // M6 Dl. 2: „Export“ führt auf die Seite Export (signierter Export, Prüfung, Archive).
-    EinstellungenInhalt(z, zurueck, wege, vm::hinweise, vm::biometrie, wege.export)
+    EinstellungenInhalt(z, zurueck, wege, vm::hinweise, vm::biometrie, vm.sprache, wege.export)
     NachweisDialoge(vm.fluss, vm.bildschirmschutz)
 }
 
@@ -66,6 +73,7 @@ fun EinstellungenInhalt(
     wege: Einstellungswege,
     hinweise: (Boolean) -> Unit,
     biometrie: (Boolean) -> Unit,
+    sprache: (AppSprache) -> Unit = {},
     exportieren: () -> Unit,
 ) {
     VigilSeite(
@@ -88,7 +96,7 @@ fun EinstellungenInhalt(
                 onAenderung = hinweise,
             )
             Trennlinie()
-            Wertzeile(stringResource(R.string.einst_sprache), stringResource(R.string.einst_sprache_wert))
+            Sprachwahl(l.sprache, !z.laeuft, sprache)
         }
         ListenAbschnitt(titel = stringResource(R.string.einst_sicherheit)) {
             NavigationsZeile(stringResource(R.string.seite_pin_aendern), onClick = wege.pinAendern)
@@ -165,12 +173,41 @@ fun EinstellungenInhalt(
             Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_update), onClick = wege.update)
             Trennlinie()
+            NavigationsZeile(stringResource(R.string.seite_ioc), onClick = wege.ioc)
+            Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_info), onClick = wege.info)
             Trennlinie()
             NavigationsZeile(stringResource(R.string.seite_lizenzen), onClick = wege.lizenzen)
             wege.zusatz.forEach { (titel, oeffnen) ->
                 Trennlinie()
                 NavigationsZeile(titel, onClick = oeffnen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Sprachwahl(aktuell: AppSprache, aktiv: Boolean, onWahl: (AppSprache) -> Unit) {
+    Column(Modifier.testTag("einst_sprache")) {
+        Text(stringResource(R.string.einst_sprache), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.einst_sprache_text), style = MaterialTheme.typography.bodyMedium)
+        AppSprache.entries.forEach { option ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = VigilAbstand.trefferMin)
+                    .selectable(
+                        selected = aktuell == option,
+                        enabled = aktiv,
+                        role = Role.RadioButton,
+                        onClick = { onWahl(option) },
+                    )
+                    .testTag("einst_sprache_${option.tag ?: "system"}"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VigilAbstand.s),
+            ) {
+                RadioButton(selected = aktuell == option, onClick = null, enabled = aktiv)
+                Text(stringResource(option.text), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -199,7 +236,7 @@ fun CodesSeite(vm: EinstellungenViewModel, zurueck: () -> Unit) {
         onPauseOrDispose { }
     }
     val z by vm.stand.collectAsStateWithLifecycle()
-    CodesInhalt(z, vm.bildschirmschutz, zurueck, vm::codesNeu, vm::codesNotiert)
+    CodesInhalt(z, vm.bildschirmschutz, zurueck, vm::codesNeu, vm::codesNotiert, vm.codeDrill)
     NachweisDialoge(vm.fluss, vm.bildschirmschutz)
 }
 
@@ -210,6 +247,7 @@ fun CodesInhalt(
     zurueck: (() -> Unit)?,
     codesNeu: () -> Unit,
     codesNotiert: () -> Unit,
+    codeDrill: (String) -> Unit = {},
 ) {
     VigilSeite(
         titel = stringResource(R.string.seite_codes),
@@ -228,16 +266,60 @@ fun CodesInhalt(
                 enabled = !z.laeuft,
                 modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("codes_neu"),
             ) { Text(stringResource(R.string.codes_neu)) }
-            return@VigilSeite
+        } else {
+            VigilKarte { codes.forEach { Text(it, style = VigilTypo.zahl) } }
+            var notiert by remember(codes) { mutableStateOf(false) }
+            SchalterZeile(titel = stringResource(R.string.codes_notiert), an = notiert, onAenderung = { notiert = it })
+            Button(
+                onClick = codesNotiert,
+                enabled = notiert && !z.laeuft,
+                modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin),
+            ) { Text(stringResource(R.string.codes_fertig_knopf)) }
         }
-        VigilKarte { codes.forEach { Text(it, style = VigilTypo.zahl) } }
-        var notiert by remember(codes) { mutableStateOf(false) }
-        SchalterZeile(titel = stringResource(R.string.codes_notiert), an = notiert, onAenderung = { notiert = it })
+        CodesDrill(z.drill, !z.laeuft, codeDrill)
+    }
+}
+
+@Composable
+private fun CodesDrill(z: CodesDrillZustand, aktiv: Boolean, pruefen: (String) -> Unit) {
+    Column(Modifier.testTag("codes_drill")) {
+        Trennlinie()
+        Text(stringResource(R.string.codes_drill_titel), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.codes_drill_text), style = MaterialTheme.typography.bodyMedium)
+        var eingabe by remember { mutableStateOf("") }
+        OutlinedTextField(
+            value = eingabe,
+            onValueChange = { eingabe = it.take(CODE_MAX) },
+            singleLine = true,
+            enabled = aktiv,
+            label = { Text(stringResource(R.string.code_feld)) },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Password,
+            ),
+            modifier = Modifier.fillMaxWidth().testTag("codes_drill_feld"),
+        )
         Button(
-            onClick = codesNotiert,
-            enabled = notiert,
-            modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin),
-        ) { Text(stringResource(R.string.codes_fertig_knopf)) }
+            onClick = {
+                pruefen(eingabe)
+                eingabe = ""
+            },
+            enabled = aktiv && eingabe.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = VigilAbstand.trefferMin).testTag("codes_drill_knopf"),
+        ) { Text(stringResource(R.string.codes_drill_knopf)) }
+        if (z.laeuft) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().testTag("codes_drill_laeuft"))
+            Text(stringResource(R.string.pin_code_prueft_text), style = MaterialTheme.typography.bodyMedium)
+        }
+        z.meldung?.let {
+            Text(
+                stringResource(it, z.meldungZahl),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (z.erfolg == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("codes_drill_meldung"),
+            )
+        }
     }
 }
 

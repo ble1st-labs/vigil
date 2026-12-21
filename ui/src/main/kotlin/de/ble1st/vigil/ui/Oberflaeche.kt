@@ -1,9 +1,11 @@
 package de.ble1st.vigil.ui
 
+import de.ble1st.vigil.ui.ausnahmen.AusnahmenAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.ChecklisteAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.EingabeAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.EinstellungenAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.InfoAbhaengigkeiten
+import de.ble1st.vigil.ui.einstellungen.IocAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.LeihnutzerAbhaengigkeiten
 import de.ble1st.vigil.ui.einstellungen.UpdateAbhaengigkeiten
 import de.ble1st.vigil.ui.frist.FristAbhaengigkeiten
@@ -29,6 +31,7 @@ import de.ble1st.vigil.ui.waechter.WaechterAbhaengigkeiten
  */
 interface Oberflaeche :
     StartAbhaengigkeiten,
+    AusnahmenAbhaengigkeiten,
     EinfuehrungAbhaengigkeiten,
     SchutzAbhaengigkeiten,
     EinstellungenAbhaengigkeiten,
@@ -44,6 +47,7 @@ interface Oberflaeche :
     ExportAbhaengigkeiten,
     WochenberichtAbhaengigkeiten,
     UpdateAbhaengigkeiten,
+    IocAbhaengigkeiten,
     InfoAbhaengigkeiten,
     FristAbhaengigkeiten,
     ChecklisteAbhaengigkeiten,

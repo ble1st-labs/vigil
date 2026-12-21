@@ -12,6 +12,7 @@ import de.ble1st.vigil.design.VigilTheme
 import de.ble1st.vigil.kern.modell.Auftrag
 import de.ble1st.vigil.kern.modell.Herkunft
 import de.ble1st.vigil.kern.waechter.Appregel
+import de.ble1st.vigil.kern.waechter.Appregister
 import de.ble1st.vigil.kern.waechter.Appzustand
 import de.ble1st.vigil.ui.schutz.AppsInhalt
 import de.ble1st.vigil.ui.schutz.AppsZustand
@@ -79,6 +80,33 @@ class ProAppComposeTest {
     }
 
     @Test
+    fun `Bedingte Mobilfunkregel - Aktivierungsknopf ruft die bedingte Regel`() {
+        val gesehen = mutableListOf<Triple<Appregel, String?, Appzustand>>()
+        detail(normal, Appsaktionen(regel = { _, r, p, z -> gesehen += Triple(r, p, z) }))
+        regel.onNodeWithTag("mobildaten_nur_unterwegs_an").performScrollTo().performClick()
+        assertEquals(
+            listOf(Triple(Appregel.MOBILDATEN, Appregister.NUR_UNTERWEGS, Appzustand.VERBOTEN)),
+            gesehen,
+        )
+    }
+
+    @Test
+    fun `Bedingte Mobilfunkregel - Moduszeile und PIN statt Aktivierungsknopf`() {
+        detail(normal.copy(mobildatenNurUnterwegs = true, mobildatenIst = true))
+        regel.onNodeWithTag("regel_MOBILDATEN_NUR_UNTERWEGS").performScrollTo()
+        zeileMit("regel_MOBILDATEN_NUR_UNTERWEGS", "Nur bei Zusatz Unterwegs").assertExists()
+        zeileMit("regel_MOBILDATEN_NUR_UNTERWEGS", "mit PIN").assertExists()
+        regel.onNodeWithTag("mobildaten_STANDARD").assertExists()
+        regel.onNodeWithTag("mobildaten_nur_unterwegs_an").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Bedingte Mobilfunkregel - geschuetzte App bekommt keinen Aktivierungsknopf`() {
+        detail(normal.copy(geschuetzt = true))
+        regel.onNodeWithTag("mobildaten_nur_unterwegs_an").assertDoesNotExist()
+    }
+
+    @Test
     fun `Browser - nur bei Chromium, Haerten ruft die Regel, Hinweis nennt chrome-policy`() {
         val gesehen = mutableListOf<Appregel>()
         detail(chrome, Appsaktionen(regel = { _, r, _, _ -> gesehen += r }))
@@ -104,6 +132,11 @@ class ProAppComposeTest {
         assertTrue(m.mobildatenGesperrt && m.mobildatenIst == true)
         val b = Appslogik.nach(l, Auftrag.Browser(chrome.paket, true, Herkunft.OBERFLAECHE)).apps.last()
         assertTrue(b.browserGehaertet && b.browserIst == true)
+        val bedingt = Appslogik.nach(
+            l,
+            Auftrag.Mobildaten(normal.paket, true, Herkunft.OBERFLAECHE, nurUnterwegs = true),
+        ).apps.first()
+        assertTrue(bedingt.mobildatenNurUnterwegs && !bedingt.mobildatenGesperrt)
     }
 
     @Test

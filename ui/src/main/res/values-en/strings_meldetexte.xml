@@ -86,4 +86,12 @@
     <string name="mx_tun_bluetooth_hinzu">If it was not you: Settings → Connected devices, unpair the device. If you know it, adopt the baseline in Vigil under Watchdogs → Bluetooth pairing (with PIN).</string>
     <string name="mx_tun_bluetooth_weg">Nothing to do if you unpaired it.</string>
     <string name="mx_tun_tracker">Vigil only detects that the libraries are in the code, not whether they are active. If you do not need the app, uninstall it or look for an alternative without trackers.</string>
+    <string name="mx_profil_geaendert">A profile or profile restriction was changed</string>
+    <string name="mx_vpn">A VPN, always-on VPN or proxy was newly activated</string>
+    <string name="mx_tun_vpn">If this was not you: check Settings → Network and Internet → VPN and remove an unknown profile. Vigil does not inspect any traffic.</string>
+    <string name="mx_sim_abo">The set of SIM subscriptions changed (new, removed or activated)</string>
+    <string name="mx_tun_sim_abo">If this was not you: check Settings → Network and Internet → SIMs. Vigil stores slot numbers only, never phone number, IMEI or ICCID.</string>
+    <string name="mx_funkstufe">The data service reports a lower generation or unexpected roaming</string>
+    <string name="mx_tun_funkstufe">Check whether you are in a foreign or remote area; an intercepting cell (IMSI catcher) often visibly forces the generation down. Vigil stores no cells or locations.</string>
+    <string name="mx_tun_profil">If this was not you: check Settings → Users and profiles. Vigil cannot reliably determine the type of other profiles through the public API; the “Block additional users” policy blocks the creation of additional users and profiles.</string>
 </resources>

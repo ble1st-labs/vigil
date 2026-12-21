@@ -259,6 +259,7 @@ class SpeicherTest {
             mobildatenGesperrt = setOf("org.m"),
             browserGehaertet = setOf("com.android.chrome"),
             zurueckgegeben = mapOf("org.z" to setOf("android.permission.RECORD_AUDIO")),
+            mobildatenNurUnterwegs = setOf("org.u"),
         )
         a.schreiben(stand).getOrThrow()
         assertEquals(stand, AppSpeicher(f).lesen())
@@ -279,6 +280,7 @@ class SpeicherTest {
         assertEquals(setOf("org.p"), stand.pausiert)
         assertEquals(setOf("org.a"), stand.freigegeben)
         assertTrue(stand.mobildatenGesperrt.isEmpty() && stand.browserGehaertet.isEmpty())
+        assertTrue(stand.mobildatenNurUnterwegs.isEmpty())
         assertTrue(stand.zurueckgegeben.isEmpty())
         assertEquals(emptySet<String>(), stand.offen)
         assertEquals(mapOf("org.s" to setOf("android.permission.CAMERA")), stand.entzogen)

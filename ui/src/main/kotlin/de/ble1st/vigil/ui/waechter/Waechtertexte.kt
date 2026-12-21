@@ -63,5 +63,9 @@ object Waechtertexte {
         Waechter.BILDSCHIRM_UEBERTRAGUNG -> R.string.w_b_bildschirm_uebertragung
         Waechter.WLAN_SICHERHEIT -> R.string.w_b_wlan_sicherheit
         Waechter.NETZ_AUSWERTUNG -> R.string.w_b_netz_auswertung
+        Waechter.PROFILE -> R.string.w_b_profile
+        Waechter.VPN_PROXYS -> R.string.w_b_vpn
+        Waechter.SIM_ABOS -> R.string.w_b_sim_abos
+        Waechter.FUNKSTUFE -> R.string.w_b_funkstufe
     }
 }

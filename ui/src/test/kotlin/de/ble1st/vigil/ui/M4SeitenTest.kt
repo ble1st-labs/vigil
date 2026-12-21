@@ -4,6 +4,8 @@ import de.ble1st.vigil.design.StatusStufe
 import de.ble1st.vigil.kern.aenderung.Ergebnis
 import de.ble1st.vigil.kern.aenderung.Kachelart
 import de.ble1st.vigil.kern.ereignis.Meldestufe
+import de.ble1st.vigil.kern.frist.AppFristart
+import de.ble1st.vigil.kern.frist.Frist
 import de.ble1st.vigil.kern.modell.Auftrag
 import de.ble1st.vigil.kern.modell.Einstellwerte
 import de.ble1st.vigil.kern.modell.Herkunft
@@ -168,6 +170,30 @@ class M4SeitenTest {
         assertEquals(setOf(M4Beispiele.KAMERA), Appslogik.selbstErteilen(zurueck))
         assertTrue(Appslogik.selbstErteilen(zurueck.copy(gewaehrt = setOf(M4Beispiele.KAMERA))).isEmpty())
         assertTrue(Appslogik.selbstErteilen(M4Beispiele.app.copy(zurueckgegeben = M4Beispiele.app.entzogen)).isEmpty())
+    }
+
+    @Test
+    fun `Apps - befristete Ausnahmen nutzen denselben Nachweisfluss mit Frist`() {
+        val ui = ui()
+        val vm = AppsViewModel(ui).also { it.laden() }
+        vm.befristet(M4Beispiele.app, AppFristart.FREIGABE, Frist.STD_1)
+        vm.befristet(M4Beispiele.app, AppFristart.VERTRAUEN, Frist.MIN_15)
+        val freigabe = Auftrag.Pakete(
+            setOf(M4Beispiele.app.paket), pausieren = false, Herkunft.OBERFLAECHE,
+        )
+        val vertrauen = Auftrag.Vertrauen(M4Beispiele.app.paket, true, Herkunft.OBERFLAECHE)
+        assertEquals(
+            listOf(freigabe to Frist.STD_1, vertrauen to Frist.MIN_15),
+            ui.befristete.map { it.first to it.third },
+        )
+
+        vm.befristet(
+            M4Beispiele.app.copy(pausiert = false, vonVigilPausiert = false),
+            AppFristart.FREIGABE,
+            Frist.STD_4,
+        )
+        vm.befristet(M4Beispiele.app.copy(vertraut = true), AppFristart.VERTRAUEN, Frist.STD_4)
+        assertEquals(2, ui.befristete.size)
     }
 
     @Test

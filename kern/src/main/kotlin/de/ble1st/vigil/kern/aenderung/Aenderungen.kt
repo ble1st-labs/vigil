@@ -118,7 +118,7 @@ class Aenderungen(
      * F1: befristete Lockerung mit Auto-Rücknahme. Jede Lockerung und jede Rücknahme läuft durch [ausfuehren]
      * (Rücknahme = Verschärfung mit Herkunft REAKTION, durch die Prüfstelle); die Merker verwaltet [Fristpfad].
      */
-    val fristen: Fristpfad = Fristpfad(geraet, soll, log, uhr, frischePin, frist, kennung) { a, f, q ->
+    val fristen: Fristpfad = Fristpfad(geraet, soll, log, uhr, frischePin, frist, pakete, kennung) { a, f, q ->
         ausfuehren(a, f, q)
     }
 
@@ -175,16 +175,19 @@ class Aenderungen(
      * (`KACHEL_NUR_IN_APP`), ABGLEICH/UEBERNAHME gar nicht; REAKTION nur verschärfend.
      */
     private fun apps(a: Auftrag.Appauftrag, freigabe: Freigabe, fakten: FaktenQuelle): Ergebnis {
+        val lagenlockerung = a is Auftrag.Mobildaten && a.lagenabgleich && a.herkunft == Herkunft.REAKTION
         val ablehnung = when {
             a.herkunft == Herkunft.KACHEL ->
                 verweigert("Apps nur in der App", listOf(Pruefcode.KACHEL_NUR_IN_APP))
             a.herkunft !in Paketpfad.HERKUENFTE -> verweigert("${a.herkunft} ändert keine Apps")
-            a.lockert && a.herkunft != Herkunft.OBERFLAECHE ->
+            a.lockert && a.herkunft != Herkunft.OBERFLAECHE && !lagenlockerung ->
                 verweigert("${a.herkunft} schwächt nie ab: ${Paketpfad.beschreibung(a)}")
             else -> null
         }
         if (ablehnung != null) return ablehnen(kennung.naechste(), a, ablehnung)
-        return paketpfad.ausfuehren(a, freigabe, fakten)
+        return paketpfad.ausfuehren(a, freigabe, fakten).also { e ->
+            if (e is Ergebnis.Ausgefuehrt) runCatching { fristen.unbefristetGelockert(a, e) }
+        }
     }
 
     private fun richtlinien(auftrag: Auftrag, freigabe: Freigabe, fakten: FaktenQuelle): Ergebnis {

@@ -1,0 +1,15 @@
+<resources>
+    <string name="seite_ausnahmen">Ausnahmen &amp; Vertrauen</string>
+    <string name="zweck_ausnahmen">Befristete Lockerungen und vertraute Apps, Netze, Displays und Zubehör zentral verwalten.</string>
+    <string name="ausnahmen_leer">Keine befristeten Lockerungen oder vertrauten Einträge.</string>
+    <string name="ausnahmen_unvollstaendig">Mindestens ein Bereich war nicht lesbar. Die übrigen Einträge bleiben sichtbar.</string>
+    <string name="ausnahmen_aktion_fehler">Die letzte Änderung war nicht erfolgreich. Bitte prüfe den Eintrag und versuche es erneut.</string>
+    <string name="vertrauen_entziehen">Vertrauen entziehen</string>
+    <string name="vertrauen_seit">Seit %1$s</string>
+    <string name="vertrauen_art_app">Vertraute Apps</string>
+    <string name="vertrauen_art_netz">Netzprotokoll-Auswertung</string>
+    <string name="vertrauen_art_wlan">Vertraute WLANs</string>
+    <string name="vertrauen_art_display">Vertraute Displays</string>
+    <string name="vertrauen_art_werkzeug">Vertraute Eingriffswerkzeuge</string>
+    <string name="vertrauen_art_zubehoer">Vertrautes USB-Zubehör</string>
+</resources>
