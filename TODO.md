@@ -37,6 +37,7 @@ Der Umfang im PR ist maßgebend und teilweise enger als der ursprüngliche Langt
 
 ### Unmittelbar offene Abschlussarbeiten
 
+- [ ] **Emulatortests (kein KVM in der Arbeits-Sandbox möglich):** Die Leser von #21–#23 sind zusätzlich mit echten Robolectric-Shadows getestet (ConnectivityManager/VPN-Transport, SubscriptionManager/Slots, TelephonyManager/NetworkType+Roaming – `waechter/NetzgrafLeserTest`). Geräteprüfung bleibt offen: #20 Profilwechsel/SIM-Entnahme, #21 VPN-App aktivieren, #23 Roaming.
 - [ ] **#20 – Emulatortest nachholen:** Profilwechsel, Entfernungen und Profilsperren am Emulator prüfen; Ergebnis und Grenzen in PR #117 sowie `features.md` dokumentieren. Unit- und Robolectric-Tests sind laut PR bereits grün.
 - [ ] **PR #117 – Review, Checks und Merge:** Draft-Status, CI-Ergebnisse und die oben genannten Umfangsgrenzen prüfen. Erst nach dem Merge ist der Stand in `main` angekommen.
 

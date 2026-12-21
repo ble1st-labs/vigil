@@ -15,6 +15,9 @@
   keine Funkzellen, Standorte oder Zell-IDs. Neue Ereignisart `FUNK_HERABSTUFUNG`, neuer Wächter „Mobilfunk-Stufe“.
 - **CI-Fix:** Lint-Fehler `MissingPermission` bei `UserManager.userCount` im Profil-Leser unterdrückt und begründet
   (`Systemleser.kt`), der Prüflauf von PR #117 war daran gescheitert.
+- **Gerätenähe ohne Emulator:** Die Leser von #21–#23 sind gegen echte Robolectric-Shadows getestet
+  (`NetzgrafLeserTest`: VPN-Transport, SIM-Slots aus dem SubscriptionManager, NetworkType→Stufe und Roaming);
+  echte Geräte-/Emulatortests (KVM nötig) bleiben als offener Punkt in `TODO.md` geführt.
 
 ## 1.2.11 – CI/CD-Auto-Build (versionCode 60) – 17.12.2026
 
