@@ -2,7 +2,7 @@
 
 Vigil – Device-Owner-Härtung für Android 15+, Neuentwurf mit Warden als Referenz.
 Plan: `docs/PLAN-VIGIL-2026-10-07.md` (inkl. Entscheidungsstand 07.10.2026), Konzept: `docs/KONZEPT-VIGIL-2026-10-07.md`,
-Stand: `docs/STAND.md`, Änderungen: `CHANGELOG.md`.
+Stand: `docs/STAND.md`, Änderungen: `CHANGELOG.md`, Arbeitsliste: `TODO.md`.
 
 - Android 15+ (`minSdk 35`), `compileSdk`/`targetSdk 37`, Paket `de.ble1st.vigil`
 - Reines Kotlin, Jetpack Compose (Material 3), Navigation Compose mit typsicheren Routen
