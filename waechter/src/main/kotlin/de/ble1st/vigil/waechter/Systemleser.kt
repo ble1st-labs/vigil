@@ -99,8 +99,8 @@ class KontenLeser(context: Context) : WaechterLeser<List<Konto>> {
     override fun lesen(): List<Konto> = AccountManager.get(app).accounts.map { Konto(it.type, it.name) }
 }
 
-@SuppressLint("MissingPermission") // UserManager.userCount verlangt MANAGE_USERS/CREATE_USERS – Vigil liest als
 // Device Owner ohne diese Systemrechte; schlägt es fehl, zählt der Wächter Nutzer über die Profile (E-74).
+@SuppressLint("MissingPermission") // UserManager.userCount verlangt MANAGE_USERS/CREATE_USERS – Vigil liest als
 class ProfilLeser(
     context: Context,
     private val nutzerAnzahl: (UserManager) -> Int = { it.userCount },
