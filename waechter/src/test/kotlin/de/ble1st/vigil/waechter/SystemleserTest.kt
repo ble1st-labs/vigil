@@ -58,6 +58,15 @@ class SystemleserTest {
     }
 
     @Test
+    fun `Profile - verweigerter userCount-Zugriff nutzt die Profilzahl als Fallback`() {
+        val nutzer = app.getSystemService(UserManager::class.java)
+        val profile = nutzer.userProfiles.size
+        val p = ProfilLeser(app) { throw SecurityException("MANAGE_USERS") }.lesen()
+        assertEquals(profile, p.profile)
+        assertEquals(profile, p.nutzer)
+    }
+
+    @Test
     fun `Uhr - Wand, Lauf und Boot, Netzzeit nur wenn vorhanden`() {
         Settings.Global.putInt(app.contentResolver, Settings.Global.BOOT_COUNT, 7)
         val p = UhrLeser(app).lesen()
